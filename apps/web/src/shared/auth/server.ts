@@ -5,7 +5,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { headers } from "next/headers";
 import { isDemo } from "../config/env";
-import { adminEmails, serverEnv, siteUrl } from "../config/server-env";
+import { adminEmails, serverEnv, siteUrl, trustedOrigins } from "../config/server-env";
 import { type Database, getDb, schema } from "../db";
 
 function resolveSecret(): string {
@@ -27,7 +27,7 @@ function createAuth(db: Database) {
     appName: "01",
     baseURL,
     secret: resolveSecret(),
-    trustedOrigins: [baseURL],
+    trustedOrigins: trustedOrigins(),
     database: drizzleAdapter(db, { provider: "pg", schema }),
     emailAndPassword: {
       enabled: true,

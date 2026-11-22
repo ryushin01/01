@@ -23,6 +23,10 @@
 - 품질: TypeScript 7 strict, Biome(린트·서식·접근성 규칙), Steiger(FSD), Bun test 단위·컴포넌트·실시간 서버 통합 테스트, Playwright E2E(구매 흐름·이벤트·상담·추천·관리·언어 전환), axe(어두운·밝은 화면, 로그인 뒤 화면), 키보드·동작 줄이기 검사, 오프라인 E2E, GitHub Actions CI
 - 보안 헤더(CSP, X-Frame-Options 등), 로그인 뒤 돌아갈 주소 검증(열린 리디렉션 막기), 주문 금액은 서버에서 다시 계산
 
+### 수정
+
+- 공개 데모의 별칭 도메인(`01-ryushin01.vercel.app`)에서 로그인·데모 입장이 "Invalid origin"(403)으로 막히던 문제: Better Auth가 믿는 출처를 기준 주소 하나에서 운영 별칭·배포 주소 전체로 넓히고, 운영 기준 주소(`BETTER_AUTH_URL`)를 정함
+
 ### 요건 밖에서 더한 것
 
 - WebGL이 없는 브라우저를 위한 정적 화면과 3D 없이 쓰는 행성·카테고리 목록

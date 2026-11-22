@@ -1,0 +1,82 @@
+# 개발 안내
+
+## 저장소 구조
+
+```
+apps/
+  web/        Next.js 16 쇼핑몰(쇼핑·이벤트·상담·결제·관리)
+  realtime/   Bun 서버: Socket.IO(:4001) + Aedes MQTT 브로커(ws :4002, tcp :1883) + 상담 봇
+packages/
+  catalog/    상품 48개, 카테고리, 할인가·페이지 나누기, 규칙 기반 추천(웹·실시간 서버 공용)
+  consult/    상담 메시지 스키마(zod), MQTT 토픽·Socket.IO 이벤트 이름, 상담 봇 응답 규칙
+```
+
+## 웹 앱 구조(FSD)
+
+`apps/web/src`는 Feature-Sliced Design입니다. 층 순서는 `_app → _pages → widgets → features → entities → shared`이고 Steiger(`bun run lint:fsd`)가 검사합니다.
+
+- `app/`: Next.js 라우트. `_pages`를 다시 내보내기만 합니다. `(site)` 묶음은 머리글·바닥글·데모 안내가 있는 쇼핑몰 틀, `/`(인트로)만 전체 화면입니다.
+- `_pages/`: 화면마다 한 슬라이스. 한 화면에서만 쓰는 UI·Server Action·모델은 그 슬라이스에 둡니다(예: 결제 `_pages/checkout`, 상담 `_pages/consult`, 행성 지도 `_pages/shop`).
+- `widgets/`: 머리글·바닥글·데모 안내(여러 화면 공용)
+- `features/`: `sign-in`(로그인·가입·데모 입장·로그아웃), `preferences`(언어·테마)
+- `entities/`: `product`(카드·가격), `cart`(브라우저 저장 장바구니), `order`(상태·집계·조회)
+- `shared/`: `auth`(Better Auth), `db`(PGlite·Drizzle·시드), `config`(환경 변수), `i18n`(next-intl 메시지), `lib`(three.js 셰이더 등), `ui`(Chakra 테마·글꼴·Emotion 레지스트리), `testing`
+
+서버 전용 코드는 `index.server.ts`로 따로 내보냅니다(`shared/auth`, `entities/order`).
+
+## 데이터
+
+- DB는 PGlite(프로세스 안 Postgres) + Drizzle ORM입니다. 스키마는 `shared/db/schema.ts`, 바꾸면 `bun run --filter @01/web db:generate`로 마이그레이션 SQL(`drizzle/`)과 번들용 모듈(`migrations.gen.ts`)을 함께 만듭니다.
+- 데모 모드(`NEXT_PUBLIC_DEMO=1`): `memory://`에 마이그레이션 → 시드(`shared/db/seed.ts`: 데모 계정 2개, 가상 손님 10명, 지난 30일 주문 72건, 같은 시드라 매번 같은 값).
+- 데모가 아닐 때: `PGLITE_DATA_DIR`(기본 `.pglite`)에 저장하고 시드를 넣지 않습니다. `ADMIN_EMAILS`에 적은 이메일로 가입하면 관리자가 됩니다.
+- 상품은 코드(`packages/catalog`)에 있습니다. 주문 품목은 당시 가격을 함께 저장합니다. 금액은 서버(`placeOrder`)가 상품 목록으로 다시 계산하며 브라우저가 보낸 금액은 쓰지 않습니다.
+
+## 인증
+
+Better Auth 이메일·비밀번호 로그인, Drizzle 어댑터, `nextCookies` 플러그인입니다. 사용자 표에 `role`(customer·admin)을 더했습니다. 데모 입장은 Server Action(`features/sign-in/api/demo-sign-in.ts`)이 데모 모드에서만 데모 계정으로 로그인합니다. `BETTER_AUTH_SECRET`이 없으면 데모·로컬에서는 서버가 켜질 때마다 새 값을 만들고, 데모가 아닌 운영에서는 오류로 멈춥니다. 데모는 서버리스 인스턴스가 바뀌어도 로그인이 덜 풀리게 세션 쿠키 캐시를 6시간으로 둡니다.
+
+## 결제
+
+`_pages/checkout/model/payment.ts`의 `PaymentGateway`가 결제 대행 연결부입니다. 지금은 시험 결제(`mockGateway`)만 있습니다: `4000 0000 0000 0002`는 거절, 그 밖은 승인. 거절도 결제 기록(`payments`)에 남깁니다. 실제 대행사를 붙이려면 같은 모양으로 구현하고 키는 서버 환경 변수에만 둡니다(`NEXT_PUBLIC_*` 금지).
+
+## 실시간 상담
+
+- `apps/realtime`이 Socket.IO와 Aedes MQTT 브로커를 함께 띄웁니다. 손님 MQTT 클라이언트는 `01/consult/<세션>/in`에만 보내고 `01/consult/<세션>/out`만 구독할 수 있습니다(와일드카드 구독은 SUBACK 128로 거부).
+- 응답 규칙은 `packages/consult`의 `replyTo`(의도·카테고리·상황 키워드 → 답과 추천 상품)입니다. 서버와 브라우저 안 상담 봇이 같은 함수를 씁니다.
+- 웹(`_pages/consult/model`)은 `NEXT_PUBLIC_REALTIME_URL`·`NEXT_PUBLIC_MQTT_URL`이 있으면 그 방식을 고를 수 있게 하고, 3초 안에 연결되지 않으면 브라우저 안 상담 봇으로 바꾸고 안내합니다. 주소가 없으면 처음부터 브라우저 안 상담 봇입니다(공개 데모).
+
+## 3D 화면
+
+- 인트로(`_pages/intro`): NASA Blue Marble에서 만든 육지 마스크(`public/textures/earth-landmask.png`)로 피보나치 구 위 점 42,000개 가운데 육지만 남겨 점 지구를 그립니다. 2.4초 돈 뒤 2.2초 동안 서울(북위 37.57°, 동경 126.98°)이 정면에 오도록 돌고, 서울 근처 점이 주황색으로 바뀌며 표식이 뜬 뒤 버튼 레이어가 열립니다. "동작 줄이기"면 처음부터 착륙 상태입니다.
+- 쇼핑몰(`_pages/shop`): 행성 01(절차적 셰이더)과 궤도선의 첫 화면, 잡음·크레이터·협곡으로 만든 지형 지도. 끌기·휠·방향키·+/−로 움직이고, 착륙 지점 표식은 실제 `<button>`입니다.
+- 이벤트(`_pages/event`): 220vh 구간을 스크롤하는 동안 카메라가 물러나며 행성 지도가 열립니다(진행도 65% 이후에만 행성을 고를 수 있음). 행성 단추는 실제 링크이고 Tab으로 고를 수 있습니다. 아래에 3D 없이 쓰는 행성 목록이 늘 있습니다.
+- WebGL이 없으면 세 화면 모두 정적인 화면과 목록을 보여 줍니다.
+
+## 상품 렌더 스튜디오
+
+`apps/web/scripts/product-studio`는 상품 이미지를 만드는 three.js 스튜디오입니다. `bun run --filter @01/web products:render [slug ...]`가 스튜디오를 브라우저용으로 묶어 Playwright Chromium(WebGL)에서 열고, 상품의 `render` 값으로 모형을 만들어 800×800 WebP로 저장합니다.
+
+- 선글라스: 렌즈 윤곽 함수(사각 플랫바·캣아이·라운드·실드·직사각·오벌)를 테 두께만큼 키운 윤곽과 빼서 압출, 아세테이트(클리어코트, 대모 무늬 캔버스 텍스처, 투명 아세테이트는 투과), 금속 핀·관자놀이 플레이트, 반사 렌즈
+- 슈트·넥타이: 평평하게 놓은 모습(flat-lay). 원단 결(능직)·핀스트라이프·글렌체크·헤링본·그레나딘·스트라이프·도트·메달리온을 캔버스로 그려 색·범프 텍스처로 씀
+- 팔찌·목걸이: 곡선을 따라 고리를 놓는 인스턴스 체인(커브·케이블·박스·그래듀에이티드 링크), 스네이크 체인(마디 범프), 진주(이리데선스), 비드, 커프·뱅글, 랍스터 잠금
+- 반지: 회전체(컴포트 핏 밴드·돔), 시그넷 면, 스톤(투과·굴절), 트위스트, 스택
+- 조명: RoomEnvironment 반사 + 왼쪽 위 주광(VSM 부드러운 그림자) + 보조광, 따뜻한 회색 배경지
+
+`--landmask <등장방형 지구 이미지>`로 지구 육지 마스크를 다시 만들 수 있습니다.
+
+## 접근성
+
+- WCAG 2.2·KWCAG 2.2: 네이티브 요소, 텍스트 대비 4.5:1(axe로 어두운·밝은 화면 모두 검사), `:focus-visible` 외곽선, 조작 크기 24px 이상(주요 버튼 44px), 입력칸 레이블·오류의 `aria-invalid`·`aria-describedby`, 오류 요약 `role="alert"`, 바뀌는 안내 `role="status"`, 본문 바로가기, 페이지별 `<title>`, `lang`
+- 3D 캔버스는 장식으로 숨기고 같은 기능을 버튼·링크·목록으로 둡니다. 차트는 같은 숫자를 담은 표(`<details>`)를 함께 둡니다.
+- "동작 줄이기"를 켜면 CSS 전환과 3D 애니메이션을 멈춥니다.
+- Biome의 a11y 규칙(recommended)과 Playwright axe(`e2e/a11y.spec.ts`, `e2e/offline.spec.ts`)가 자동 검사합니다.
+
+## Emotion 레지스트리
+
+Chakra UI 3의 스타일 엔진(Emotion)이 서버에서 만든 `<style>`이 본문에 섞이면 하이드레이션 불일치(React #418)가 납니다. `shared/ui/emotion-registry.tsx`가 `useServerInsertedHTML`로 스타일을 `<head>`에 보냅니다. 이 파일만 Biome의 `noDangerouslySetInnerHtml`을 끕니다(`biome.json` overrides, 내용은 Emotion이 만든 CSS뿐).
+
+## 테스트
+
+- 단위·컴포넌트: Bun test(`*.test.ts(x)`), 컴포넌트는 happy-dom + Testing Library(`shared/testing/renderWithProviders`)
+- 실시간 서버: `apps/realtime/src/server.test.ts`가 빈 포트에 서버를 띄워 Socket.IO·MQTT(ws·tcp) 응답과 권한을 검사
+- E2E: `apps/web/e2e`, 데모 모드 프로덕션 빌드. `chromium`(흐름·axe·키보드·동작 줄이기), `offline`(localhost 밖 요청 차단)

@@ -1,0 +1,28 @@
+{
+  "name": "01",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "bun@1.4.4",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun run --filter '*' dev",
+    "dev:web": "bun run --filter @01/web dev",
+    "dev:realtime": "bun run --filter @01/realtime dev",
+    "build": "bun run --filter @01/web build",
+    "lint": "biome lint . && bun run lint:fsd",
+    "lint:fsd": "bun run --filter @01/web lint:fsd",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "check": "biome check .",
+    "typecheck": "bun run --filter '*' typecheck",
+    "test": "bun run --filter '*' test",
+    "test:e2e": "bun run --filter @01/web test:e2e"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.8",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,154 @@
+import { expect, test } from "@playwright/test";
+import { collectPageErrors, demoLogin } from "./helpers";
+
+test("인트로: 지구가 대한민국에 멈춘 뒤 쇼핑몰·이벤트 버튼이 나온다", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "01이 지구에 내려앉는 곳" }),
+  ).toBeVisible();
+  await expect(page.getByText("착륙 지점 · 대한민국 서울")).toBeVisible({ timeout: 15_000 });
+  const shop = page.getByRole("link", { name: /쇼핑몰/ });
+  const event = page.getByRole("link", { name: /이벤트/ });
+  await expect(shop).toBeVisible();
+  await expect(event).toBeVisible();
+  // 왼쪽은 쇼핑몰, 오른쪽은 이벤트
+  const shopBox = await shop.boundingBox();
+  const eventBox = await event.boundingBox();
+  expect(shopBox && eventBox && shopBox.x < eventBox.x).toBe(true);
+  await shop.click();
+  await expect(page).toHaveURL(/\/shop$/);
+  expect(errors).toEqual([]);
+});
+
+test("인트로: 연출 건너뛰기로 바로 버튼을 쓸 수 있다", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "연출 건너뛰기" }).click();
+  await page.getByRole("link", { name: /이벤트/ }).click();
+  await expect(page).toHaveURL(/\/event$/);
+});
+
+test("쇼핑몰 지도: 착륙 지점을 고르면 그 구역 상품이 보인다", async ({ page }) => {
+  await page.goto("/shop");
+  await page.getByRole("button", { name: "넥타이" }).click();
+  const panel = page.getByRole("status").filter({ hasText: "넥타이 구역" });
+  await expect(panel).toBeVisible();
+  await panel.getByRole("link", { name: "넥타이 전체 보기 →" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "넥타이" })).toBeVisible();
+});
+
+test("구매 흐름: 담기 → 데모 손님 로그인 → 시험 결제 → 주문 상세", async ({ page }) => {
+  const errors = collectPageErrors(page);
+  await page.goto("/shop/products/orbit-01-black");
+  await page.getByRole("button", { name: "장바구니 담기" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "장바구니에 담았습니다" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "장바구니 1개" })).toBeVisible();
+
+  await demoLogin(page, "customer", "/checkout");
+  await expect(page.getByRole("heading", { level: 1, name: "주문·결제" })).toBeVisible();
+
+  // 빈 칸으로 내면 오류 요약과 칸별 오류
+  await page.getByRole("button", { name: /결제하기/ }).click();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "입력한 내용을 확인해 주세요" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("휴대폰 번호")).toHaveAttribute("aria-invalid", "true");
+
+  await page.getByLabel("휴대폰 번호").fill("010-1234-5678");
+  await page.getByLabel("우편번호").fill("04524");
+  await page.getByLabel("주소").fill("서울특별시 중구 세종대로 110");
+  await page.getByLabel("카드 번호").fill("4000 0000 0000 0002");
+  await page.getByLabel("유효기간(MM/YY)").fill("12/30");
+  await page.getByLabel("CVC").fill("123");
+  await page.getByLabel("주문 내용을 확인했고 결제에 동의합니다.").check();
+  await page.getByRole("button", { name: /결제하기/ }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "거절" })).toBeVisible();
+
+  await page.getByLabel("카드 번호").fill("4242 4242 4242 4242");
+  await page.getByRole("button", { name: /결제하기/ }).click();
+  await expect(page).toHaveURL(/\/orders\/ord-.+\?paid=1/);
+  await expect(page.getByRole("status").filter({ hasText: "결제가 끝났습니다" })).toBeVisible();
+  await expect(page.getByText("오르빗 01 블랙 × 1")).toBeVisible();
+  await expect(page.getByRole("link", { name: "장바구니 0개" })).toBeVisible();
+
+  await page.goto("/orders");
+  await expect(page.getByRole("table")).toContainText("결제 완료");
+  expect(errors).toEqual([]);
+});
+
+test("이벤트: 스크롤하면 행성을 고를 수 있고, 할인 목록은 배너·목록·페이지 이동", async ({
+  page,
+}) => {
+  await page.goto("/event");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("어느 행성이");
+  // 처음에는 행성 단추가 숨어 있다가 스크롤하면 나온다.
+  const planet = page.getByRole("link", { name: /실카라 행성 · 넥타이 할인/ });
+  await expect(planet).toBeHidden();
+  await page.mouse.move(600, 400);
+  for (let step = 0; step < 12; step += 1) await page.mouse.wheel(0, 150);
+  await expect(planet).toBeVisible();
+  await planet.hover();
+  await planet.click();
+  await expect(page).toHaveURL(/\/event\/ties$/);
+  await expect(page.getByRole("heading", { level: 1, name: /넥타이 최대 40% 할인/ })).toBeVisible();
+  const pagination = page.getByRole("navigation", { name: "페이지 이동" });
+  await expect(pagination.getByRole("link", { name: "페이지 1" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await pagination.getByRole("link", { name: "다음 페이지" }).click();
+  await expect(page).toHaveURL(/page=2/);
+  await expect(pagination.getByRole("link", { name: "페이지 2" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+});
+
+test("상담: 실시간 서버가 없으면 브라우저 안 상담 봇이 답한다", async ({ page }) => {
+  await page.goto("/consult");
+  await expect(page.getByTestId("consult-status")).toContainText("브라우저 안 상담 봇");
+  await page.getByLabel("메시지").fill("결혼식 하객 넥타이 추천해 주세요");
+  await page.getByRole("button", { name: "보내기" }).click();
+  const log = page.getByRole("log", { name: "대화 내용" });
+  await expect(log).toContainText("이런 상품은 어떠세요?");
+  await expect(log.getByRole("link", { name: /보기$/ }).first()).toBeVisible();
+  await page.getByRole("button", { name: "배송은 얼마나 걸려요?" }).click();
+  await expect(log).toContainText("당일 출고");
+});
+
+test("추천: 자리·스타일·예산을 고르면 조건에 맞는 상품을 보여 준다", async ({ page }) => {
+  await page.goto("/recommend");
+  await page.getByRole("button", { name: "추천 받기" }).click();
+  await expect(page.getByText("자리를 골라 주세요.")).toBeVisible();
+  await page.getByLabel("결혼식").check();
+  await page.getByLabel("클래식").check();
+  await page.getByLabel("₩200,000 이하").check();
+  await page.getByRole("button", { name: "추천 받기" }).click();
+  await expect(page.getByRole("heading", { name: /추천 결과 \d+개/ })).toBeVisible();
+});
+
+test("관리: 데모 관리자는 대시보드·주문 상태 변경을 쓸 수 있다", async ({ page }) => {
+  await demoLogin(page, "admin");
+  await expect(page.getByRole("heading", { level: 1, name: "관리 · 대시보드" })).toBeVisible();
+  await expect(page.getByText("30일 매출")).toBeVisible();
+  await page.getByRole("link", { name: "주문", exact: true }).click();
+  const select = page.getByLabel("ord-0010 상태 바꾸기");
+  await select.selectOption("cancelled");
+  await page.getByRole("button", { name: "저장 · ord-0010" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "ord-0010 상태를 취소" })).toBeVisible();
+});
+
+test("손님은 관리 화면을 볼 수 없다", async ({ page }) => {
+  await demoLogin(page, "customer");
+  await page.goto("/admin");
+  await expect(page.getByRole("alert").filter({ hasText: "관리자만" })).toHaveText(
+    "관리자만 볼 수 있는 화면입니다.",
+  );
+});
+
+test("언어를 영어로 바꾸면 화면 문구가 바뀐다", async ({ page }) => {
+  await page.goto("/shop");
+  await page.getByRole("button", { name: "언어: English" }).click();
+  await expect(page.getByRole("link", { name: "Event" })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+});

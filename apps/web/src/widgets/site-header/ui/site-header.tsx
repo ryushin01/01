@@ -33,7 +33,7 @@ export async function SiteHeader({ user }: { user: SessionUser | null }) {
         wrap="wrap"
       >
         <NextLink href="/" aria-label={t("nav.home")}>
-          <Logo withText={false} size={40} />
+          <Logo withText={false} size={36} />
         </NextLink>
         <Box
           as="nav"

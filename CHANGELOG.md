@@ -2,6 +2,12 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.0.2 - 2026-11-22
+
+### 변경
+
+- 머리글에서 로고 옆 "01" 글자를 빼고 로고 심벌만 둠(대체 텍스트 "01", 링크 이름은 "홈"). 인트로·바닥글 로고는 그대로
+
 ## 1.0.1 - 2026-11-22
 
 ### 변경

@@ -1,0 +1,43 @@
+import { recommend } from "@01/catalog";
+import { Box, Heading, SimpleGrid, Stack } from "@chakra-ui/react";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { ProductCard } from "@/entities/product";
+import { PlanetMap } from "./planet-map";
+import { ShopHero } from "./shop-hero";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("common.nav");
+  return { title: t("shop") };
+}
+
+export async function ShopPage() {
+  const t = await getTranslations("shop");
+  const picks = recommend({ styles: ["bold", "classic"], limit: 8 });
+  return (
+    <>
+      <ShopHero />
+      <PlanetMap />
+      <Stack
+        as="section"
+        aria-labelledby="picks-title"
+        maxW="7xl"
+        mx="auto"
+        px={{ base: "4", md: "8" }}
+        pt="16"
+        gap="6"
+      >
+        <Heading as="h2" id="picks-title" size="2xl" fontWeight="500">
+          {t("newArrivals")}
+        </Heading>
+        <SimpleGrid as="ul" listStyleType="none" columns={{ base: 2, md: 4 }} gap="4">
+          {picks.map(({ product }) => (
+            <Box as="li" key={product.slug}>
+              <ProductCard product={product} />
+            </Box>
+          ))}
+        </SimpleGrid>
+      </Stack>
+    </>
+  );
+}

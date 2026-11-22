@@ -1,0 +1,60 @@
+import { expect, test } from "bun:test";
+import { dailyRevenue, kpis, revenueByCategory } from "./stats";
+
+const now = new Date("2026-11-22T03:00:00Z");
+const orders = [
+  {
+    id: "a",
+    userId: "u1",
+    total: 100000,
+    status: "paid",
+    createdAt: new Date("2026-11-22T01:00:00Z"),
+  },
+  {
+    id: "b",
+    userId: "u2",
+    total: 50000,
+    status: "delivered",
+    createdAt: new Date("2026-11-21T01:00:00Z"),
+  },
+  {
+    id: "c",
+    userId: "u1",
+    total: 70000,
+    status: "cancelled",
+    createdAt: new Date("2026-11-21T02:00:00Z"),
+  },
+  {
+    id: "d",
+    userId: "u3",
+    total: 30000,
+    status: "paid",
+    createdAt: new Date("2026-10-01T01:00:00Z"),
+  },
+];
+
+test("일별 매출: 취소는 빼고 범위 밖 날짜도 뺀다", () => {
+  const result = dailyRevenue(orders, now, 3);
+  expect(result).toEqual([
+    { date: "2026-11-20", amount: 0 },
+    { date: "2026-11-21", amount: 50000 },
+    { date: "2026-11-22", amount: 100000 },
+  ]);
+});
+
+test("KPI", () => {
+  expect(kpis(orders)).toEqual({ revenue: 180000, orders: 3, average: 60000, customers: 3 });
+  expect(kpis([]).average).toBe(0);
+});
+
+test("카테고리별 매출은 큰 순서", () => {
+  const result = revenueByCategory([
+    { category: "ties", salePrice: 10000, quantity: 2, orderStatus: "paid" },
+    { category: "rings", salePrice: 50000, quantity: 1, orderStatus: "paid" },
+    { category: "rings", salePrice: 50000, quantity: 1, orderStatus: "cancelled" },
+  ]);
+  expect(result).toEqual([
+    { category: "rings", amount: 50000 },
+    { category: "ties", amount: 20000 },
+  ]);
+});

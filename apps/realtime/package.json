@@ -1,0 +1,27 @@
+{
+  "name": "@01/realtime",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/main.ts",
+    "start": "bun src/main.ts",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@01/catalog": "workspace:*",
+    "@01/consult": "workspace:*",
+    "aedes": "1.2.0",
+    "mqtt": "5.16.1",
+    "socket.io": "4.8.4",
+    "ws": "latest",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/ws": "latest",
+    "socket.io-client": "4.8.4",
+    "typescript": "7.0.2"
+  }
+}

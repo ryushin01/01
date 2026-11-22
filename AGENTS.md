@@ -56,7 +56,7 @@
 
 ## 7. 배포·릴리스
 
-- Vercel 프로젝트 `01`(팀 `ryushin0s-projects`), 루트 폴더 `apps/web`. `apps/web/vercel.json`으로 `main`만 배포하고 PR 미리보기는 끕니다. 환경 변수는 `NEXT_PUBLIC_DEMO=1`뿐입니다(비밀값 없음).
+- Vercel 프로젝트 `01`(팀 `ryushin0s-projects`), 루트 폴더 `apps/web`. `apps/web/vercel.json`으로 `main`만 배포하고 PR 미리보기는 끕니다. 환경 변수는 `NEXT_PUBLIC_DEMO=1`과 운영 기준 주소 `BETTER_AUTH_URL=https://01-ryushin01.vercel.app`뿐입니다(비밀값 없음). 로그인 허용 출처에는 운영 별칭·배포 주소(`VERCEL_*`)가 모두 들어갑니다.
 - 서버리스에서는 Socket.IO·MQTT 서버를 띄울 수 없어 공개 데모의 상담은 브라우저 안 상담 봇입니다. 실시간 서버를 따로 띄우면 두 `NEXT_PUBLIC_*` 주소만 넣으면 됩니다.
 - Vercel Hobby는 계정 전체 하루 100회 배포 한도가 있어 병합을 묶습니다. 배포 뒤 운영 주소가 200인지, 화면이 뜨는지 확인합니다.
 - 릴리스: 병합 뒤 태그·GitHub 릴리스 `vX.Y.Z`(제목도 같음), 대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG의 해당 절. 그 뒤 `bash ~/Documents/Archive/Backup/backup.sh`, 보관함 `01 v1.0.0 고도화 계획.md`에 진행 기록, 소개가 바뀌면 프로필 `ryushin01/ryushin01` README 표 갱신.

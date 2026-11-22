@@ -33,7 +33,7 @@ export const en: Messages = {
       credits: "Credits",
       fonts: "Fonts: Maven Pro, Elice Digital Baeum (SIL OFL 1.1)",
       earth: "Earth land shape: NASA Visible Earth Blue Marble (public domain)",
-      icon: "Crown icon: Crown icons created by Magnific - Flaticon",
+      logo: "Logo: a gift from a designer friend (used with permission)",
       images:
         "Product images are original 3D renders and not related to any real product or brand.",
     },

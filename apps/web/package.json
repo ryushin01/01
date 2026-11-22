@@ -1,6 +1,6 @@
 {
   "name": "@01/web",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,7 +12,8 @@
     "test": "bun test src",
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate && bun scripts/embed-migrations.ts",
-    "products:render": "bun scripts/product-studio/render.ts"
+    "products:render": "bun scripts/product-studio/render.ts",
+    "brand": "bun scripts/brand/make-brand.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

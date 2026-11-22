@@ -22,3 +22,8 @@
 | 팔찌     | [Tom Wood 커브 체인 팔찌(Selfridges)](https://www.selfridges.com/AE/en/product/tom-wood-curb-chain-sterling-silver-bracelet_R03691199)                                                                                                                                                                                               | 925 실버, 납작한 커브 고리, 랍스터 잠금, 18cm → 커브 체인(실버·골드), 커프, 비드, 케이블, 뱅글, 박스                                                                      |
 | 반지     | [Tom Wood 쿠션 시그넷(END.)](https://www.endclothing.com/us/brands/tom-wood/jewellery)                                                                                                                                                                                                                                               | 둥근 사각 면의 시그넷, 925 실버 → 쿠션 시그넷, 플레인 밴드, 돔, 스톤, 트위스트, 스택                                                                                      |
 | 목걸이   | [Tiffany HardWear Graduated Link](https://www.tiffany.com/jewelry/necklaces-pendants/tiffany-hardwear-link-necklace-GRP09762)                                                                                                                                                                                                        | 가운데로 갈수록 커지는 굵은 링크, 925 실버, 45cm → 그래듀에이티드 링크, 커브, 케이블, 바 펜던트, 진주, 스네이크                                                           |
+
+## 로고
+
+- 01 로고(흰 바탕에 빨간 원형 "1")는 아는 디자이너가 선물로 준 것이며 사용 허락을 받았습니다.
+- 원본: `apps/web/scripts/brand/logo-original.jpg`(360×360). `bun run --filter @01/web brand`가 붉은 정도를 투명도로 써서 흰 바탕·그림자를 걷어 내고, 윤곽선을 따 벡터(`public/brand/logo.svg`)로 만든 뒤 파비콘(`favicon.ico` 16·32·48), 아이콘(`icon.png` 512, `apple-icon.png` 180), OG·트위터 이미지(1200×630)를 만듭니다.

@@ -1,18 +1,21 @@
-import { Box, HStack, Text } from "@chakra-ui/react";
+import { HStack, Text } from "@chakra-ui/react";
 import Image from "next/image";
 
-/** 01 로고: RAON의 왕관 아이콘 + "01" 워드마크 */
-export function Logo({ size = 28, withText = true }: { size?: number; withText?: boolean }) {
+/** 01 로고: 빨간 원형 "1" 심벌(대체 텍스트 "01") + 워드마크 */
+export function Logo({ size = 32, withText = true }: { size?: number; withText?: boolean }) {
   return (
     <HStack gap="2.5" align="center">
-      <Image src="/logo-crown.png" alt="" width={size} height={size} aria-hidden="true" />
+      <Image src="/brand/logo.svg" alt="01" width={size} height={size} priority />
       {withText ? (
-        <Text as="span" fontWeight="800" letterSpacing="0.32em" fontSize="lg" lineHeight="1">
+        <Text
+          as="span"
+          aria-hidden="true"
+          fontWeight="800"
+          letterSpacing="0.32em"
+          fontSize="lg"
+          lineHeight="1"
+        >
           01
-          <Box as="span" srOnly>
-            {" "}
-            ZERO ONE
-          </Box>
         </Text>
       ) : null}
     </HStack>

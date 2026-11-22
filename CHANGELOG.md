@@ -2,6 +2,19 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.0.1 - 2026-11-22
+
+### 변경
+
+- 로고·파비콘을 왕관 아이콘(RAON, Flaticon)에서 01 전용 로고(빨간 원형 "1", 아는 디자이너의 선물·사용 허락)로 바꿈. 흰 바탕과 그림자를 걷어 낸 벡터 SVG로 머리글·인트로에 쓰고(대체 텍스트 "01"), 어두운·밝은 화면 모두에서 보임
+- 파비콘 `favicon.ico`(16·32·48), `icon.png`(512), `apple-icon.png`(180, 흰 바탕) 새로 만듦
+- 바닥글·README의 출처를 새 로고로 바꾸고 Flaticon 표기를 뺌
+
+### 추가
+
+- OG·트위터 공유 이미지(1200×630: 로고, 서비스 이름, 한 줄 소개, 행성 01)와 대체 텍스트, `openGraph`·`twitter` 메타데이터, 운영 주소를 가리키는 `metadataBase`
+- 로고 원본에서 로고 SVG·파비콘·OG 이미지를 만드는 스크립트(`bun run --filter @01/web brand`)
+
 ## 1.0.0 - 2026-11-22
 
 선글라스·슈트·넥타이·팔찌·반지·목걸이를 파는 가상 패션 쇼핑몰 01의 첫 버전입니다.

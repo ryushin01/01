@@ -152,3 +152,33 @@ test("언어를 영어로 바꾸면 화면 문구가 바뀐다", async ({ page }
   await expect(page.getByRole("link", { name: "Event" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
 });
+
+test("브랜드: 머리글 로고(대체 텍스트 01)·파비콘·공유 이미지 메타데이터", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/shop");
+  const logo = page.getByRole("banner").getByRole("img", { name: "01" });
+  await expect(logo).toBeVisible();
+  await expect(logo).toHaveAttribute("src", /\/brand\/logo\.svg/);
+  const ogImage = await page.locator('meta[property="og:image"]').first().getAttribute("content");
+  expect(ogImage).toMatch(/^https?:\/\/.+\/opengraph-image/);
+  await expect(page.locator('meta[name="twitter:image"]').first()).toHaveAttribute(
+    "content",
+    /twitter-image/,
+  );
+  await expect(page.locator('meta[property="og:image:alt"]').first()).toHaveAttribute(
+    "content",
+    /01 제로원/,
+  );
+  for (const path of [
+    "/favicon.ico",
+    "/icon.png",
+    "/apple-icon.png",
+    "/brand/logo.svg",
+    new URL(ogImage ?? "").pathname,
+  ]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+  }
+});

@@ -1,4 +1,4 @@
-import { Box, Link, Stack, Text } from "@chakra-ui/react";
+import { Box, Stack, Text } from "@chakra-ui/react";
 import { getTranslations } from "next-intl/server";
 import { Logo } from "@/shared/ui";
 
@@ -23,16 +23,7 @@ export async function SiteFooter() {
         <Text>{t("footer.images")}</Text>
         <Text>{t("footer.fonts")}</Text>
         <Text>{t("footer.earth")}</Text>
-        <Text>
-          <Link
-            href="https://www.flaticon.com/free-icons/crown"
-            target="_blank"
-            rel="noopener noreferrer"
-            textDecoration="underline"
-          >
-            {t("footer.icon")}
-          </Link>
-        </Text>
+        <Text>{t("footer.logo")}</Text>
       </Stack>
     </Box>
   );

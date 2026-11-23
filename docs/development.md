@@ -33,7 +33,7 @@ packages/
 
 ## 인증
 
-Better Auth 이메일·비밀번호 로그인, Drizzle 어댑터, `nextCookies` 플러그인입니다. 사용자 표에 `role`(customer·admin)을 더했습니다. 데모 입장은 Server Action(`features/sign-in/api/demo-sign-in.ts`)이 데모 모드에서만 데모 계정으로 로그인합니다. `BETTER_AUTH_SECRET`이 없으면 데모에서는 코드에 공개된 데모 서명 키(`shared/auth/secret.ts`의 `DEMO_SESSION_SECRET`)를 모든 서버리스 인스턴스가 같이 쓰고(인스턴스마다 새 키를 만들면 다른 인스턴스가 세션 쿠키를 읽지 못해 로그인이 풀립니다), 데모가 아닌 로컬 개발에서는 서버가 켜질 때마다 새 값을 만들며, 데모가 아닌 운영에서는 오류로 멈춥니다. 데모는 인스턴스마다 DB가 따로라 세션 쿠키 캐시를 24시간으로 두고, 쿠키로 알게 된 사용자를 그 인스턴스 DB에 채워 둡니다(`ensureUserRow`).
+Better Auth 이메일·비밀번호 로그인, Drizzle 어댑터, `nextCookies` 플러그인입니다. 사용자 표에 `role`(customer·admin)을 더했습니다. 데모 입장은 Server Action(`features/sign-in/api/demo-sign-in.ts`)이 데모 모드에서만 데모 계정으로 로그인합니다. `BETTER_AUTH_SECRET`이 없으면 데모에서는 코드에 공개된 데모 서명 키(`shared/auth/secret.ts`의 `DEMO_SESSION_SECRET`)를 모든 서버리스 인스턴스가 같이 쓰고(인스턴스마다 새 키를 만들면 다른 인스턴스가 세션 쿠키를 읽지 못해 로그인이 풀립니다), 데모가 아닌 로컬 개발에서는 서버가 켜질 때마다 새 값을 만들며, 데모가 아닌 운영에서는 오류로 멈춥니다. 데모는 인스턴스마다 DB가 따로라 세션 쿠키 캐시를 24시간으로 두고, 쿠키로 알게 된 사용자를 그 인스턴스 DB에 채워 둡니다(`ensureUserRow`). 주문도 같은 이유로 데모에서만 최근 주문을 `zo_demo_orders` 쿠키(4 KB 안)에 함께 담아 두고, 주문·주문 상세를 열 때 다른 인스턴스가 그 쿠키로 자기 DB에 되살립니다(`shared/db/demo-orders.ts`). 관리 화면의 주문 목록·상태 변경은 인스턴스마다 따로입니다.
 
 ## 결제
 

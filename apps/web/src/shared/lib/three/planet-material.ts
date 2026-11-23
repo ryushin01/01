@@ -75,6 +75,7 @@ const fragmentShader = /* glsl */ `
     float rim = pow(1.0 - max(dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0), 3.0);
     lit += uAtmosphere * rim * (0.35 + uHighlight * 0.9);
     gl_FragColor = vec4(lit, 1.0);
+    #include <colorspace_fragment>
   }
 `;
 
@@ -134,7 +135,7 @@ export const PLANET_LOOKS = {
     atmosphere: "#86f0c4",
   },
   home: {
-    palette: ["#3b1407", "#b8521f", "#f0a46a"],
+    palette: ["#7a3a22", "#cf6b3c", "#f5b48a"],
     bands: 0.05,
     seed: 7.7,
     atmosphere: "#ff8a4a",

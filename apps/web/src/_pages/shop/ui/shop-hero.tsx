@@ -29,7 +29,7 @@ export async function ShopHero() {
       aria-labelledby="shop-hero-title"
       position="relative"
       minH={{ base: "auto", lg: "calc(100dvh - 64px)" }}
-      bg="#050507"
+      bg="#060505"
       bgImage="radial-gradient(ellipse at 30% 40%, rgba(176,74,26,0.28), transparent 60%), radial-gradient(ellipse at 85% 10%, rgba(80,96,170,0.22), transparent 55%)"
       color="#f2ece2"
       overflow="hidden"
@@ -60,7 +60,7 @@ export async function ShopHero() {
         minH="inherit"
         align="center"
       >
-        <HudFrame maxW="xl" color="#f2ece2" bg="blackAlpha.500" backdropFilter="blur(2px)">
+        <HudFrame maxW="lg" color="#f5efe9" bg="rgba(7,6,6,0.12)">
           <Stack gap="6">
             <HStack gap="2" color="#ff9a5c" fontSize="sm" fontWeight="700" letterSpacing="0.2em">
               <Box w="2" h="2" rounded="full" bg="#ff7a3a" aria-hidden="true" />
@@ -118,11 +118,12 @@ export async function ShopHero() {
                 pr="2"
                 py="2"
                 rounded="full"
-                bg="#a9461a"
+                bg="#c24f17"
+                boxShadow="0 0 28px rgba(224,102,42,0.35)"
                 color="white"
                 fontWeight="800"
                 letterSpacing="0.18em"
-                _hover={{ bg: "#8a3812", textDecoration: "none" }}
+                _hover={{ bg: "#a9461a", textDecoration: "none" }}
               >
                 <NextLink href="#planet-map">
                   {t("enter")}

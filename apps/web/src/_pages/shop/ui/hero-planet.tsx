@@ -19,7 +19,7 @@ export function HeroPlanet({ labels }: { labels: Array<{ title: string; detail: 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
-    camera.position.set(0, 0.6, 6.2);
+    camera.position.set(0, 0.3, 8.2);
     camera.lookAt(0, 0, 0);
 
     const planet = new THREE.Mesh(

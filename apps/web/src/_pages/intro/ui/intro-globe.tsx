@@ -1,16 +1,37 @@
 "use client";
 
-import { Box, Button, Flex, Heading, HStack, Link, Stack, Text } from "@chakra-ui/react";
+import {
+  Box,
+  Button,
+  chakra,
+  Flex,
+  Grid,
+  Heading,
+  HStack,
+  Link,
+  Stack,
+  Text,
+} from "@chakra-ui/react";
 import NextLink from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { LuArrowLeft, LuArrowRight } from "react-icons/lu";
+import { LuArrowLeft, LuArrowRight, LuChevronRight, LuX } from "react-icons/lu";
+import { CATEGORIES } from "@/entities/product";
 import { LocaleSwitch } from "@/features/preferences";
 import { supportsWebGL, useReducedMotion } from "@/shared/lib";
 import { Logo } from "@/shared/ui";
 import { createGlobeScene, easeInOutCubic, facingRotation, nextAngle, SEOUL } from "./globe-scene";
+import type { SearchItem } from "./intro-search";
+import { IntroSearchBox } from "./intro-search-box";
 
 type Phase = "spinning" | "landing" | "landed";
+
+const MENU = [
+  { href: "/shop", key: "shop" },
+  { href: "/event", key: "event" },
+  { href: "/recommend", key: "recommend" },
+  { href: "/consult", key: "consult" },
+] as const;
 
 const SPIN_SECONDS = 2.4;
 const LAND_SECONDS = 2.2;
@@ -34,10 +55,15 @@ async function loadMask(): Promise<ImageData> {
  */
 export function IntroGlobe({
   stats,
+  products,
 }: {
   stats: { products: number; categories: number; deals: number };
+  products: readonly SearchItem[];
 }) {
   const t = useTranslations("intro");
+  const tCommon = useTranslations("common");
+  const tc = useTranslations("categories");
+  const [noteOpen, setNoteOpen] = useState(true);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reducedMotion = useReducedMotion();
   const [phase, setPhase] = useState<Phase>("spinning");
@@ -132,7 +158,7 @@ export function IntroGlobe({
   } as const;
 
   return (
-    <Box position="relative" minH="100dvh" bg="#030304" color="#f2ece2" overflow="hidden">
+    <Box position="relative" minH="100dvh" bg="#000000" color="#ffffff" overflow="hidden">
       {webgl ? (
         <Box asChild position="absolute" inset="0" w="full" h="full">
           <canvas ref={canvasRef} role="img" aria-label={t("globeLabel")} />
@@ -147,142 +173,243 @@ export function IntroGlobe({
           aspectRatio="1"
           transform="translate(-50%, -50%)"
           rounded="full"
-          bgImage="radial-gradient(circle at 35% 30%, rgba(255,255,255,0.35), rgba(40,40,48,0.6) 45%, #050507 70%)"
+          bgImage="radial-gradient(circle at 35% 30%, rgba(255,255,255,0.35), rgba(40,40,48,0.6) 45%, #000000 70%)"
           boxShadow="0 0 120px rgba(255,236,220,0.15)"
         />
       )}
 
-      {/* 위 띠: 로고 · 상태 · 건너뛰기 */}
-      <Flex
-        position="absolute"
-        top="0"
-        left="0"
-        right="0"
-        px={{ base: "5", md: "10" }}
-        py="6"
-        justify="space-between"
-        align="center"
-        zIndex="1"
-      >
-        <Logo />
-        <HStack gap="3">
-          {!landed ? (
-            <Button
-              variant="outline"
-              size="sm"
-              rounded="full"
-              color="#f2ece2"
-              borderColor="whiteAlpha.500"
-              _hover={{ bg: "whiteAlpha.200" }}
-              onClick={() => {
-                skipRef.current = true;
-                setPhase("landed");
-              }}
-            >
-              {t("skip")}
-            </Button>
-          ) : null}
-          <Box color="#f2ece2">
-            <LocaleSwitch />
-          </Box>
-        </HStack>
-      </Flex>
+      <Flex direction="column" position="relative" zIndex="1" minH="100dvh">
+        {/* 위 띠: 로고 · 이름 · 메뉴 · 언어(레퍼런스의 상단 메뉴) */}
+        <Flex
+          as="header"
+          px={{ base: "5", md: "10" }}
+          h="20"
+          justify="space-between"
+          align="center"
+          gap="6"
+          bgImage="linear-gradient(#000000, rgba(0,0,0,0))"
+        >
+          <Logo size={40} />
+          <HStack
+            as="nav"
+            aria-label={t("menuLabel")}
+            display={{ base: "none", lg: "flex" }}
+            gap="10"
+          >
+            {MENU.map(({ href, key }) => (
+              <Link
+                key={href}
+                asChild
+                h="20"
+                display="inline-flex"
+                alignItems="center"
+                px="1"
+                color="#ffffff"
+                borderBottomWidth="3px"
+                borderBottomColor="transparent"
+                _hover={{ textDecoration: "none", borderBottomColor: "#4285f4" }}
+                fontSize="md"
+              >
+                <NextLink href={href}>{tCommon(`nav.${key}`)}</NextLink>
+              </Link>
+            ))}
+          </HStack>
+          <HStack gap="3">
+            {!landed ? (
+              <Button
+                variant="outline"
+                size="sm"
+                rounded="full"
+                color="#ffffff"
+                borderColor="whiteAlpha.500"
+                _hover={{ bg: "whiteAlpha.200" }}
+                onClick={() => {
+                  skipRef.current = true;
+                  setPhase("landed");
+                }}
+              >
+                {t("skip")}
+              </Button>
+            ) : null}
+            <Box color="#ffffff">
+              <LocaleSwitch />
+            </Box>
+          </HStack>
+        </Flex>
 
-      {/* 가운데 제목(언제나 읽을 수 있게 처음부터 있음) */}
-      <Stack
-        position="absolute"
-        top={{ base: "16%", md: "14%" }}
-        left="0"
-        right="0"
-        align="center"
-        textAlign="center"
-        px="6"
-        gap="3"
-        zIndex="1"
-        pointerEvents="none"
-      >
-        <Text
-          role="status"
+        {/* 가운데: 큰 제목 · 설명 · 검색창 · 카테고리 알약 */}
+        <Stack flex="1" justify="center" align="center" textAlign="center" px="6" py="8" gap="6">
+          <Text
+            role="status"
+            fontFamily="mono"
+            fontSize="xs"
+            letterSpacing="0.3em"
+            textTransform="uppercase"
+            color="#9aa0a6"
+          >
+            {landed ? t("landed") : t("locating")}
+          </Text>
+          <Heading
+            as="h1"
+            fontSize={{ base: "4xl", md: "7xl" }}
+            fontWeight="400"
+            letterSpacing="-0.02em"
+            lineHeight="1.05"
+            textShadow="0 2px 24px rgba(0,0,0,0.8)"
+          >
+            {t("title")}
+          </Heading>
+          <Text
+            fontSize={{ base: "md", md: "lg" }}
+            color="#e8eaed"
+            textShadow="0 1px 12px rgba(0,0,0,0.9)"
+          >
+            {t("subtitle")}
+          </Text>
+          <IntroSearchBox items={products} />
+          <Grid
+            as="nav"
+            aria-label={t("filtersLabel")}
+            w="full"
+            maxW="1156px"
+            gap="3"
+            templateColumns={{ base: "repeat(2, 1fr)", sm: "repeat(3, 1fr)", lg: "repeat(6, 1fr)" }}
+          >
+            {CATEGORIES.map((category) => (
+              <Link
+                key={category}
+                asChild
+                display="flex"
+                alignItems="center"
+                justifyContent="space-between"
+                gap="2"
+                h="11"
+                px="4"
+                rounded="full"
+                borderWidth="1px"
+                borderColor="#9aa0a6"
+                bg="rgba(0,0,0,0.45)"
+                color="#ffffff"
+                fontSize="sm"
+                textAlign="left"
+                _hover={{ borderColor: "#ffffff", bg: "#202124", textDecoration: "none" }}
+              >
+                <NextLink href={`/shop/category/${category}`}>
+                  {tc(`${category}.name`)}
+                  <LuChevronRight aria-hidden="true" />
+                </NextLink>
+              </Link>
+            ))}
+          </Grid>
+        </Stack>
+
+        {/* 착륙 뒤 나타나는 레이어: 왼쪽 쇼핑몰, 오른쪽 이벤트 */}
+        <Flex
+          as="nav"
+          aria-label={t("enterLabel")}
+          align={{ base: "stretch", md: "center" }}
+          justify="space-between"
+          direction={{ base: "column", md: "row" }}
+          px={{ base: "5", md: "12" }}
+          pb="6"
+          gap="4"
+          style={layer}
+        >
+          <IntroChoice href="/shop" label={t("shop")} hint={t("shopHint")} side="left" />
+          <IntroChoice href="/event" label={t("event")} hint={t("eventHint")} side="right" />
+        </Flex>
+
+        {/* 아래: 안내 카드 · 좌표 · 오늘의 수치(레퍼런스의 World Overview 자리) */}
+        <Grid
+          px={{ base: "5", md: "10" }}
+          pb="6"
+          gap="4"
+          alignItems="end"
+          templateColumns={{ base: "1fr", md: "1fr minmax(0, 486px) 1fr" }}
           fontFamily="mono"
           fontSize="xs"
-          letterSpacing="0.3em"
-          textTransform="uppercase"
-          color="#c8bfb1"
+          color="#9aa0a6"
         >
-          {landed ? t("landed") : t("locating")}
-        </Text>
-        <Heading
-          as="h1"
-          fontSize={{ base: "3xl", md: "6xl" }}
-          fontWeight="500"
-          letterSpacing="-0.02em"
-          lineHeight="1.05"
-          textShadow="0 2px 24px rgba(0,0,0,0.8)"
-        >
-          {t("title")}
-        </Heading>
-        <Text
-          fontSize={{ base: "md", md: "lg" }}
-          color="#d9d1c4"
-          textShadow="0 1px 12px rgba(0,0,0,0.9)"
-        >
-          {t("subtitle")}
-        </Text>
-      </Stack>
-
-      {/* 착륙 뒤 나타나는 레이어: 왼쪽 쇼핑몰, 오른쪽 이벤트 */}
-      <Flex
-        position="absolute"
-        inset="0"
-        align={{ base: "stretch", md: "center" }}
-        justify={{ base: "flex-end", md: "space-between" }}
-        direction={{ base: "column", md: "row" }}
-        px={{ base: "5", md: "12" }}
-        pb={{ base: "16", md: "0" }}
-        gap="4"
-        pointerEvents="none"
-        zIndex="2"
-        style={layer}
-      >
-        <IntroChoice href="/shop" label={t("shop")} hint={t("shopHint")} side="left" />
-        <IntroChoice href="/event" label={t("event")} hint={t("eventHint")} side="right" />
-      </Flex>
-
-      {/* 아래: 좌표와 오늘의 수치(레퍼런스의 World Overview 자리) */}
-      <Flex
-        position="absolute"
-        bottom="0"
-        left="0"
-        right="0"
-        px={{ base: "5", md: "10" }}
-        py="6"
-        justify="space-between"
-        align="end"
-        zIndex="1"
-        style={layer}
-        fontFamily="mono"
-        fontSize="xs"
-        color="#c8bfb1"
-      >
-        <Text>{t("coordinates")}</Text>
-        <Box
-          as="dl"
-          textAlign="right"
-          display={{ base: "none", md: "grid" }}
-          gridTemplateColumns="auto auto"
-          columnGap="4"
-          rowGap="1"
-        >
-          <Box as="dt" gridColumn="1 / -1" color="#f2ece2">
-            {t("stats.title")}
-          </Box>
-          <dt>{t("stats.products")}</dt>
-          <dd>{stats.products}</dd>
-          <dt>{t("stats.categories")}</dt>
-          <dd>{stats.categories}</dd>
-          <dt>{t("stats.deals")}</dt>
-          <dd>{stats.deals}</dd>
-        </Box>
+          <Text display={{ base: "none", md: "block" }}>{t("coordinates")}</Text>
+          {noteOpen ? (
+            <HStack
+              as="aside"
+              align="start"
+              gap="4"
+              p="4"
+              rounded="xl"
+              bg="#161717"
+              fontFamily="body"
+              color="#e8eaed"
+            >
+              <Stack gap="1" flex="1" textAlign="left">
+                <Text as="h2" fontSize="md" fontWeight="500" color="#ffffff">
+                  {t("note.title")}
+                </Text>
+                <Text fontSize="xs" lineHeight="1.5">
+                  {t("note.body")}
+                </Text>
+              </Stack>
+              <chakra.button
+                type="button"
+                aria-label={t("note.close")}
+                onClick={() => setNoteOpen(false)}
+                display="grid"
+                placeItems="center"
+                w="8"
+                h="8"
+                flexShrink={0}
+                rounded="full"
+                borderWidth="1px"
+                borderColor="#5f6368"
+                color="#ffffff"
+                _hover={{ bg: "whiteAlpha.200" }}
+              >
+                <LuX aria-hidden="true" />
+              </chakra.button>
+            </HStack>
+          ) : (
+            <span />
+          )}
+          <Stack align={{ base: "flex-start", md: "flex-end" }} gap="3" justifySelf="end">
+            <Box
+              as="dl"
+              textAlign="right"
+              display={{ base: "none", md: "grid" }}
+              gridTemplateColumns="auto auto"
+              columnGap="4"
+              rowGap="1"
+            >
+              <Box as="dt" gridColumn="1 / -1" color="#ffffff">
+                {t("stats.title")}
+              </Box>
+              <dt>{t("stats.products")}</dt>
+              <dd>{stats.products}</dd>
+              <dt>{t("stats.categories")}</dt>
+              <dd>{stats.categories}</dd>
+              <dt>{t("stats.deals")}</dt>
+              <dd>{stats.deals}</dd>
+            </Box>
+            <Link
+              href="https://github.com/ryushin01/01"
+              target="_blank"
+              rel="noreferrer"
+              display="inline-flex"
+              alignItems="center"
+              h="10"
+              px="4"
+              rounded="full"
+              borderWidth="1px"
+              borderColor="#9aa0a6"
+              fontFamily="body"
+              fontSize="sm"
+              color="#ffffff"
+              _hover={{ bg: "#202124", textDecoration: "none" }}
+            >
+              {t("github")}
+            </Link>
+          </Stack>
+        </Grid>
       </Flex>
     </Box>
   );
@@ -302,7 +429,6 @@ function IntroChoice({
   return (
     <Link
       asChild
-      pointerEvents="auto"
       display="flex"
       alignItems="center"
       gap="4"
@@ -316,10 +442,10 @@ function IntroChoice({
       borderColor="whiteAlpha.600"
       bg="blackAlpha.600"
       backdropFilter="blur(8px)"
-      color="#f2ece2"
+      color="#ffffff"
       textAlign={side}
-      _hover={{ bg: "#e0692a", borderColor: "#e0692a", color: "#0b0b10", textDecoration: "none" }}
-      _focusVisible={{ outline: "2px solid #ff9a5c", outlineOffset: "3px" }}
+      _hover={{ bg: "#4285f4", borderColor: "#4285f4", color: "#000000", textDecoration: "none" }}
+      _focusVisible={{ outline: "2px solid #8ab4f8", outlineOffset: "3px" }}
       transition="background 0.25s, color 0.25s"
     >
       <NextLink href={href}>
@@ -330,8 +456,8 @@ function IntroChoice({
           w="11"
           h="11"
           rounded="full"
-          bg="#f2ece2"
-          color="#0b0b10"
+          bg="#ffffff"
+          color="#000000"
           flexShrink={0}
           aria-hidden="true"
         >

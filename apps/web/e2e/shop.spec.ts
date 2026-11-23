@@ -8,8 +8,9 @@ test("인트로: 지구가 대한민국에 멈춘 뒤 쇼핑몰·이벤트 버�
     page.getByRole("heading", { level: 1, name: "01이 지구에 내려앉는 곳" }),
   ).toBeVisible();
   await expect(page.getByText("착륙 지점 · 대한민국 서울")).toBeVisible({ timeout: 15_000 });
-  const shop = page.getByRole("link", { name: /쇼핑몰/ });
-  const event = page.getByRole("link", { name: /이벤트/ });
+  const enter = page.getByRole("navigation", { name: "들어가기" });
+  const shop = enter.getByRole("link", { name: /쇼핑몰/ });
+  const event = enter.getByRole("link", { name: /이벤트/ });
   await expect(shop).toBeVisible();
   await expect(event).toBeVisible();
   // 왼쪽은 쇼핑몰, 오른쪽은 이벤트
@@ -24,8 +25,20 @@ test("인트로: 지구가 대한민국에 멈춘 뒤 쇼핑몰·이벤트 버�
 test("인트로: 연출 건너뛰기로 바로 버튼을 쓸 수 있다", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "연출 건너뛰기" }).click();
-  await page.getByRole("link", { name: /이벤트/ }).click();
+  await page
+    .getByRole("navigation", { name: "들어가기" })
+    .getByRole("link", { name: /이벤트/ })
+    .click();
   await expect(page).toHaveURL(/\/event$/);
+});
+
+test("인트로: 검색창에서 상품을 찾아 상세로 간다", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("searchbox", { name: "상품·카테고리 검색" }).fill("넥타이");
+  await expect(page.getByRole("status").filter({ hasText: /검색 결과 \d+개/ })).toBeAttached();
+  const first = page.getByRole("list").getByRole("link").first();
+  await first.click();
+  await expect(page).toHaveURL(/\/shop\/products\//);
 });
 
 test("쇼핑몰 지도: 착륙 지점을 고르면 그 구역 상품이 보인다", async ({ page }) => {

@@ -132,7 +132,7 @@ export function IntroGlobe({
   } as const;
 
   return (
-    <Box position="relative" minH="100dvh" bg="#030304" color="#f2ece2" overflow="hidden">
+    <Box position="relative" minH="100dvh" bg="#000000" color="#ffffff" overflow="hidden">
       {webgl ? (
         <Box asChild position="absolute" inset="0" w="full" h="full">
           <canvas ref={canvasRef} role="img" aria-label={t("globeLabel")} />
@@ -147,7 +147,7 @@ export function IntroGlobe({
           aspectRatio="1"
           transform="translate(-50%, -50%)"
           rounded="full"
-          bgImage="radial-gradient(circle at 35% 30%, rgba(255,255,255,0.35), rgba(40,40,48,0.6) 45%, #050507 70%)"
+          bgImage="radial-gradient(circle at 35% 30%, rgba(255,255,255,0.35), rgba(40,40,48,0.6) 45%, #000000 70%)"
           boxShadow="0 0 120px rgba(255,236,220,0.15)"
         />
       )}
@@ -171,7 +171,7 @@ export function IntroGlobe({
               variant="outline"
               size="sm"
               rounded="full"
-              color="#f2ece2"
+              color="#ffffff"
               borderColor="whiteAlpha.500"
               _hover={{ bg: "whiteAlpha.200" }}
               onClick={() => {
@@ -182,7 +182,7 @@ export function IntroGlobe({
               {t("skip")}
             </Button>
           ) : null}
-          <Box color="#f2ece2">
+          <Box color="#ffffff">
             <LocaleSwitch />
           </Box>
         </HStack>
@@ -207,7 +207,7 @@ export function IntroGlobe({
           fontSize="xs"
           letterSpacing="0.3em"
           textTransform="uppercase"
-          color="#c8bfb1"
+          color="#9aa0a6"
         >
           {landed ? t("landed") : t("locating")}
         </Text>
@@ -223,7 +223,7 @@ export function IntroGlobe({
         </Heading>
         <Text
           fontSize={{ base: "md", md: "lg" }}
-          color="#d9d1c4"
+          color="#e8eaed"
           textShadow="0 1px 12px rgba(0,0,0,0.9)"
         >
           {t("subtitle")}
@@ -262,7 +262,7 @@ export function IntroGlobe({
         style={layer}
         fontFamily="mono"
         fontSize="xs"
-        color="#c8bfb1"
+        color="#9aa0a6"
       >
         <Text>{t("coordinates")}</Text>
         <Box
@@ -273,7 +273,7 @@ export function IntroGlobe({
           columnGap="4"
           rowGap="1"
         >
-          <Box as="dt" gridColumn="1 / -1" color="#f2ece2">
+          <Box as="dt" gridColumn="1 / -1" color="#ffffff">
             {t("stats.title")}
           </Box>
           <dt>{t("stats.products")}</dt>
@@ -316,10 +316,10 @@ function IntroChoice({
       borderColor="whiteAlpha.600"
       bg="blackAlpha.600"
       backdropFilter="blur(8px)"
-      color="#f2ece2"
+      color="#ffffff"
       textAlign={side}
-      _hover={{ bg: "#e0692a", borderColor: "#e0692a", color: "#0b0b10", textDecoration: "none" }}
-      _focusVisible={{ outline: "2px solid #ff9a5c", outlineOffset: "3px" }}
+      _hover={{ bg: "#4285f4", borderColor: "#4285f4", color: "#000000", textDecoration: "none" }}
+      _focusVisible={{ outline: "2px solid #8ab4f8", outlineOffset: "3px" }}
       transition="background 0.25s, color 0.25s"
     >
       <NextLink href={href}>
@@ -330,8 +330,8 @@ function IntroChoice({
           w="11"
           h="11"
           rounded="full"
-          bg="#f2ece2"
-          color="#0b0b10"
+          bg="#ffffff"
+          color="#000000"
           flexShrink={0}
           aria-hidden="true"
         >

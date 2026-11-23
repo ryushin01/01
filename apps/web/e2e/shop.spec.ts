@@ -104,6 +104,27 @@ test("이벤트: 스크롤하면 행성을 고를 수 있고, 할인 목록은 �
   );
 });
 
+test("이벤트 행성 지도: 행성에 올리거나 초점을 주면 정보 카드가 뜨고 Esc로 닫힌다", async ({
+  page,
+}) => {
+  await page.goto("/event");
+  const planet = page.getByRole("link", { name: /실카라 행성 · 넥타이 할인/ });
+  await page.mouse.move(600, 400);
+  for (let step = 0; step < 12; step += 1) await page.mouse.wheel(0, 150);
+  await expect(planet).toBeVisible();
+  const tip = page.getByRole("tooltip").filter({ hasText: "실카라" });
+  await expect(tip).toBeHidden();
+  await planet.hover();
+  await expect(tip).toBeVisible();
+  await expect(tip).toContainText("할인 상품");
+  await expect(planet).toHaveAttribute("aria-describedby", /planet-tip-ties/);
+  await page.keyboard.press("Escape");
+  await expect(tip).toBeHidden();
+  await page.mouse.move(20, 400);
+  await planet.focus();
+  await expect(tip).toBeVisible();
+});
+
 test("상담: 실시간 서버가 없으면 브라우저 안 상담 봇이 답한다", async ({ page }) => {
   await page.goto("/consult");
   await expect(page.getByTestId("consult-status")).toContainText("브라우저 안 상담 봇");

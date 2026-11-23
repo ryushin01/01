@@ -1,7 +1,7 @@
 # 01 (제로원) - 궤도 위의 패션 편집숍
 
 [![CI](https://github.com/ryushin01/01/actions/workflows/ci.yml/badge.svg)](https://github.com/ryushin01/01/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.0.2-e0692a)
+![version](https://img.shields.io/badge/version-1.0.3-e0692a)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 ![Bun](https://img.shields.io/badge/Bun-1.4-f9f1e1?logo=bun&logoColor=black)
 
@@ -23,9 +23,9 @@
 | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | ![화성 같은 지형 위 착륙 지점 표식. 반지 구역을 골라 오른쪽에 반지 상품 네 개가 보인다](docs/images/shop-map.png) | ![어느 행성이 당신을 부르나요 제목 아래 큰 파란 원반 행성](docs/images/event-intro.png) |
 
-| 이벤트 행성 지도                                                                                                    | 카테고리 할인 목록                                                                                      |
-| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| ![점선 궤도로 이어진 여섯 행성과 조준선, 왼쪽 위 초록 HUD 수치와 오른쪽 위 01 / 06 번호](docs/images/event-map.png) | ![위에 넥타이 최대 40% 할인 배너, 가운데 할인 상품 카드, 아래 페이지 이동](docs/images/event-deals.png) |
+| 이벤트 행성 지도                                                                                                                                                         | 카테고리 할인 목록                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| ![점선 궤도로 이어진 여섯 행성과 조준선, 왼쪽 위 풀색 점선 리더 수치, 오른쪽 위 큰 02/06 번호, 테일러리온 행성에 올려 뜬 사진·소개 정보 카드](docs/images/event-map.png) | ![위에 넥타이 최대 40% 할인 배너, 가운데 할인 상품 카드, 아래 페이지 이동](docs/images/event-deals.png) |
 
 | 상품 상세                                                                                | 결제                                                                             |
 | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -69,7 +69,7 @@
 네트워크가 없어도 모든 화면이 비거나 깨지지 않게 했습니다.
 
 - `.env` 없이 `bun install` → `bun run dev`(또는 build·start)만으로 시드 데이터와 함께 모든 화면이 뜹니다. DB는 프로세스 안의 PGlite라 외부 DB가 필요 없습니다.
-- 글꼴(Maven Pro·엘리스 디지털배움체), 상품 이미지, 지구 육지 마스크, 행성·지형 셰이더가 모두 저장소 안에 있습니다. 외부 CDN·웹 폰트·지도 타일을 쓰지 않습니다.
+- 글꼴(Maven Pro·Oxanium·엘리스 디지털배움체), 상품 이미지, 지구 육지 마스크, 행성·지형 셰이더가 모두 저장소 안에 있습니다. 외부 CDN·웹 폰트·지도 타일을 쓰지 않습니다.
 - 실시간 상담 서버(Socket.IO·MQTT)에 3초 안에 닿지 않으면 브라우저 안 상담 봇으로 바꾸고 `role="status"` 안내("○○ 서버에 닿지 않아 브라우저 안 상담 봇으로 바꿨습니다")를 띄웁니다.
 - 결제는 네트워크를 쓰지 않는 시험 결제라 오프라인에서도 같습니다. WebGL이 없으면 3D 대신 정적인 화면과 목록을 보여 줍니다.
 - Playwright `offline` 프로젝트가 localhost 밖 요청을 모두 끊은 채 인트로·쇼핑몰·상품·이벤트·상담·추천·결제·관리 화면을 열어 내용, 깨진 그림, 외부 요청, axe를 검사합니다.
@@ -84,7 +84,7 @@
 | 인증·DB         | Better Auth(이메일·비밀번호), PGlite + Drizzle ORM                                                                                |
 | 실시간          | Socket.IO, Aedes(MQTT 브로커), MQTT.js(브라우저 MQTT over WebSocket)                                                              |
 | 품질            | Biome(린트·서식, 접근성 규칙), Steiger(FSD 구조), Bun test + Testing Library(happy-dom), Playwright + axe                         |
-| 글꼴            | Maven Pro(영문), 엘리스 디지털배움체(한글)                                                                                        |
+| 글꼴            | Maven Pro(영문), Oxanium(HUD), 엘리스 디지털배움체(한글)                                                                          |
 
 ## 실행 방법
 
@@ -131,6 +131,7 @@ NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 | 01 로고(빨간 원형 "1") | 아는 디자이너(이름 비공개)                                                                                                                                                                                          | 선물로 받아 사용 허락을 받음 | 원본 `apps/web/scripts/brand/logo-original.jpg` → 흰 바탕·그림자를 걷어 낸 벡터 `public/brand/logo.svg`, `favicon.ico`, `icon.png`, `apple-icon.png`, OG·트위터 이미지(`bun run --filter @01/web brand`로 생성) |
 | 지구 육지 마스크       | NASA Visible Earth "Blue Marble: Land Surface, Shallow Water, and Shaded Topography"([원본](https://visibleearth.nasa.gov/images/57752), [Wikimedia](https://commons.wikimedia.org/wiki/File:Blue_Marble_2002.png)) | 퍼블릭 도메인                | `public/textures/earth-landmask.png`(바다를 지운 720×360 흑백 마스크로 다시 만듦)                                                                                                                               |
 | Maven Pro              | Joe Prince                                                                                                                                                                                                          | SIL Open Font License 1.1    | 영문·숫자 글꼴                                                                                                                                                                                                  |
+| Oxanium                | Severin Meyer                                                                                                                                                                                                       | SIL Open Font License 1.1    | 이벤트 행성 지도 HUD 글꼴                                                                                                                                                                                       |
 | 엘리스 디지털배움체    | 엘리스                                                                                                                                                                                                              | SIL Open Font License 1.1    | 한글 글꼴                                                                                                                                                                                                       |
 | 상품 이미지 48장       | 이 저장소(직접 모델링)                                                                                                                                                                                              | 직접 제작                    | `public/products/*.webp`(three.js 렌더 스튜디오로 생성)                                                                                                                                                         |
 

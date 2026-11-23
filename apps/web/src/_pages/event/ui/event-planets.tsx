@@ -1,11 +1,12 @@
 "use client";
 
 import { Box, Flex, Heading, HStack, Link, Stack, Text } from "@chakra-ui/react";
+import Image from "next/image";
 import NextLink from "next/link";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import { CATEGORIES, type Category } from "@/entities/product";
+import { CATEGORIES, type Category, productImagePath } from "@/entities/product";
 import { supportsWebGL, useReducedMotion } from "@/shared/lib";
 import { createPlanetMaterial, createStarfield, PLANET_LOOKS } from "@/shared/lib/three";
 
@@ -13,6 +14,7 @@ export interface PlanetSummary {
   category: Category;
   dealCount: number;
   maxDiscount: number;
+  coverSlug: string;
 }
 
 /** 지도 단계의 행성 위치(x, y)와 크기 */
@@ -26,24 +28,123 @@ const LAYOUT: Record<Category, { x: number; y: number; r: number }> = {
 };
 const APEX = new THREE.Vector3(0, 5.4, 0);
 
+// Astral Frontier 레퍼런스에서 getComputedStyle로 읽은 값을 그대로 옮김(사용자 지시로 글자 대비는 따지지 않음)
+const FONT = "var(--font-oxanium), var(--font-elice), ui-monospace, monospace";
+const TEXT = "#8f7e77"; // rgb(143,126,119): 본문·선·조준선
+const TEXT_STRONG = "#a8948b"; // rgb(168,148,139): 큰 제목 바탕색
+const GREEN = "#4f8735"; // rgb(79,135,53): 수치·초록 행성
+const LIGHT = "#82726d"; // rgb(130,114,109): 위·아래 번지는 빛(blur 100px, screen)
+const LINE = "rgba(143, 126, 119, 0.2)";
+/** 행성마다 레퍼런스의 강조색 네 가지(청록·금빛·붉은·초록)를 돌려 쓴다 */
+const ACCENT: Record<Category, string> = {
+  sunglasses: "#83c0ae",
+  suits: "#b24f42",
+  ties: "#e2aa43",
+  bracelets: "#4f8735",
+  rings: "#83c0ae",
+  necklaces: "#e2aa43",
+};
+const NOISE =
+  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.6  0 0 0 0 0.55  0 0 0 0 0.5  0 0 0 0.5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
+
 const hudText = {
-  fontFamily: "mono",
+  fontFamily: FONT,
   fontSize: "xs",
-  letterSpacing: "0.18em",
+  letterSpacing: "0.22em",
   textTransform: "uppercase",
 } as const;
 
+/** 행성마다 다른 조준선 네 가지(삼각형·점선 원·마름모·눈금) */
+function Reticle({ variant }: { variant: number }) {
+  const common = { fill: "none", stroke: "currentColor", strokeWidth: 0.5 } as const;
+  let shapes: ReactNode;
+  switch (variant % 4) {
+    case 0:
+      shapes = (
+        <>
+          <circle r="46" strokeDasharray="1.5 2.2" />
+          <polygon points="-44,-30 44,-30 0,46" />
+          <polygon points="-7,50 7,50 0,58" />
+          <rect x="-7" y="-7" width="14" height="14" transform="rotate(45)" />
+          <rect x="-3" y="-3" width="6" height="6" />
+        </>
+      );
+      break;
+    case 1:
+      shapes = (
+        <>
+          <circle r="44" strokeDasharray="3 2.4" />
+          <circle r="36" />
+          <circle cx="-36" cy="0" r="1.6" />
+          <circle cx="31" cy="-18" r="1.6" />
+          <circle cx="31" cy="18" r="1.6" />
+          <polygon points="0,-44 -38,22 38,22" />
+          <rect x="-7" y="-7" width="14" height="14" transform="rotate(45)" />
+        </>
+      );
+      break;
+    case 2:
+      shapes = (
+        <>
+          <circle r="30" />
+          <circle r="44" strokeDasharray="1.2 2.4" />
+          <circle cx="0" cy="-50" r="2" />
+          <circle cx="0" cy="50" r="2" />
+          <circle cx="-50" cy="0" r="2" />
+          <circle cx="50" cy="0" r="2" />
+          <polygon points="0,-38 38,0 0,38 -38,0" />
+          <rect x="-8" y="-8" width="16" height="16" />
+        </>
+      );
+      break;
+    default:
+      shapes = (
+        <>
+          <polygon points="0,-52 52,0 0,52 -52,0" />
+          <polygon points="0,-38 38,0 0,38 -38,0" strokeDasharray="3 2.4" />
+          <line x1="-58" y1="-58" x2="-40" y2="-40" />
+          <line x1="58" y1="-58" x2="40" y2="-40" />
+          <line x1="-58" y1="58" x2="-40" y2="40" />
+          <line x1="58" y1="58" x2="40" y2="40" />
+          <rect x="-6" y="-6" width="12" height="12" transform="rotate(45)" />
+        </>
+      );
+  }
+  return (
+    <svg viewBox="-60 -60 120 120" {...common} aria-hidden="true">
+      <title>조준선</title>
+      {shapes}
+    </svg>
+  );
+}
+
+/** 눈썹 글자 양쪽의 점선·원·세로 막대 장식 */
+function HudRule({ flip = false }: { flip?: boolean }) {
+  return (
+    <Box asChild aria-hidden="true" w="24" h="3" transform={flip ? "scaleX(-1)" : undefined}>
+      <svg viewBox="0 0 96 12" fill="none" stroke="currentColor" strokeWidth="1">
+        <title>장식 선</title>
+        <path d="M0 6h10M16 6h12M34 6h4M44 6h22M72 6h8" strokeDasharray="1 0" />
+        <circle cx="86" cy="6" r="2.4" />
+        <path d="M95 0v12" />
+      </svg>
+    </Box>
+  );
+}
+
 /**
  * 이벤트: 첫 화면(어느 행성이 당신을 부르나요?)에서 휠을 내리면 카메라가 물러나며 행성 지도가 열리고,
- * 그때부터 행성에 마우스를 올려 정보를 보고 눌러 카테고리 할인으로 간다(Astral Frontier의 연출).
+ * 그때부터 행성에 마우스를 올리거나 초점을 주면 정보 카드가 뜨고, 눌러 카테고리 할인으로 간다(Astral Frontier의 연출).
  */
 export function EventPlanets({ planets }: { planets: PlanetSummary[] }) {
   const t = useTranslations("event");
   const tc = useTranslations("categories");
   const reducedMotion = useReducedMotion();
   const sectionRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const buttonRefs = useRef<Partial<Record<Category, HTMLAnchorElement | null>>>({});
+  const tipRefs = useRef<Partial<Record<Category, HTMLSpanElement | null>>>({});
   const hoverRef = useRef<Category | null>(null);
   const [progress, setProgress] = useState(0);
   const [hovered, setHovered] = useState<Category | null>(null);
@@ -93,11 +194,11 @@ export function EventPlanets({ planets }: { planets: PlanetSummary[] }) {
     );
     home.position.set(0, -7.2, 0);
     scene.add(home);
-    const ringGeometry = new THREE.RingGeometry(3.7, 3.85, 160);
+    const ringGeometry = new THREE.RingGeometry(3.7, 3.73, 160);
     const homeRing = new THREE.Mesh(
       ringGeometry,
       new THREE.MeshBasicMaterial({
-        color: "#c8c3d8",
+        color: "#8f7e77",
         transparent: true,
         opacity: 0.35,
         side: THREE.DoubleSide,
@@ -127,9 +228,9 @@ export function EventPlanets({ planets }: { planets: PlanetSummary[] }) {
       const line = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints(curve.getPoints(80)),
         new THREE.LineDashedMaterial({
-          color: "#d8d2c4",
-          dashSize: 0.12,
-          gapSize: 0.1,
+          color: "#8f7e77",
+          dashSize: 0.08,
+          gapSize: 0.07,
           transparent: true,
           opacity: 0,
         }),
@@ -138,13 +239,19 @@ export function EventPlanets({ planets }: { planets: PlanetSummary[] }) {
       scene.add(line);
       lines.push(line);
     }
+    // 꼭짓점 위로 곧게 올라가는 선과 작은 원
+    const trunk = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([APEX, new THREE.Vector3(0, 9, 0)]),
+      new THREE.LineBasicMaterial({ color: "#8f7e77", transparent: true, opacity: 0 }),
+    );
+    scene.add(trunk);
     // 배경의 큰 동심 궤도 원
     const guides: THREE.Mesh[] = [];
     for (const radius of [6, 9.5, 13]) {
       const guide = new THREE.Mesh(
-        new THREE.RingGeometry(radius, radius + 0.012, 200),
+        new THREE.RingGeometry(radius, radius + 0.008, 200),
         new THREE.MeshBasicMaterial({
-          color: "#8a8478",
+          color: "#8f7e77",
           transparent: true,
           opacity: 0,
           side: THREE.DoubleSide,
@@ -182,12 +289,12 @@ export function EventPlanets({ planets }: { planets: PlanetSummary[] }) {
       camera.lookAt(0, THREE.MathUtils.lerp(-4.5, 0, eased), 0);
       const reveal = THREE.MathUtils.clamp((p - 0.35) / 0.4, 0, 1);
       for (const line of lines) {
-        if (line.material instanceof THREE.LineDashedMaterial)
-          line.material.opacity = reveal * 0.65;
+        if (line.material instanceof THREE.LineDashedMaterial) line.material.opacity = reveal * 0.5;
       }
+      if (trunk.material instanceof THREE.LineBasicMaterial) trunk.material.opacity = reveal * 0.45;
       for (const guide of guides) {
         if (guide.material instanceof THREE.MeshBasicMaterial)
-          guide.material.opacity = reveal * 0.25;
+          guide.material.opacity = reveal * 0.2;
       }
       home.rotation.y = time * 0.03;
       // 지도 단계에서는 큰 원반 행성이 아래로 빠진다.
@@ -229,41 +336,152 @@ export function EventPlanets({ planets }: { planets: PlanetSummary[] }) {
     hoverRef.current = category;
     setHovered(category);
   };
+
+  // 카드가 떠 있는 동안 Esc로 닫는다(마우스를 올려 둔 채로도 닫혀야 함).
+  useEffect(() => {
+    if (!hovered) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        hoverRef.current = null;
+        setHovered(null);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [hovered]);
+
+  // 카드가 지도 밖으로 나가지 않게 세로 위치를 맞춘다.
+  useLayoutEffect(() => {
+    if (!hovered) return;
+    const tip = tipRefs.current[hovered];
+    const stage = stageRef.current;
+    if (!tip || !stage) return;
+    tip.style.setProperty("--shift", "0px");
+    const bounds = stage.getBoundingClientRect();
+    const box = tip.getBoundingClientRect();
+    const top = Math.max(bounds.top + 84, 12);
+    const bottom = bounds.bottom - 24;
+    let shift = 0;
+    if (box.top < top) shift = top - box.top;
+    else if (box.bottom > bottom) shift = bottom - box.bottom;
+    tip.style.setProperty("--shift", `${shift}px`);
+  }, [hovered]);
+
   const focus = hovered ?? planets[0]?.category ?? "sunglasses";
   const focusIndex = CATEGORIES.indexOf(focus);
   const focusSummary = planets.find((planet) => planet.category === focus);
+  const accent = hovered ? ACCENT[hovered] : null;
+  const stats: [string, string][] = [
+    [t("stats.category"), tc(`${focus}.name`)],
+    [t("stats.items"), String(focusSummary?.dealCount ?? 0)],
+    [t("stats.maxDeal"), `${focusSummary?.maxDiscount ?? 0}%`],
+    [t("stats.orbit"), `0.0${focusIndex + 2}5 AU`],
+  ];
 
   return (
     <Box
       ref={sectionRef}
       position="relative"
       h={reducedMotion || !webgl ? "auto" : "220vh"}
-      bg="#07070a"
-      color="#d8d0c2"
+      bg="#000"
+      color={TEXT}
+      fontFamily={FONT}
     >
       <Box
+        ref={stageRef}
         position={reducedMotion || !webgl ? "relative" : "sticky"}
         top="0"
         h="100dvh"
         minH="560px"
         overflow="hidden"
-        bgImage="radial-gradient(ellipse at 50% 0%, rgba(120,120,140,0.18), transparent 60%)"
       >
+        {/* 따뜻한 안개와 거친 질감 */}
+        <Box
+          aria-hidden="true"
+          position="absolute"
+          inset="0"
+          pointerEvents="none"
+          bgImage="radial-gradient(ellipse at 50% 45%, rgb(17,19,21) 0%, rgb(9,10,12) 58%, rgb(5,6,8) 100%)"
+        />
+        <Box
+          aria-hidden="true"
+          position="absolute"
+          inset="0"
+          pointerEvents="none"
+          opacity="0.16"
+          mixBlendMode="screen"
+          style={{ backgroundImage: NOISE }}
+        />
+        {/* 레퍼런스의 page-light: 위·아래 가운데에서 번지는 빛 */}
+        {["-60px", undefined].map((top) => (
+          <Box
+            key={top ?? "bottom"}
+            aria-hidden="true"
+            position="absolute"
+            left="50%"
+            ml="-128px"
+            w="256px"
+            h="99px"
+            {...(top ? { top } : { bottom: "-40px" })}
+            bg={LIGHT}
+            mixBlendMode="screen"
+            filter="blur(100px)"
+            pointerEvents="none"
+          />
+        ))}
+        {/* 행성에 올렸을 때 지도 전체에 번지는 그 행성의 색(레퍼런스의 hue 혼합) */}
+        <Box
+          aria-hidden="true"
+          position="absolute"
+          inset="0"
+          pointerEvents="none"
+          transition="opacity 0.6s, background-color 0.6s"
+          mixBlendMode="hue"
+          opacity={accent && mapReady ? 0.3 : 0}
+          style={{ backgroundColor: accent ?? "transparent" }}
+        />
+
         {webgl ? (
           <Box position="absolute" inset="0" aria-hidden="true">
             <canvas ref={canvasRef} style={{ width: "100%", height: "100%", display: "block" }} />
           </Box>
         ) : null}
 
-        {/* HUD 틀: 모서리 선과 위 띠 */}
-        <Box
-          aria-hidden="true"
-          position="absolute"
-          inset="4"
-          borderWidth="1px"
-          borderColor="whiteAlpha.200"
-          pointerEvents="none"
-        />
+        {/* HUD 틀: 모서리 꺾쇠와 점선 격자 */}
+        <Box asChild position="absolute" inset="0" w="100%" h="100%" pointerEvents="none">
+          <svg fill="none" stroke={LINE} strokeWidth="1" aria-hidden="true">
+            <title>HUD 격자</title>
+            <g strokeDasharray="7 7">
+              <line x1="6%" x2="6%" y1="0" y2="100%" />
+              <line x1="32%" x2="32%" y1="0" y2="100%" />
+              <line x1="71%" x2="71%" y1="0" y2="100%" />
+              <line x1="86%" x2="86%" y1="0" y2="100%" />
+              <line x1="0" x2="100%" y1="14%" y2="14%" />
+              <line x1="0" x2="100%" y1="53%" y2="53%" />
+              <line x1="0" x2="100%" y1="80%" y2="80%" />
+            </g>
+            <ellipse cx="50%" cy="118%" rx="70%" ry="62%" />
+            <ellipse cx="50%" cy="-38%" rx="58%" ry="60%" strokeDasharray="2 6" />
+          </svg>
+        </Box>
+        {[
+          { top: "20px", left: "20px", borderTopWidth: "1px", borderLeftWidth: "1px" },
+          { top: "20px", right: "20px", borderTopWidth: "1px", borderRightWidth: "1px" },
+          { bottom: "20px", left: "20px", borderBottomWidth: "1px", borderLeftWidth: "1px" },
+          { bottom: "20px", right: "20px", borderBottomWidth: "1px", borderRightWidth: "1px" },
+        ].map((corner) => (
+          <Box
+            key={JSON.stringify(corner)}
+            aria-hidden="true"
+            position="absolute"
+            w="14px"
+            h="14px"
+            borderColor={TEXT}
+            pointerEvents="none"
+            {...corner}
+          />
+        ))}
+
         <Flex
           position="absolute"
           top="28"
@@ -276,45 +494,63 @@ export function EventPlanets({ planets }: { planets: PlanetSummary[] }) {
         >
           <Box
             as="dl"
-            {...hudText}
-            color="#8fe39a"
-            lineHeight="1.8"
+            w={{ base: "56", md: "72" }}
+            fontFamily={FONT}
+            fontSize="11px"
+            letterSpacing="0.08em"
+            textTransform="uppercase"
+            color={GREEN}
+            lineHeight="1.7"
             opacity={mapReady ? 1 : 0}
             transition="opacity 0.4s"
             aria-hidden={!mapReady}
           >
-            <HStack gap="3">
-              <dt>{t("stats.category")}</dt>
-              <dd>{tc(`${focus}.name`)}</dd>
-            </HStack>
-            <HStack gap="3">
-              <dt>{t("stats.items")}</dt>
-              <dd>{focusSummary?.dealCount ?? 0}</dd>
-            </HStack>
-            <HStack gap="3">
-              <dt>{t("stats.maxDeal")}</dt>
-              <dd>{focusSummary?.maxDiscount ?? 0}%</dd>
-            </HStack>
-            <HStack gap="3">
-              <dt>{t("stats.orbit")}</dt>
-              <dd>0.0{focusIndex + 2}5 AU</dd>
-            </HStack>
+            {stats.map(([label, value]) => (
+              <Flex key={label} align="baseline" gap="2">
+                <dt>{label}</dt>
+                <Box
+                  aria-hidden="true"
+                  flex="1"
+                  minW="4"
+                  borderBottomWidth="2px"
+                  borderStyle="dotted"
+                  borderColor="currentColor"
+                  opacity="0.7"
+                />
+                <dd>{value}</dd>
+              </Flex>
+            ))}
           </Box>
-          <Text
-            fontSize={{ base: "4xl", md: "7xl" }}
-            fontWeight="800"
-            lineHeight="1"
-            color="#b9ad9c"
+          <Stack
+            align="end"
+            gap="2"
             opacity={mapReady ? 1 : 0}
             transition="opacity 0.4s"
             aria-hidden="true"
-            letterSpacing="0.04em"
           >
-            {t("counter", {
-              current: String(focusIndex + 1).padStart(2, "0"),
-              total: String(CATEGORIES.length).padStart(2, "0"),
-            })}
-          </Text>
+            <Text
+              fontSize={{ base: "5xl", md: "8xl" }}
+              fontWeight="500"
+              lineHeight="1"
+              color={TEXT}
+              letterSpacing="0.02em"
+            >
+              {t("counter", {
+                current: String(focusIndex + 1).padStart(2, "0"),
+                total: String(CATEGORIES.length).padStart(2, "0"),
+              })}
+            </Text>
+            <HStack w="full" color={TEXT} gap="0">
+              <Box w="3" h="3" rounded="full" borderWidth="1px" borderColor="currentColor" />
+              <Box
+                flex="1"
+                borderTopWidth="1px"
+                borderStyle="dashed"
+                borderColor="currentColor"
+                opacity="0.6"
+              />
+            </HStack>
+          </Stack>
         </Flex>
 
         {/* 첫 화면 제목 */}
@@ -334,57 +570,57 @@ export function EventPlanets({ planets }: { planets: PlanetSummary[] }) {
           pointerEvents="none"
           zIndex="1"
         >
-          <HStack {...hudText} gap="3" color="#b9ad9c">
-            <Box
-              aria-hidden="true"
-              w="16"
-              borderTopWidth="1px"
-              borderStyle="dashed"
-              borderColor="currentColor"
-            />
+          <HStack {...hudText} gap="3" color={TEXT}>
+            <HudRule />
             <Text>{t("hudLeft")}</Text>
-            <Box
-              aria-hidden="true"
-              w="16"
-              borderTopWidth="1px"
-              borderStyle="dashed"
-              borderColor="currentColor"
-            />
+            <HudRule flip />
           </HStack>
           <Heading
             as="h1"
+            fontFamily={FONT}
             fontSize={{ base: "4xl", md: "7xl" }}
-            fontWeight="800"
+            fontWeight="600"
             textTransform="uppercase"
-            lineHeight="1"
-            letterSpacing="0.04em"
-            color="#c9bfae"
+            lineHeight="1.05"
+            letterSpacing="0.03em"
+            color={TEXT_STRONG}
             whiteSpace="pre-line"
           >
             {t("title")}
           </Heading>
           <Text
             fontSize={{ base: "lg", md: "2xl" }}
-            fontWeight="700"
+            fontWeight="600"
             letterSpacing="0.08em"
             textTransform="uppercase"
-            color="#b9ad9c"
+            color={TEXT}
           >
             {t("subtitle")}
           </Text>
           {!(reducedMotion || !webgl) ? (
-            <Text
+            <HStack
               mt="4"
-              px="5"
+              pl="2"
+              pr="5"
               py="2"
+              gap="3"
               rounded="full"
               borderWidth="1px"
               borderStyle="dashed"
-              borderColor="whiteAlpha.500"
+              borderColor="rgba(143,126,119,0.55)"
               {...hudText}
+              fontSize="11px"
             >
-              {t("scrollHint")}
-            </Text>
+              <Box asChild w="6" h="6" aria-hidden="true">
+                <svg viewBox="-12 -12 24 24" fill="none" stroke="currentColor" strokeWidth="0.8">
+                  <title>조준</title>
+                  <circle r="10" />
+                  <circle r="4.5" />
+                  <circle r="1" />
+                </svg>
+              </Box>
+              <Text>{t("scrollHint")}</Text>
+            </HStack>
           ) : null}
         </Stack>
 
@@ -396,6 +632,9 @@ export function EventPlanets({ planets }: { planets: PlanetSummary[] }) {
               const layout = LAYOUT[planet.category];
               const active = hovered === planet.category;
               const size = `${Math.round(layout.r * 120 + 40)}px`;
+              const tint = ACCENT[planet.category];
+              const tipId = `planet-tip-${planet.category}`;
+              const onRight = layout.x > 0;
               return (
                 <li key={planet.category}>
                   <Link
@@ -408,8 +647,9 @@ export function EventPlanets({ planets }: { planets: PlanetSummary[] }) {
                     display="grid"
                     placeItems="center"
                     rounded="full"
-                    color="#e9e1d3"
-                    _focusVisible={{ outline: "2px solid #8fe39a", outlineOffset: "4px" }}
+                    color={active ? tint : TEXT}
+                    transition="color 0.4s"
+                    _focusVisible={{ outline: "2px solid #62a642", outlineOffset: "6px" }}
                     _hover={{ textDecoration: "none" }}
                     onMouseEnter={() => setHover(planet.category)}
                     onMouseLeave={() => setHover(null)}
@@ -426,46 +666,136 @@ export function EventPlanets({ planets }: { planets: PlanetSummary[] }) {
                         category: tc(`${planet.category}.name`),
                         max: planet.maxDiscount,
                       })}
+                      aria-describedby={tipId}
                     >
-                      {/* 조준선(삼각형·점선 원) */}
+                      {/* 조준선 */}
                       <Box
-                        asChild
                         position="absolute"
-                        inset="-14px"
-                        transition="transform 0.4s, opacity 0.4s"
-                        transform={active ? "rotate(60deg) scale(1.05)" : "rotate(0deg)"}
-                        opacity={active ? 1 : 0.55}
+                        inset="-34%"
+                        transition="transform 0.9s ease, opacity 0.4s"
+                        transform={active ? "rotate(45deg) scale(1.06)" : "rotate(0deg)"}
+                        opacity={active ? 1 : 0.7}
                         aria-hidden="true"
                       >
-                        <svg
-                          viewBox="0 0 100 100"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="0.6"
-                        >
-                          <title>조준선</title>
-                          <circle cx="50" cy="50" r="46" strokeDasharray="3 3" />
-                          <polygon points="50,6 88,72 12,72" />
-                          <rect x="44" y="44" width="12" height="12" />
-                          <line x1="50" y1="0" x2="50" y2="8" />
-                          <line x1="50" y1="92" x2="50" y2="100" />
-                        </svg>
+                        <Reticle variant={index} />
                       </Box>
-                      <Text
+
+                      {/* 정보 카드(마우스를 올리거나 초점이 있을 때) */}
+                      <Box
                         as="span"
+                        id={tipId}
+                        role="tooltip"
+                        ref={(element: HTMLSpanElement | null) => {
+                          tipRefs.current[planet.category] = element;
+                        }}
+                        display="block"
                         position="absolute"
-                        top="100%"
-                        mt="3"
-                        whiteSpace="nowrap"
-                        {...hudText}
-                        bg="rgba(7,7,10,0.8)"
-                        px="2"
-                        py="1"
-                        opacity={active ? 1 : 0.85}
-                        aria-hidden="true"
+                        top="50%"
+                        {...(onRight
+                          ? { right: "calc(100% + 38px)" }
+                          : { left: "calc(100% + 38px)" })}
+                        w="292px"
+                        p="3"
+                        textAlign="left"
+                        cursor="pointer"
+                        bg="rgba(0,0,0,0.82)"
+                        borderWidth="1px"
+                        borderStyle="dashed"
+                        borderColor={TEXT}
+                        borderBottomRightRadius="18px"
+                        color={TEXT}
+                        visibility={active ? "visible" : "hidden"}
+                        opacity={active ? 1 : 0}
+                        transition="opacity 0.3s, visibility 0.3s"
+                        style={{ transform: "translateY(calc(-50% + var(--shift, 0px)))" }}
                       >
-                        {tc(`${planet.category}.planet`)} · -{planet.maxDiscount}%
-                      </Text>
+                        <Flex as="span" gap="3" align="start">
+                          <Box
+                            as="span"
+                            display="block"
+                            w="5"
+                            fontFamily={FONT}
+                            fontSize="13px"
+                            fontWeight="600"
+                            lineHeight="1.4"
+                          >
+                            <Box as="span" display="block" color={tint}>
+                              {String(index + 1).padStart(2, "0")}
+                            </Box>
+                            <Box as="span" display="block">
+                              {String(CATEGORIES.length).padStart(2, "0")}
+                            </Box>
+                          </Box>
+                          <Box as="span" display="block" flex="1" minW="0">
+                            <Box
+                              as="span"
+                              display="block"
+                              position="relative"
+                              h="140px"
+                              bg="#1a1917"
+                              overflow="hidden"
+                            >
+                              <Image
+                                src={productImagePath(planet.coverSlug)}
+                                alt=""
+                                fill
+                                sizes="240px"
+                                style={{ objectFit: "cover" }}
+                              />
+                            </Box>
+                            <Flex as="span" align="center" gap="2" mt="3">
+                              <Box
+                                as="span"
+                                fontFamily={FONT}
+                                fontSize="sm"
+                                fontWeight="600"
+                                letterSpacing="0.06em"
+                                textTransform="uppercase"
+                                color={tint}
+                              >
+                                {tc(`${planet.category}.planet`)}
+                              </Box>
+                              <Box
+                                as="span"
+                                aria-hidden="true"
+                                flex="1"
+                                borderTopWidth="1px"
+                                borderStyle="dashed"
+                                borderColor="currentColor"
+                                opacity="0.55"
+                              />
+                            </Flex>
+                            <Box as="span" display="block" mt="2" fontSize="12px" lineHeight="1.55">
+                              {tc(`${planet.category}.blurb`)}
+                            </Box>
+                            <Box
+                              as="span"
+                              display="block"
+                              mt="1"
+                              fontSize="12px"
+                              lineHeight="1.55"
+                              color={TEXT_STRONG}
+                            >
+                              {t("tooltip.deals", {
+                                count: planet.dealCount,
+                                max: planet.maxDiscount,
+                              })}
+                            </Box>
+                            <Box
+                              as="span"
+                              display="block"
+                              mt="2"
+                              fontFamily={FONT}
+                              fontSize="11px"
+                              letterSpacing="0.14em"
+                              textTransform="uppercase"
+                              color={tint}
+                            >
+                              {t("tooltip.enter")} →
+                            </Box>
+                          </Box>
+                        </Flex>
+                      </Box>
                     </NextLink>
                   </Link>
                 </li>

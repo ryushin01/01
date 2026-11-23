@@ -20,3 +20,12 @@ export const elice = localFont({
   display: "swap",
   preload: false,
 });
+
+/** 이벤트 행성 지도의 HUD 글자: Oxanium(가변 200–800, 라틴, SIL OFL 1.1) */
+export const oxanium = localFont({
+  src: "./font-files/Oxanium-latin-var.woff2",
+  weight: "200 800",
+  variable: "--font-oxanium",
+  display: "swap",
+  preload: false,
+});

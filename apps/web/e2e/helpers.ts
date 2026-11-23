@@ -1,12 +1,19 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 
-/** axe(WCAG 2.2 AA) 위반이 없어야 한다. 3D 캔버스는 장식이라 뺀다. */
-export async function expectNoAxeViolations(page: Page) {
-  const result = await new AxeBuilder({ page })
+/**
+ * axe(WCAG 2.2 AA) 위반이 없어야 한다. 3D 캔버스는 장식이라 뺀다.
+ * ignoreContrast: 레퍼런스 색을 그대로 쓴 화면(이벤트 행성 지도)에서만 글자 대비 규칙을 끈다(사용자 지시).
+ */
+export async function expectNoAxeViolations(
+  page: Page,
+  options: { ignoreContrast?: boolean } = {},
+) {
+  const builder = new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-    .exclude("canvas")
-    .analyze();
+    .exclude("canvas");
+  if (options.ignoreContrast) builder.disableRules(["color-contrast"]);
+  const result = await builder.analyze();
   const summary = result.violations.map(
     (violation) =>
       `${violation.id}: ${violation.nodes

@@ -1,13 +1,22 @@
 import { Box, Heading, Link, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import type { Metadata } from "next";
 import NextLink from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { CATEGORIES, categorySummary, productsIn } from "@/entities/product";
+import { pageMetadata } from "@/shared/seo";
 import { EventPlanets } from "./event-planets";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("common.nav");
-  return { title: t("event") };
+  const te = await getTranslations("event");
+  const tc = await getTranslations("common");
+  return pageMetadata({
+    title: t("event"),
+    description: te("subtitle"),
+    path: "/event",
+    siteName: tc("brandLong"),
+    locale: await getLocale(),
+  });
 }
 
 export async function EventPage() {

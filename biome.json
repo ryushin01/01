@@ -61,7 +61,10 @@
   },
   "overrides": [
     {
-      "includes": ["apps/web/src/shared/ui/emotion-registry.tsx"],
+      "includes": [
+        "apps/web/src/shared/ui/emotion-registry.tsx",
+        "apps/web/src/shared/seo/json-ld-script.tsx"
+      ],
       "linter": {
         "rules": {
           "security": {

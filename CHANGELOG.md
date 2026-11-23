@@ -2,6 +2,18 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.1.0 - 2026-11-23
+
+### 추가
+
+- 검색·공유 기초: `sitemap.xml`(공개 화면·카테고리·상품 상세 전부, 비공개 제외), `robots.txt`(공개 허용·`/admin`·`/login`·`/checkout`·`/cart`·`/orders`·`/signup`·`/api` 차단·sitemap 주소), `manifest.webmanifest`(이름 01, 로고 파생 아이콘). 모두 `BETTER_AUTH_URL`(없으면 운영 주소) 기준 절대 주소이며 외부 요청 없이 빌드됨
+- JSON-LD: 홈에 WebSite·Organization, 상품 상세에 Product(가격·통화 KRW)·BreadcrumbList. `<`를 `\u003c`로 이스케이프하는 `JsonLdScript`(린트 예외는 이 파일 한 곳)
+- 상담 봇 답변 스트리밍: `packages/consult`의 `streamReply(text)`(`async function*`)가 답을 단어 단위로 흘려 보내고, 상담 화면이 점진적으로 표시. "동작 줄이기"면 즉시 전체 표시, 흘리는 동안 로그는 `aria-busy`라 스크린리더는 완성된 문장을 한 번만 읽음. Socket.IO·MQTT 실시간 연결의 동작은 그대로
+
+### 변경
+
+- 홈·쇼핑몰·카테고리·상품·이벤트·이벤트 목록·상담·추천 화면의 `metadata`에 설명·canonical(`alternates.canonical`)·Open Graph를 채움
+
 ## 1.0.6 - 2026-11-23
 
 ### 추가

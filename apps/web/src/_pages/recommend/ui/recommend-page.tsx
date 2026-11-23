@@ -1,11 +1,19 @@
 import { Heading, Stack, Text } from "@chakra-ui/react";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { pageMetadata } from "@/shared/seo";
 import { StyleQuiz } from "./style-quiz";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("recommend");
-  return { title: t("title") };
+  const tc = await getTranslations("common");
+  return pageMetadata({
+    title: t("title"),
+    description: t("intro"),
+    path: "/recommend",
+    siteName: tc("brandLong"),
+    locale: await getLocale(),
+  });
 }
 
 export async function RecommendPage() {

@@ -2,6 +2,16 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.2.0 - 2026-11-23
+
+### 변경
+
+- 장바구니 상태를 `useSyncExternalStore` 직접 구현에서 Valtio(`proxy`·`useSnapshot`·`subscribe`) 스토어로 옮김(`entities/cart`). 공개 API(`useCart`·`cartActions`)·화면·접근성은 그대로이고, 저장 키 `01-cart`와 형식도 같아 기존 사용자 장바구니가 유지됨. 서버 렌더는 빈 목록, 마운트 뒤 저장값을 채워 hydration 경고 없음
+
+### 추가
+
+- 의존성 `valtio` 2.3.2, 장바구니 스토어 단위 테스트(담기·수량·비우기, localStorage 저장 형식, 다른 탭 동기화)
+
 ## 1.1.0 - 2026-11-23
 
 ### 추가

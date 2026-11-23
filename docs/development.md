@@ -1,5 +1,9 @@
 # 개발 안내
 
+## 클라이언트 상태(Valtio)
+
+장바구니(`entities/cart/model/store.ts`)가 Valtio `proxy` 스토어입니다. 컴포넌트는 `useCart()`(내부 `useSnapshot`)로 읽고 `cartActions.add·set·clear`로 바꿉니다(순수 계산은 `cart.ts`). 영속화는 `subscribe`가 같은 키 `01-cart`에 같은 형식(`CartLine[]` JSON)으로 저장하고, 다른 탭의 `storage` 이벤트를 다시 읽으므로 기존 사용자 데이터가 그대로 읽힙니다. 서버에서는 값을 바꾸는 코드가 없어 요청 사이에 공유돼도 늘 빈 목록이고, 브라우저가 마운트한 뒤 저장값을 읽어 채우므로 hydration 경고가 없습니다. 새 전역 상태는 서버 요청 사이에 공유되지 않는 클라이언트 전용 값에만 같은 방식으로 둡니다.
+
 ## 저장소 구조
 
 ```
@@ -19,7 +23,7 @@ packages/
 - `_pages/`: 화면마다 한 슬라이스. 한 화면에서만 쓰는 UI·Server Action·모델은 그 슬라이스에 둡니다(예: 결제 `_pages/checkout`, 상담 `_pages/consult`, 행성 지도 `_pages/shop`).
 - `widgets/`: 머리글·바닥글·데모 안내(여러 화면 공용)
 - `features/`: `sign-in`(로그인·가입·데모 입장·로그아웃), `preferences`(언어·테마)
-- `entities/`: `product`(카드·가격), `cart`(브라우저 저장 장바구니), `order`(상태·집계·조회)
+- `entities/`: `product`(카드·가격), `cart`(Valtio 장바구니 스토어, 브라우저 저장), `order`(상태·집계·조회)
 - `shared/`: `auth`(Better Auth), `db`(PGlite·Drizzle·시드), `config`(환경 변수), `i18n`(next-intl 메시지), `lib`(three.js 셰이더 등), `ui`(Chakra 테마·글꼴·Emotion 레지스트리), `testing`
 
 서버 전용 코드는 `index.server.ts`로 따로 내보냅니다(`shared/auth`, `entities/order`).

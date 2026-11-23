@@ -13,10 +13,11 @@ import {
 import type { Metadata } from "next";
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
 import { categorySummary, ProductCard, parseCategory } from "@/entities/product";
 import { PLANET_LOOKS } from "@/shared/lib/three";
+import { pageMetadata } from "@/shared/seo";
 import { HudFrame } from "@/shared/ui";
 
 const PER_PAGE = 4;
@@ -31,7 +32,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!category) return {};
   const t = await getTranslations("event");
   const tc = await getTranslations("categories");
-  return { title: t("listTitle", { category: tc(`${category}.name`) }) };
+  const tb = await getTranslations("common");
+  return pageMetadata({
+    title: t("listTitle", { category: tc(`${category}.name`) }),
+    description: tc(`${category}.blurb`),
+    path: `/event/${category}`,
+    siteName: tb("brandLong"),
+    locale: await getLocale(),
+  });
 }
 
 /** 카테고리 할인 목록: 위 이벤트 배너 · 가운데 할인 상품 · 아래 페이지 이동 */

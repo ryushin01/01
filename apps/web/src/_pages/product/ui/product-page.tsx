@@ -4,7 +4,17 @@ import type { Metadata } from "next";
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { findProduct, PriceTag, ProductCard, ProductImage, pick } from "@/entities/product";
+import {
+  findProduct,
+  PriceTag,
+  ProductCard,
+  ProductImage,
+  pick,
+  productImagePath,
+  salePrice,
+} from "@/entities/product";
+import { siteUrl } from "@/shared/config/index.server";
+import { JsonLdScript, pageMetadata, productJsonLd } from "@/shared/seo";
 import { AddToCart } from "./add-to-cart";
 
 interface Props {
@@ -15,7 +25,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = findProduct((await params).slug);
   if (!product) return {};
   const locale = await getLocale();
-  return { title: pick(product.name, locale), description: pick(product.summary, locale) };
+  const tc = await getTranslations("common");
+  return pageMetadata({
+    title: pick(product.name, locale),
+    description: pick(product.summary, locale),
+    path: `/shop/products/${product.slug}`,
+    siteName: tc("brandLong"),
+    locale,
+  });
 }
 
 export async function ProductPage({ params }: Props) {
@@ -33,6 +50,20 @@ export async function ProductPage({ params }: Props) {
   });
   return (
     <Stack maxW="7xl" mx="auto" px={{ base: "4", md: "8" }} py="10" gap="16">
+      <JsonLdScript
+        data={productJsonLd({
+          baseUrl: siteUrl(),
+          slug: product.slug,
+          name,
+          description: pick(product.summary, locale),
+          imagePath: productImagePath(product.slug),
+          price: salePrice(product),
+          categoryName: tc(`categories.${product.category}.name`),
+          categorySlug: product.category,
+          homeName: tc("common.nav.home"),
+          shopName: tc("common.nav.shop"),
+        })}
+      />
       <Grid
         templateColumns={{ base: "1fr", md: "1fr 1fr" }}
         gap={{ base: "6", md: "12" }}

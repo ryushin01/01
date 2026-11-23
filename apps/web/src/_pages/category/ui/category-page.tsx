@@ -2,7 +2,7 @@ import { Box, Heading, HStack, Link, SimpleGrid, Stack, Text } from "@chakra-ui/
 import type { Metadata } from "next";
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import {
   ProductCard,
   type ProductSort,
@@ -11,6 +11,7 @@ import {
   productsIn,
   sortProducts,
 } from "@/entities/product";
+import { pageMetadata } from "@/shared/seo";
 
 interface Props {
   params: Promise<{ category: string }>;
@@ -21,7 +22,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const category = parseCategory((await params).category);
   if (!category) return {};
   const t = await getTranslations("categories");
-  return { title: t(`${category}.name`) };
+  const tc = await getTranslations("common");
+  return pageMetadata({
+    title: t(`${category}.name`),
+    description: t(`${category}.blurb`),
+    path: `/shop/category/${category}`,
+    siteName: tc("brandLong"),
+    locale: await getLocale(),
+  });
 }
 
 const SORTS: Array<{

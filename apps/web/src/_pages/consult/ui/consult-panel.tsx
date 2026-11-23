@@ -1,13 +1,58 @@
 "use client";
 
-import { suggestionsFor } from "@01/consult";
+import { streamReply, suggestionsFor } from "@01/consult";
 import { Box, Button, chakra, Field, Fieldset, HStack, Input, Stack, Text } from "@chakra-ui/react";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { formatKrw } from "@/entities/product";
+import { useReducedMotion } from "@/shared/lib";
 import type { TransportKind } from "../model/transport";
 import { useConsult } from "../model/use-consult";
+
+/** 단어 사이 기다림(ms). 긴 답도 2초 안팎에 끝난다. */
+const WORD_DELAY_MS = 35;
+
+/**
+ * 브라우저 안 상담 봇의 답을 단어 단위로 흘려 보여 준다. `animate`가 꺼지면 바로 전체를 보인다.
+ * 읽어 주는 건 부모 로그(`aria-busy`가 풀릴 때)가 완성된 문장으로 한 번만 한다.
+ */
+function BotText({
+  text,
+  animate,
+  onBusy,
+}: {
+  text: string;
+  animate: boolean;
+  onBusy: (busy: boolean) => void;
+}) {
+  const [shown, setShown] = useState(animate ? "" : text);
+  useEffect(() => {
+    if (!animate) {
+      setShown(text);
+      return;
+    }
+    const controller = new AbortController();
+    onBusy(true);
+    (async () => {
+      let acc = "";
+      for await (const chunk of streamReply(text, {
+        delayMs: WORD_DELAY_MS,
+        signal: controller.signal,
+      })) {
+        acc += chunk;
+        setShown(acc);
+      }
+      if (!controller.signal.aborted) setShown(text);
+      onBusy(false);
+    })();
+    return () => {
+      controller.abort();
+      onBusy(false);
+    };
+  }, [text, animate, onBusy]);
+  return <Text whiteSpace="pre-wrap">{shown}</Text>;
+}
 
 export function ConsultPanel({
   socketUrl,
@@ -30,6 +75,8 @@ export function ConsultPanel({
     locale,
   );
   const [draft, setDraft] = useState("");
+  const [streaming, setStreaming] = useState(false);
+  const reducedMotion = useReducedMotion();
   const logRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -46,6 +93,11 @@ export function ConsultPanel({
         : state.kind === "local"
           ? t("status.local")
           : t("status.connected", { transport: transportName(state.kind) });
+
+  // 실시간 서버(Socket.IO·MQTT)로 연결된 때는 받은 그대로 보이고, 브라우저 안 봇의 마지막 답만 흘린다.
+  const isLocal =
+    state.phase === "fallback" || (state.phase === "connected" && state.kind === "local");
+  const streamingId = isLocal && !reducedMotion ? messages.at(-1)?.id : undefined;
 
   const suggestions = messages.at(-1)?.suggestions.length
     ? (messages.at(-1)?.suggestions ?? [])
@@ -103,6 +155,7 @@ export function ConsultPanel({
         role="log"
         aria-label={t("log")}
         aria-live="polite"
+        aria-busy={streaming}
         tabIndex={0}
         borderWidth="1px"
         borderColor="border"
@@ -133,7 +186,15 @@ export function ConsultPanel({
               <Text fontSize="xs" opacity="0.8">
                 {message.role === "user" ? t("you") : t("bot")}
               </Text>
-              <Text whiteSpace="pre-wrap">{message.text}</Text>
+              {message.role === "bot" ? (
+                <BotText
+                  text={message.text}
+                  animate={message.id === streamingId}
+                  onBusy={setStreaming}
+                />
+              ) : (
+                <Text whiteSpace="pre-wrap">{message.text}</Text>
+              )}
               {message.products.length ? (
                 <Stack as="ul" listStyleType="none" gap="2" mt="2">
                   {message.products.map((product) => (

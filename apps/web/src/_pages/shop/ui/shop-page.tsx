@@ -1,14 +1,22 @@
 import { recommend } from "@01/catalog";
 import { Box, Heading, SimpleGrid, Stack } from "@chakra-ui/react";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ProductCard } from "@/entities/product";
+import { pageMetadata } from "@/shared/seo";
 import { PlanetMap } from "./planet-map";
 import { ShopHero } from "./shop-hero";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("common.nav");
-  return { title: t("shop") };
+  const tc = await getTranslations("common");
+  return pageMetadata({
+    title: t("shop"),
+    description: tc("tagline"),
+    path: "/shop",
+    siteName: tc("brandLong"),
+    locale: await getLocale(),
+  });
 }
 
 export async function ShopPage() {

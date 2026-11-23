@@ -1,12 +1,32 @@
 import { createSystem, defaultConfig, defineConfig } from "@chakra-ui/react";
+import { type Palette, THEME_PALETTES } from "./theme-palettes";
+
+/** 색 이름 → Chakra가 만드는 CSS 변수 이름(점은 이스케이프) */
+function cssVars(palette: Partial<Palette>): Record<string, string> {
+  const vars: Record<string, string> = {};
+  for (const [key, value] of Object.entries(palette)) {
+    vars[`--chakra-colors-${key.replace(".", "\\.")}`] = value;
+  }
+  return vars;
+}
+
+/** 화면별 테마(이벤트·인트로)가 기본(쇼핑몰) 색 변수를 덮어쓴다 */
+const themeOverrides = Object.fromEntries(
+  Object.entries(THEME_PALETTES).flatMap(([name, palette]) => [
+    [`.dark [data-theme="${name}"]`, cssVars(palette.dark)],
+    [`:root:not(.dark) [data-theme="${name}"]`, cssVars(palette.light)],
+  ]),
+);
 
 /**
  * 01 디자인 토큰.
- * - 바탕은 우주의 짙은 남흑색, 글자는 따뜻한 크림색, 강조는 화성 주황(windowtomars의 색감).
+ * - 기본은 쇼핑몰 테마(Window to Mars): 따뜻한 검정 바탕, 크림 글자, 화성 주황 강조.
+ * - 이벤트(Astral Frontier)·인트로(Language Explorer)는 theme-palettes.ts의 팔레트로 덮어쓴다.
  * - 글자 대비 4.5:1 이상은 axe(E2E)로 검사한다.
  */
 const config = defineConfig({
   globalCss: {
+    ...themeOverrides,
     "html, body": {
       bg: "bg",
       color: "fg",
@@ -58,12 +78,12 @@ const config = defineConfig({
     },
     semanticTokens: {
       colors: {
-        bg: { value: { _light: "{colors.cream.50}", _dark: "{colors.space.950}" } },
-        "bg.panel": { value: { _light: "#ffffff", _dark: "{colors.space.900}" } },
-        "bg.muted": { value: { _light: "{colors.cream.100}", _dark: "{colors.space.800}" } },
-        fg: { value: { _light: "#16141a", _dark: "{colors.cream.100}" } },
-        "fg.muted": { value: { _light: "#55505c", _dark: "{colors.cream.400}" } },
-        border: { value: { _light: "#d9d2c6", _dark: "{colors.space.700}" } },
+        bg: { value: { _light: "{colors.cream.50}", _dark: "#060505" } },
+        "bg.panel": { value: { _light: "#ffffff", _dark: "#0f0d0c" } },
+        "bg.muted": { value: { _light: "{colors.cream.100}", _dark: "#181513" } },
+        fg: { value: { _light: "#16141a", _dark: "#f5efe9" } },
+        "fg.muted": { value: { _light: "#55505c", _dark: "#b3aaa1" } },
+        border: { value: { _light: "#d9d2c6", _dark: "#2b2724" } },
         "accent.solid": { value: { _light: "{colors.mars.700}", _dark: "{colors.mars.500}" } },
         "accent.contrast": { value: { _light: "#ffffff", _dark: "#0b0b10" } },
         "accent.fg": { value: { _light: "{colors.mars.800}", _dark: "{colors.mars.300}" } },

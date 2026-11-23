@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { currentUser } from "@/shared/auth/index.server";
 import { isDemo } from "@/shared/config";
-import { SkipLink } from "@/shared/ui";
+import { SkipLink, ThemeScope } from "@/shared/ui";
 import { DemoBanner } from "@/widgets/demo-banner";
 import { SiteFooter } from "@/widgets/site-footer";
 import { SiteHeader } from "@/widgets/site-header";
@@ -13,7 +13,7 @@ export async function SiteLayout({ children }: { children: ReactNode }) {
   const t = await getTranslations("common");
   const user = await currentUser();
   return (
-    <>
+    <ThemeScope>
       <SkipLink label={t("skipToContent")} />
       {isDemo ? <DemoBanner /> : null}
       <SiteHeader user={user} />
@@ -21,6 +21,6 @@ export async function SiteLayout({ children }: { children: ReactNode }) {
         {children}
       </Box>
       <SiteFooter />
-    </>
+    </ThemeScope>
   );
 }

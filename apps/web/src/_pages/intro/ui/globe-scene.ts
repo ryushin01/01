@@ -142,7 +142,7 @@ export function createGlobeScene(canvas: HTMLCanvasElement, mask: ImageData): Gl
   spin.add(
     new THREE.Mesh(
       new THREE.SphereGeometry(0.985, 64, 48),
-      new THREE.MeshBasicMaterial({ color: "#040406" }),
+      new THREE.MeshBasicMaterial({ color: "#000000" }),
     ),
   );
 

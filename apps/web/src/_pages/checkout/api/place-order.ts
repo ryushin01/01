@@ -2,7 +2,9 @@
 
 import { findProduct, salePrice } from "@01/catalog";
 import { cartTotals } from "@/entities/cart";
+import { rememberDemoOrder } from "@/entities/order/index.server";
 import { currentUser } from "@/shared/auth/index.server";
+import { isDemo } from "@/shared/config";
 import { getDb, schema } from "@/shared/db";
 import { mockGateway } from "../model/payment";
 import { digitsOnly, placeOrderSchema } from "../model/schema";
@@ -94,5 +96,6 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
       transactionKey: charge.transactionKey,
     });
   });
+  if (isDemo) await rememberDemoOrder(orderId);
   return { ok: true, orderId };
 }

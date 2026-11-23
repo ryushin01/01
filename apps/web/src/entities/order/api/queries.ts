@@ -1,9 +1,12 @@
 import "server-only";
 import { desc, eq, gte } from "drizzle-orm";
+import { isDemo } from "@/shared/config";
 import { getDb, schema } from "@/shared/db";
 import { toMethod, toStatus } from "../model/status";
+import { restoreDemoOrdersFor } from "./demo-cookie";
 
 export async function listOrdersOf(userId: string) {
+  if (isDemo) await restoreDemoOrdersFor(userId);
   const db = await getDb();
   const rows = await db.query.orders.findMany({
     where: eq(schema.orders.userId, userId),
@@ -20,6 +23,7 @@ export async function listOrdersOf(userId: string) {
 }
 
 export async function getOrderOf(userId: string, orderId: string, asAdmin = false) {
+  if (isDemo) await restoreDemoOrdersFor(userId);
   const db = await getDb();
   const order = await db.query.orders.findFirst({ where: eq(schema.orders.id, orderId) });
   if (!order || (!asAdmin && order.userId !== userId)) return null;

@@ -7,5 +7,5 @@ export {
   MAX_QUANTITY,
   SHIPPING_FEE,
 } from "./model/cart";
-export { cartActions, useCart } from "./model/store";
+export { CART_STORAGE_KEY, cartActions, useCart } from "./model/store";
 export { useCartCount } from "./ui/cart-count";

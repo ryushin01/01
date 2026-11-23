@@ -1,7 +1,7 @@
 # 01 (제로원) - 궤도 위의 패션 편집숍
 
 [![CI](https://github.com/ryushin01/01/actions/workflows/ci.yml/badge.svg)](https://github.com/ryushin01/01/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.1.0-e0692a)
+![version](https://img.shields.io/badge/version-1.2.0-e0692a)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 ![Bun](https://img.shields.io/badge/Bun-1.4-f9f1e1?logo=bun&logoColor=black)
 
@@ -74,15 +74,15 @@
 
 ## 기술 스택
 
-| 영역            | 사용                                                                                                                              |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| 런타임·모노레포 | Bun 1.4, Bun workspaces(`apps/web`, `apps/realtime`, `packages/catalog`, `packages/consult`)                                      |
-| 웹              | Next.js 16(App Router), React 19, TypeScript 7, Chakra UI 3, React Hook Form + Zod, Recharts, next-intl, next-themes, react-icons |
-| 3D              | three.js(점 지구, 절차적 행성 셰이더, 지형 지도, 상품 렌더 스튜디오)                                                              |
-| 인증·DB         | Better Auth(이메일·비밀번호), PGlite + Drizzle ORM                                                                                |
-| 실시간          | Socket.IO, Aedes(MQTT 브로커), MQTT.js(브라우저 MQTT over WebSocket)                                                              |
-| 품질            | Biome(린트·서식, 접근성 규칙), Steiger(FSD 구조), Bun test + Testing Library(happy-dom), Playwright + axe                         |
-| 글꼴            | Maven Pro(영문), Oxanium(HUD), 엘리스 디지털배움체(한글)                                                                          |
+| 영역            | 사용                                                                                                                                      |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| 런타임·모노레포 | Bun 1.4, Bun workspaces(`apps/web`, `apps/realtime`, `packages/catalog`, `packages/consult`)                                              |
+| 웹              | Next.js 16(App Router), React 19, TypeScript 7, Chakra UI 3, React Hook Form + Zod, Valtio, Recharts, next-intl, next-themes, react-icons |
+| 3D              | three.js(점 지구, 절차적 행성 셰이더, 지형 지도, 상품 렌더 스튜디오)                                                                      |
+| 인증·DB         | Better Auth(이메일·비밀번호), PGlite + Drizzle ORM                                                                                        |
+| 실시간          | Socket.IO, Aedes(MQTT 브로커), MQTT.js(브라우저 MQTT over WebSocket)                                                                      |
+| 품질            | Biome(린트·서식, 접근성 규칙), Steiger(FSD 구조), Bun test + Testing Library(happy-dom), Playwright + axe                                 |
+| 글꼴            | Maven Pro(영문), Oxanium(HUD), 엘리스 디지털배움체(한글)                                                                                  |
 
 ## 실행 방법
 

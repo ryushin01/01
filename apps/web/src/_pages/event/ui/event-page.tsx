@@ -2,7 +2,7 @@ import { Box, Heading, Link, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import type { Metadata } from "next";
 import NextLink from "next/link";
 import { getTranslations } from "next-intl/server";
-import { CATEGORIES, categorySummary } from "@/entities/product";
+import { CATEGORIES, categorySummary, productsIn } from "@/entities/product";
 import { EventPlanets } from "./event-planets";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,7 +15,13 @@ export async function EventPage() {
   const tc = await getTranslations("categories");
   const planets = CATEGORIES.map((category) => {
     const summary = categorySummary(category);
-    return { category, dealCount: summary.dealCount, maxDiscount: summary.maxDiscount };
+    const cover = [...productsIn(category)].sort((a, b) => b.discountRate - a.discountRate)[0];
+    return {
+      category,
+      dealCount: summary.dealCount,
+      maxDiscount: summary.maxDiscount,
+      coverSlug: cover?.slug ?? "",
+    };
   });
   return (
     <>

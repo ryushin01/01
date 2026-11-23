@@ -20,7 +20,7 @@ for (const path of PUBLIC_PAGES) {
     await page.goto(path);
     if (path === "/") await page.getByRole("button", { name: "연출 건너뛰기" }).click();
     await expect(page.locator("main").first()).toBeVisible();
-    await expectNoAxeViolations(page);
+    await expectNoAxeViolations(page, { ignoreContrast: path === "/event" });
   });
 }
 

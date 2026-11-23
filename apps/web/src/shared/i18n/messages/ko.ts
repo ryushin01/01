@@ -29,7 +29,7 @@ export const ko = {
     },
     footer: {
       credits: "출처",
-      fonts: "글꼴: Maven Pro, 엘리스 디지털배움체(SIL OFL 1.1)",
+      fonts: "글꼴: Maven Pro, Oxanium, 엘리스 디지털배움체(SIL OFL 1.1)",
       earth: "지구 육지 모양: NASA Visible Earth Blue Marble(퍼블릭 도메인)",
       logo: "로고: 아는 디자이너가 선물로 준 로고(사용 허락)",
       images: "상품 이미지는 직접 만든 3D 렌더이며 실제 제품·브랜드와 관계없습니다.",
@@ -195,7 +195,8 @@ export const ko = {
     subtitle: "여섯 행성, 여섯 가지 할인",
     scrollHint: "아래로 스크롤해 행성 지도를 여세요",
     mapReady: "행성 위에 마우스를 올리거나 Tab으로 고르고, 누르면 그 카테고리 할인으로 갑니다.",
-    counter: "{current} / {total}",
+    counter: "{current}/{total}",
+    tooltip: { deals: "할인 상품 {count}개 · 최대 {max}% 할인", enter: "눌러서 탐사하기" },
     planetLabel: "{planet} 행성 · {category} 할인 최대 {max}%",
     stats: {
       category: "카테고리",

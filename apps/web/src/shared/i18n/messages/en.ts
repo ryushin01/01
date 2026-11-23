@@ -31,7 +31,7 @@ export const en: Messages = {
     },
     footer: {
       credits: "Credits",
-      fonts: "Fonts: Maven Pro, Elice Digital Baeum (SIL OFL 1.1)",
+      fonts: "Fonts: Maven Pro, Oxanium, Elice Digital Baeum (SIL OFL 1.1)",
       earth: "Earth land shape: NASA Visible Earth Blue Marble (public domain)",
       logo: "Logo: a gift from a designer friend (used with permission)",
       images:
@@ -208,7 +208,8 @@ export const en: Messages = {
     subtitle: "Six planets, six deals",
     scrollHint: "Scroll down to open the planet map",
     mapReady: "Hover a planet or pick it with Tab, then select it to see that category's deals.",
-    counter: "{current} / {total}",
+    counter: "{current}/{total}",
+    tooltip: { deals: "{count} deals · up to {max}% off", enter: "Select to explore" },
     planetLabel: "Planet {planet} · {category} up to {max}% off",
     stats: {
       category: "Category",

@@ -1,6 +1,7 @@
 # 푸시·PR마다 `bun run check`의 단계를 잡으로 나눠 돈다(로컬 `bun run check`와 같은 검사).
 #   changes → static(린트·서식·타입·커버리지)
-#           → build(빌드·번들 크기, .next를 아티팩트로) → e2e(흐름·오프라인) · visual(시각 회귀) · perf(Web Vitals·Lighthouse)
+#           → build(빌드·번들 크기, .next를 아티팩트로)
+#             → e2e(chromium 2조각·오프라인·시각 회귀) · vitals(3D Web Vitals·프레임) · lighthouse(화면별)
 # 워크스페이스별로 바뀐 것만 검사하고(scripts/check.ts), 웹이 안 바뀌면 build 이후 잡을 건너뛴다.
 # 실패할 때만 리포트·차이 이미지를 7일 보관으로 올린다. 토큰이 필요한 원격 캐시는 쓰지 않는다.
 name: CI
@@ -100,14 +101,19 @@ jobs:
           retention-days: 1
 
   e2e:
-    name: E2E(${{ matrix.project }})
+    name: E2E(${{ matrix.name }})
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        project: [chromium, offline, visual]
+        # 가장 긴 chromium은 둘로 나눠 병렬로 돈다.
+        include:
+          - { name: chromium-1, args: "chromium --shard=1/2" }
+          - { name: chromium-2, args: "chromium --shard=2/2" }
+          - { name: offline, args: "offline" }
+          - { name: visual, args: "visual-desktop visual-mobile" }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -139,18 +145,13 @@ jobs:
       - if: steps.browsers.outputs.cache-hit == 'true'
         run: bunx playwright install-deps chromium
         working-directory: apps/web
-      - if: matrix.project != 'visual'
-        run: bun run check e2e ${{ matrix.project }}
-        env:
-          CI: "true"
-      - if: matrix.project == 'visual'
-        run: bun run check e2e visual-desktop visual-mobile
+      - run: bun run check e2e ${{ matrix.args }}
         env:
           CI: "true"
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-${{ matrix.project }}
+          name: playwright-${{ matrix.name }}
           # 시각 회귀 기준 이미지가 없거나 달라지면 새로 찍은 이미지(__screenshots__)도 함께 올린다.
           path: |
             apps/web/playwright-report
@@ -158,8 +159,8 @@ jobs:
             apps/web/e2e/__screenshots__
           retention-days: 7
 
-  perf:
-    name: 성능(Web Vitals·Lighthouse)
+  vitals:
+    name: 3D 성능(Web Vitals·프레임)
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -199,17 +200,53 @@ jobs:
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "| 화면 | LCP | CLS | FPS |" >> "$GITHUB_STEP_SUMMARY"
           echo "| --- | --- | --- | --- |" >> "$GITHUB_STEP_SUMMARY"
-      # Lighthouse는 결과를 파일로만 남긴다(upload.target=filesystem, 외부 업로드 없음).
-      - run: bun run check perf
+      - run: bun run check vitals
         env:
           CI: "true"
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: perf-reports
+          name: vitals-reports
           path: |
-            apps/web/.lighthouseci
             apps/web/playwright-report
             apps/web/test-results
+          include-hidden-files: true
+          retention-days: 7
+
+  lighthouse:
+    name: Lighthouse(${{ matrix.path }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        path: ["/", "/shop", "/shop/products/meridian-navy-suit", "/event", "/consult"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-build
+          path: apps/web/.next
+      # 러너에 깔린 Chrome을 쓴다. 결과는 파일로만 남긴다(upload.target=filesystem, 외부 업로드 없음).
+      - run: bun run check lighthouse "${{ matrix.path }}"
+        env:
+          CI: "true"
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-${{ strategy.job-index }}
+          path: apps/web/.lighthouseci
           include-hidden-files: true
           retention-days: 7

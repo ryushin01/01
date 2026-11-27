@@ -4,8 +4,8 @@
  *   bun run check               모든 단계(static → build → e2e → perf)
  *   bun run check static        린트·서식·타입·단위 테스트(커버리지 기준 포함)
  *   bun run check build         웹 빌드 + 번들 크기(size-limit)
- *   bun run check e2e [프로젝트…] Playwright(기본: chromium·offline, Linux면 시각 회귀까지)
- *   bun run check perf          3D Web Vitals·프레임(Playwright) + Lighthouse CI(파일로만 저장)
+ *   bun run check e2e [프로젝트…] [--shard=1/2]  Playwright(기본: chromium·offline, Linux면 시각 회귀까지)
+ *   bun run check perf          3D Web Vitals·프레임(vitals) + Lighthouse CI(lighthouse [경로…], 파일로만 저장)
  *   bun run check affected      바뀐 워크스페이스를 JSON으로 출력(CI가 잡을 건너뛸지 정함)
  *
  * 워크스페이스별로 바뀐 것만 검사한다: 기준(CHECK_BASE, 기본 origin/main)과의 차이로 고르며,
@@ -114,18 +114,22 @@ function buildStage() {
   run(["bunx", "size-limit"], WEB);
 }
 
-function e2eStage(projects: string[]) {
-  const args = projects.flatMap((project) => ["--project", project]);
+/** 프로젝트 이름과 "--"로 시작하는 Playwright 옵션(예: --shard=1/2)을 함께 받는다. */
+function e2eStage(argsIn: string[]) {
+  const options = argsIn.filter((arg) => arg.startsWith("--"));
+  const projects = argsIn.filter((arg) => !arg.startsWith("--"));
+  const args = [...projects.flatMap((project) => ["--project", project]), ...options];
   run(["bunx", "playwright", "test", ...args], WEB, {
     E2E_SKIP_BUILD: existsSync(resolve(WEB, ".next/BUILD_ID")) ? "1" : "0",
   });
 }
 
-function perfStage() {
-  e2eStage(["perf"]);
+/** Lighthouse CI. 경로를 주면 그 화면만(CI는 화면마다 잡을 나눠 병렬로 돈다). */
+function lighthouseStage(paths: string[]) {
   rmSync(resolve(WEB, ".lighthouseci"), { recursive: true, force: true });
-  // 수집 → 점수 표 → 기준 확인 → 파일로 저장(외부 업로드 없음). 기준을 못 맞춰도 표는 남긴다.
-  run(["bunx", "lhci", "collect"], WEB);
+  const urls = paths.map((path) => `--url=http://localhost:3931${path}`);
+  // 수집 → 파일로 저장(외부 업로드 없음) → 점수 표 → 기준 확인. 기준을 못 맞춰도 표는 남긴다.
+  run(["bunx", "lhci", "collect", ...urls], WEB);
   run(["bunx", "lhci", "upload"], WEB);
   run(["bun", "scripts/lighthouse-summary.ts"]);
   run(["bunx", "lhci", "assert"], WEB);
@@ -159,15 +163,25 @@ switch (stage) {
   case "e2e":
     if (webAffected) e2eStage(rest.length ? rest : defaultProjects);
     break;
+  case "vitals":
+    if (webAffected) e2eStage(["perf"]);
+    break;
+  case "lighthouse":
+    if (webAffected) lighthouseStage(rest);
+    break;
   case "perf":
-    if (webAffected) perfStage();
+    if (webAffected) {
+      e2eStage(["perf"]);
+      lighthouseStage(rest);
+    }
     break;
   case "all":
     staticStage(affected);
     if (webAffected) {
       buildStage();
       e2eStage(defaultProjects);
-      perfStage();
+      e2eStage(["perf"]);
+      lighthouseStage([]);
     }
     break;
   default:

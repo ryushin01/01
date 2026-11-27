@@ -44,7 +44,8 @@ jobs:
         run: bun scripts/check.ts affected
 
   static:
-    name: Lint · Format · Typecheck · Test(커버리지)
+    # 이름은 main 보호 규칙의 필수 검사 이름과 같아야 한다(바꾸면 병합이 막힘). 커버리지도 이 잡에서 본다.
+    name: Lint · Format · Typecheck · Test
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

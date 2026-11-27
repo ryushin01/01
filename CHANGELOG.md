@@ -15,7 +15,7 @@
 
 ### 변경
 
-- CI를 잡으로 나눔: 바뀐 워크스페이스 → 정적 검사 · 빌드 → E2E 4조각(chromium 2·오프라인·시각 회귀)·3D 성능·Lighthouse 수집 9조각(화면별, 3D 화면은 회차별) 병렬 → Lighthouse 판정(3회 중앙값). 빌드 결과(.next)를 아티팩트로 다시 씀
+- CI를 잡으로 나눔: 바뀐 워크스페이스 → 정적 검사 · 빌드 → E2E 4조각(chromium 2·오프라인·시각 회귀)·3D 성능·Lighthouse 수집 11조각(화면별, 3D 화면은 회차별) 병렬 → Lighthouse 판정(3회 중앙값). 빌드 결과(.next)를 아티팩트로 다시 씀
 - CI 캐시(Bun 설치·`.next/cache`·Playwright 브라우저), 문서만 바뀌면 건너뜀, 실패할 때만 리포트·차이 이미지 7일 보관
 - 루트 `check` 스크립트가 `biome check .`에서 전체 검사로 바뀜(린트·서식은 그대로 `lint`·`format:check`)
 

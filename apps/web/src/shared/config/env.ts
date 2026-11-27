@@ -2,7 +2,10 @@ import { z } from "zod";
 
 /** 브라우저에도 나가는 공개 설정. 비밀값을 여기에 두지 않는다. */
 const publicSchema = z.object({
-  /** "1"이면 데모 모드: 메모리 PGlite + 시드, 데모 입장 버튼, 데모 안내 */
+  /**
+   * 데모 모드: 메모리 PGlite + 시드, 데모 입장 버튼, 데모 안내.
+   * 비워 두면 켜진다(.env 없이 받아서 실행해도 모든 화면이 시드와 함께 뜨게). "0"일 때만 끈다.
+   */
   NEXT_PUBLIC_DEMO: z.enum(["0", "1"]).optional(),
   /** Socket.IO 서버 주소(예: http://localhost:4001). 없으면 브라우저 안 상담 봇을 쓴다. */
   NEXT_PUBLIC_REALTIME_URL: z.url().optional(),
@@ -19,7 +22,12 @@ const parsed = publicSchema.safeParse({
 
 const publicEnv = parsed.success ? parsed.data : {};
 
-export const isDemo = publicEnv.NEXT_PUBLIC_DEMO === "1";
+export const isDemo = isDemoFlag(publicEnv.NEXT_PUBLIC_DEMO);
+
+/** 데모 플래그 해석: "0"일 때만 끄고, 비었거나 "1"이면 켠다. */
+export function isDemoFlag(value: "0" | "1" | undefined): boolean {
+  return value !== "0";
+}
 export const realtimeUrl = publicEnv.NEXT_PUBLIC_REALTIME_URL ?? null;
 export const mqttUrl = publicEnv.NEXT_PUBLIC_MQTT_URL ?? null;
 

@@ -31,3 +31,26 @@ test("답은 단어 단위로 점진적으로 보이고 흘리는 동안 로그�
   await waitFor(() => expect(log.getAttribute("aria-busy")).toBe("false"), { timeout: 6000 });
   expect(log.textContent).toContain("7일 안에");
 });
+
+test("실시간 서버가 없으면 빈 대화창 대신 데모 대화를 먼저 보여 준다", async () => {
+  renderWithProviders(<ConsultPanel socketUrl={null} mqttUrl={null} />);
+  const log = screen.getByRole("log", { name: "대화 내용" });
+  await waitFor(() => expect(log.textContent).toContain("선물용 반지 추천해 주세요"));
+  await waitFor(() => expect(log.textContent).toContain("이런 상품은 어떠세요?"), {
+    timeout: 6000,
+  });
+});
+
+test("Socket.IO 서버에 연결할 수 없으면 안내하고 데모 대화·브라우저 봇으로 대신한다", async () => {
+  const user = userEvent.setup();
+  renderWithProviders(<ConsultPanel socketUrl="http://127.0.0.1:9" mqttUrl={null} />);
+  await waitFor(
+    () => expect(screen.getByRole("status").textContent).toContain("연결할 수 없습니다"),
+    { timeout: 5000 },
+  );
+  const log = screen.getByRole("log", { name: "대화 내용" });
+  await waitFor(() => expect(log.textContent).toContain("선물용 반지 추천해 주세요"));
+  await user.type(screen.getByRole("textbox", { name: "메시지" }), "반품하고 싶어요");
+  await user.click(screen.getByRole("button", { name: "보내기" }));
+  await waitFor(() => expect(log.textContent).toContain("7일 안에"), { timeout: 6000 });
+});

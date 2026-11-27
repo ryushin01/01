@@ -255,8 +255,9 @@ export const en: Messages = {
       connecting: "Connecting to the {transport} server…",
       connected: "Connected via {transport}.",
       fallback:
-        "Couldn't reach the {transport} server, so the in-browser assistant took over (works offline).",
-      local: "No live server: the in-browser assistant is answering.",
+        "Can't connect to the {transport} server. The in-browser assistant and a demo conversation take over (works offline).",
+      local:
+        "Can't connect to a live server, so the in-browser assistant answers with a demo conversation.",
     },
     log: "Conversation",
     you: "You",
@@ -267,6 +268,7 @@ export const en: Messages = {
     suggestions: "Frequently asked",
     open: "Open chat",
     viewProduct: "View {name}",
+    demoQuestion: "Can you recommend a ring for a gift?",
   },
   recommend: {
     title: "Style picks",

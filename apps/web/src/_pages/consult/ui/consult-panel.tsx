@@ -73,6 +73,7 @@ export function ConsultPanel({
     requested,
     { socket: socketUrl, mqtt: mqttUrl },
     locale,
+    t("demoQuestion"),
   );
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState(false);

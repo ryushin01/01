@@ -242,8 +242,8 @@ export const ko = {
       connecting: "{transport} 서버에 연결하는 중…",
       connected: "{transport}로 연결되었습니다.",
       fallback:
-        "{transport} 서버에 닿지 않아 브라우저 안 상담 봇으로 바꿨습니다(오프라인에서도 동작).",
-      local: "실시간 서버 없이 브라우저 안 상담 봇이 답합니다.",
+        "{transport} 서버에 연결할 수 없습니다. 브라우저 안 상담 봇과 데모 대화로 대신합니다(오프라인에서도 동작).",
+      local: "실시간 서버에 연결할 수 없어 브라우저 안 상담 봇이 데모 대화로 답합니다.",
     },
     log: "대화 내용",
     you: "나",
@@ -254,6 +254,7 @@ export const ko = {
     suggestions: "자주 묻는 질문",
     open: "상담 열기",
     viewProduct: "{name} 보기",
+    demoQuestion: "선물용 반지 추천해 주세요",
   },
   recommend: {
     title: "스타일 추천",

@@ -21,10 +21,10 @@
 
 ## 3. 설치·개발 명령
 
-- `bun install` → `bun run dev:web`(http://localhost:3000). 데모 입장 버튼·시드까지 보려면 `NEXT_PUBLIC_DEMO=1 bun run dev:web`
+- `bun install` → `bun run dev:web`(http://localhost:3000). `NEXT_PUBLIC_DEMO`가 비면 데모 모드(데모 입장 버튼·시드)이고 `0`일 때만 끕니다(파일 DB, 운영은 `BETTER_AUTH_SECRET` 필요).
 - 실시간 상담 서버: `bun run dev:realtime`(Socket.IO :4001, MQTT ws :4002, tcp :1883) + `NEXT_PUBLIC_REALTIME_URL`·`NEXT_PUBLIC_MQTT_URL`
 - 환경 변수(이름만, `.env.example`): `NEXT_PUBLIC_DEMO`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `PGLITE_DATA_DIR`, `ADMIN_EMAILS`, `NEXT_PUBLIC_REALTIME_URL`, `NEXT_PUBLIC_MQTT_URL`
-- 오프라인: `.env` 없이 clone → install → dev/build만으로 모든 화면이 시드와 함께 뜹니다. 글꼴·이미지·텍스처는 저장소 안에 있고, 상담 서버에 3초 안에 닿지 않으면 브라우저 안 상담 봇으로 바꾸고 `role="status"`로 알립니다. 외부 의존을 새로 늘리면 대체 방식과 `offline` E2E를 함께 둡니다.
+- 오프라인: `.env` 없이 clone → install → dev/build만으로 모든 화면이 시드와 함께 뜹니다. 글꼴·이미지·텍스처는 저장소 안에 있고, 상담 서버가 없거나 3초 안에 닿지 않으면 `role="status"`로 "연결할 수 없음"을 알리고 데모 대화와 브라우저 안 상담 봇으로 대신합니다. 배포본 검사는 `E2E_BASE_URL=<주소> bunx playwright test --project=offline`. 외부 의존을 새로 늘리면 대체 방식과 `offline` E2E를 함께 둡니다.
 
 ## 4. 검사·테스트 명령
 

@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.E2E_PORT ?? 3917);
+/** 배포본을 검사할 때(예: E2E_BASE_URL=https://01-ryushin01.vercel.app) 로컬 서버를 띄우지 않는다. */
+const BASE_URL = process.env.E2E_BASE_URL;
 
 /**
  * E2E는 데모 모드 프로덕션 빌드에서 돈다(메모리 PGlite + 시드).
@@ -15,7 +17,7 @@ export default defineConfig({
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
   timeout: 60_000,
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: BASE_URL ?? `http://localhost:${PORT}`,
     trace: "retain-on-failure",
     locale: "ko-KR",
     timezoneId: "Asia/Seoul",
@@ -24,11 +26,13 @@ export default defineConfig({
     { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: /offline\.spec\.ts/ },
     { name: "offline", use: { ...devices["Desktop Chrome"] }, testMatch: /offline\.spec\.ts/ },
   ],
-  webServer: {
-    command: `bun run build && bun run start --port ${PORT}`,
-    url: `http://localhost:${PORT}/shop`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 300_000,
-    env: { NEXT_PUBLIC_DEMO: "1" },
-  },
+  webServer: BASE_URL
+    ? undefined
+    : {
+        command: `bun run build && bun run start --port ${PORT}`,
+        url: `http://localhost:${PORT}/shop`,
+        reuseExistingServer: !process.env.CI,
+        timeout: 300_000,
+        env: { NEXT_PUBLIC_DEMO: "1" },
+      },
 });

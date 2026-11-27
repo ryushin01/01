@@ -2,6 +2,7 @@ import { PRODUCTS } from "@01/catalog";
 import {
   type ChatMessage,
   type ClientMessage,
+  type ConsultLocale,
   chatMessageSchema,
   mqttTopics,
   replyTo,
@@ -41,6 +42,31 @@ function makeMessage(
     products: [],
     ...extra,
   };
+}
+
+/**
+ * 데모 대화: 실시간 서버가 없거나 닿지 않을 때 빈 대화창 대신 보여 주는 예시 한 쌍(질문 → 봇 답).
+ * 답은 브라우저 안 봇과 같은 규칙(@01/consult)으로 만들고, id를 고정해 다시 그려도 겹치지 않는다.
+ */
+export function demoConversation(
+  sessionId: string,
+  locale: ConsultLocale,
+  question: string,
+): ChatMessage[] {
+  const request: ClientMessage = { sessionId, text: question, locale };
+  const reply = replyTo(question, locale, PRODUCTS);
+  const createdAt = new Date().toISOString();
+  return [
+    { ...makeMessage(request, "user", question), id: "demo-question", createdAt },
+    {
+      ...makeMessage(request, "bot", reply.text, {
+        suggestions: reply.suggestions,
+        products: reply.products,
+      }),
+      id: "demo-answer",
+      createdAt,
+    },
+  ];
 }
 
 /** 브라우저 안 상담 봇: 서버 없이(오프라인에서도) 같은 응답 규칙(@01/consult)으로 답한다. */

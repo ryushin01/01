@@ -1,0 +1,13 @@
+[
+  {
+    "name": "클라이언트 JS 전체(brotli)",
+    "path": ".next/static/chunks/**/*.js",
+    "limit": "665 kB"
+  },
+  {
+    "name": "글꼴·정적 미디어 전체(원본)",
+    "path": ".next/static/media/*",
+    "brotli": false,
+    "limit": "1.7 MB"
+  }
+]

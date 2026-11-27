@@ -1,10 +1,16 @@
-# 푸시·PR마다 린트(Biome·Steiger) → 서식 → 타입 검사 → 단위 테스트 → 빌드 → E2E(흐름·axe·오프라인)를 돌린다.
+# 푸시·PR마다 `bun run check`의 단계를 잡으로 나눠 돈다(로컬 `bun run check`와 같은 검사).
+#   changes → static(린트·서식·타입·커버리지)
+#           → build(빌드·번들 크기, .next를 아티팩트로) → e2e(흐름·오프라인) · visual(시각 회귀) · perf(Web Vitals·Lighthouse)
+# 워크스페이스별로 바뀐 것만 검사하고(scripts/check.ts), 웹이 안 바뀌면 build 이후 잡을 건너뛴다.
+# 실패할 때만 리포트·차이 이미지를 7일 보관으로 올린다. 토큰이 필요한 원격 캐시는 쓰지 않는다.
 name: CI
 
 on:
   push:
     branches: [main]
+    paths-ignore: ["**/*.md", "docs/**", "LICENSE"]
   pull_request:
+    paths-ignore: ["**/*.md", "docs/**", "LICENSE"]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -13,42 +19,197 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # main 푸시는 전부, PR은 대상 브랜치와의 차이만 검사한다.
+  CHECK_ALL: ${{ github.event_name == 'push' && '1' || '0' }}
+  CHECK_BASE: origin/${{ github.base_ref || 'main' }}
+
 jobs:
-  check:
-    name: Lint · Format · Typecheck · Test
+  changes:
+    name: 바뀐 워크스페이스
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      web: ${{ steps.affected.outputs.web }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - id: affected
+        run: bun scripts/check.ts affected
+
+  static:
+    name: Lint · Format · Typecheck · Test(커버리지)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      # Bun 버전은 package.json의 packageManager를 따른다.
+        with:
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
       - run: bun install --frozen-lockfile
-      - run: bun run lint
-      - run: bun run format:check
-      - run: bun run typecheck
-      - run: bun run test
+      - run: bun run check static
 
-  e2e:
-    name: Build · E2E
+  build:
+    name: Build · 번들 크기
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
       - run: bun install --frozen-lockfile
-      - run: bunx playwright install --with-deps chromium
+      # Next.js 빌드 캐시(소스가 같으면 다시 컴파일하지 않음)
+      - uses: actions/cache@v4
+        with:
+          path: apps/web/.next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('bun.lock') }}-${{ hashFiles('apps/web/src/**', 'packages/*/src/**', 'apps/web/next.config.ts') }}
+          restore-keys: next-${{ runner.os }}-${{ hashFiles('bun.lock') }}-
+      # 빌드는 데모 모드(NEXT_PUBLIC_DEMO=1, E2E·Lighthouse와 같은 조건)
+      - run: bun run check build
+        env:
+          NEXT_PUBLIC_DEMO: "1"
+      # 빌드 결과를 E2E·시각 회귀·성능 잡이 다시 쓴다(.next/cache 제외).
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: |
+            apps/web/.next
+            !apps/web/.next/cache
+          include-hidden-files: true
+          retention-days: 1
+
+  e2e:
+    name: E2E(${{ matrix.project }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, offline, visual]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-build
+          path: apps/web/.next
+      - id: playwright
+        run: echo "version=$(bun -e 'console.log(require("@playwright/test/package.json").version)')" >> "$GITHUB_OUTPUT"
         working-directory: apps/web
-      # 빌드는 playwright.config.ts의 webServer가 데모 모드(NEXT_PUBLIC_DEMO=1)로 한다.
-      - run: bun run test:e2e
+      - uses: actions/cache@v4
+        id: browsers
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - if: steps.browsers.outputs.cache-hit != 'true'
+        run: bunx playwright install --with-deps chromium
+        working-directory: apps/web
+      - if: steps.browsers.outputs.cache-hit == 'true'
+        run: bunx playwright install-deps chromium
+        working-directory: apps/web
+      - if: matrix.project != 'visual'
+        run: bun run check e2e ${{ matrix.project }}
+        env:
+          CI: "true"
+      - if: matrix.project == 'visual'
+        run: bun run check e2e visual-desktop visual-mobile
         env:
           CI: "true"
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-traces
-          path: apps/web/test-results
+          name: playwright-${{ matrix.project }}
+          # 시각 회귀 기준 이미지가 없거나 달라지면 새로 찍은 이미지(__screenshots__)도 함께 올린다.
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+            apps/web/e2e/__screenshots__
+          retention-days: 7
+
+  perf:
+    name: 성능(Web Vitals·Lighthouse)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+      - run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-build
+          path: apps/web/.next
+      - id: playwright
+        run: echo "version=$(bun -e 'console.log(require("@playwright/test/package.json").version)')" >> "$GITHUB_OUTPUT"
+        working-directory: apps/web
+      - uses: actions/cache@v4
+        id: browsers
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - if: steps.browsers.outputs.cache-hit != 'true'
+        run: bunx playwright install --with-deps chromium
+        working-directory: apps/web
+      - if: steps.browsers.outputs.cache-hit == 'true'
+        run: bunx playwright install-deps chromium
+        working-directory: apps/web
+      - run: |
+          echo "### 3D 화면 성능(LCP ms · CLS · 초당 프레임)" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| 화면 | LCP | CLS | FPS |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| --- | --- | --- | --- |" >> "$GITHUB_STEP_SUMMARY"
+      # Lighthouse는 결과를 파일로만 남긴다(upload.target=filesystem, 외부 업로드 없음).
+      - run: bun run check perf
+        env:
+          CI: "true"
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-reports
+          path: |
+            apps/web/.lighthouseci
+            apps/web/playwright-report
+            apps/web/test-results
+          include-hidden-files: true
           retention-days: 7

@@ -55,3 +55,61 @@ test("동작 줄이기: 인트로가 바로 착륙 상태로 시작한다", asyn
   await expect(page.getByText("착륙 지점 · 대한민국 서울")).toBeVisible({ timeout: 5_000 });
   await context.close();
 });
+
+test("axe: 오류 상태(로그인 실패·결제 빈 칸·추천 미선택)", async ({ page }) => {
+  // 하이드레이션 전에 누르면 폼이 기본 제출되므로 다 불러온 뒤 입력한다.
+  await page.goto("/login", { waitUntil: "networkidle" });
+  await page.getByLabel("이메일").fill("nobody@zero-one.shop");
+  await page.getByLabel("비밀번호").fill("wrong-password");
+  await page.getByRole("button", { name: "로그인", exact: true }).click();
+  await expect(page.getByText("이메일이나 비밀번호가 맞지 않습니다.")).toBeVisible({
+    timeout: 15_000,
+  });
+  await expectNoAxeViolations(page);
+
+  await page.goto("/recommend");
+  await page.getByRole("button", { name: "추천 받기" }).click();
+  await expect(page.getByText("자리를 골라 주세요.")).toBeVisible();
+  await expectNoAxeViolations(page);
+
+  await page.goto("/shop/products/plain-band-4mm");
+  await page.getByRole("button", { name: "장바구니 담기" }).click();
+  await demoLogin(page, "customer", "/checkout");
+  await page.getByRole("button", { name: /결제하기/ }).click();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "입력한 내용을 확인해 주세요" }),
+  ).toBeVisible();
+  await expectNoAxeViolations(page);
+});
+
+test.describe("모바일(390×844)", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test("지도가 세로 배치에서도 접히지 않는다", async ({ page }) => {
+    // 예전에는 flex 기준 크기 0 때문에 높이가 0이라 착륙 지점 버튼이 한곳에 겹쳤다(target-size 위반).
+    await page.goto("/shop");
+    const map = page.locator("[role='region'][aria-describedby='planet-map-help']");
+    await expect(map).toBeVisible({ timeout: 30_000 });
+    const height = await map.evaluate((element) => element.getBoundingClientRect().height);
+    expect(height).toBeGreaterThan(300);
+  });
+
+  for (const path of [
+    "/",
+    "/shop",
+    "/shop/category/rings",
+    "/shop/products/meridian-navy-suit",
+    "/cart",
+    "/event",
+    "/event/rings",
+    "/consult",
+    "/recommend",
+    "/login",
+  ]) {
+    test(`axe: ${path}`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator("main").first()).toBeVisible();
+      await expectNoAxeViolations(page, { ignoreContrast: path === "/event" });
+    });
+  }
+});

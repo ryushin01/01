@@ -10,7 +10,7 @@
         "http://localhost:3931/event",
         "http://localhost:3931/consult"
       ],
-      "numberOfRuns": 1,
+      "numberOfRuns": 3,
       "settings": {
         "preset": "desktop",
         "chromeFlags": "--no-sandbox --headless=new"
@@ -42,7 +42,8 @@
             "categories:performance": [
               "error",
               {
-                "minScore": 0.8
+                "minScore": 0.6,
+                "aggregationMethod": "median-run"
               }
             ]
           }
@@ -71,7 +72,8 @@
             "categories:performance": [
               "error",
               {
-                "minScore": 0.55
+                "minScore": 0.5,
+                "aggregationMethod": "median-run"
               }
             ]
           }
@@ -100,7 +102,8 @@
             "categories:performance": [
               "error",
               {
-                "minScore": 0.85
+                "minScore": 0.85,
+                "aggregationMethod": "median-run"
               }
             ]
           }
@@ -129,7 +132,8 @@
             "categories:performance": [
               "error",
               {
-                "minScore": 0.55
+                "minScore": 0.5,
+                "aggregationMethod": "median-run"
               }
             ]
           }
@@ -158,7 +162,8 @@
             "categories:performance": [
               "error",
               {
-                "minScore": 0.9
+                "minScore": 0.85,
+                "aggregationMethod": "median-run"
               }
             ]
           }

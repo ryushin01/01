@@ -6,6 +6,7 @@ import { z } from "zod";
 /**
  * 3D 화면 성능: Web Vitals(LCP·CLS)와 3초 동안 그린 프레임 수(초당)를 잰다.
  * 기준은 e2e/perf-budgets.json(CI ubuntu-latest의 소프트웨어 WebGL에서 잰 값에 맞춤).
+ * 소프트웨어 WebGL의 프레임 수는 실행마다 크게 흔들려(예: /shop 3~6.5) 잰 값 중 가장 낮은 쪽 아래로 둔다.
  * CI에서는 잰 값을 $GITHUB_STEP_SUMMARY 표에 더한다.
  */
 const budgetSchema = z.record(

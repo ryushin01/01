@@ -37,6 +37,12 @@ const rows = readdirSync(DIR)
   })
   .sort();
 
+// 결과가 하나도 없으면(수집 실패·아티팩트 누락) 판정이 빈 채로 통과하지 않게 멈춘다.
+if (rows.length === 0) {
+  console.error(`Lighthouse 결과가 없습니다: ${DIR}`);
+  process.exit(1);
+}
+
 const table = [
   "### Lighthouse(데스크톱)",
   "",

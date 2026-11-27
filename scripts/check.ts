@@ -1,0 +1,214 @@
+/**
+ * CI와 같은 검사를 로컬에서 한 번에 돌린다. CI(.github/workflows/ci.yml)도 이 스크립트를 단계별로 부른다.
+ *
+ *   bun run check               모든 단계(static → build → e2e → perf)
+ *   bun run check static        린트·서식·타입·단위 테스트(커버리지 기준 포함)
+ *   bun run check build         웹 빌드 + 번들 크기(size-limit)
+ *   bun run check e2e [프로젝트…] [--shard=1/2]  Playwright(기본: chromium·offline, Linux면 시각 회귀까지)
+ *   bun run check perf          3D Web Vitals·프레임(vitals) + Lighthouse CI(lighthouse [경로…] [--runs=N], 파일로만 저장)
+ *                               CI는 lighthouse-collect(화면·회차별 병렬) → lighthouse-assert(한 번에 판정)로 나눠 부른다.
+ *   bun run check affected      바뀐 워크스페이스를 JSON으로 출력(CI가 잡을 건너뛸지 정함)
+ *
+ * 워크스페이스별로 바뀐 것만 검사한다: 기준(CHECK_BASE, 기본 origin/main)과의 차이로 고르며,
+ * 루트 설정·잠금 파일·스크립트·워크플로가 바뀌었거나 CHECK_ALL=1이면 전부 검사한다.
+ * e2e·perf는 이미 빌드된 .next가 있으면(E2E_SKIP_BUILD=1) 다시 빌드하지 않는다.
+ */
+import { appendFileSync, existsSync, rmSync } from "node:fs";
+import { resolve } from "node:path";
+
+const ROOT = resolve(import.meta.dir, "..");
+const WEB = resolve(ROOT, "apps/web");
+
+const WORKSPACES = ["packages/catalog", "packages/consult", "apps/realtime", "apps/web"] as const;
+type Workspace = (typeof WORKSPACES)[number];
+
+/** 이 워크스페이스가 바뀌면 함께 검사할 워크스페이스(의존하는 쪽) */
+const DEPENDENTS: Record<Workspace, Workspace[]> = {
+  "packages/catalog": ["apps/web", "apps/realtime"],
+  "packages/consult": ["apps/web", "apps/realtime"],
+  "apps/realtime": [],
+  "apps/web": [],
+};
+
+/** 여기가 바뀌면 전부 검사한다. */
+const GLOBAL_FILES = [
+  /^package\.json$/,
+  /^bun\.lock$/,
+  /^tsconfig\.base\.json$/,
+  /^biome\.json$/,
+  /^scripts\//,
+  /^\.github\//,
+];
+
+function run(command: string[], cwd = ROOT, env: Record<string, string> = {}): void {
+  console.log(
+    `\n▶ ${command.join(" ")}${cwd === ROOT ? "" : `  (${cwd.replace(`${ROOT}/`, "")})`}`,
+  );
+  const result = Bun.spawnSync(command, {
+    cwd,
+    env: { ...process.env, ...env },
+    stdout: "inherit",
+    stderr: "inherit",
+  });
+  if (result.exitCode !== 0) {
+    console.error(`✖ 실패: ${command.join(" ")}`);
+    process.exit(result.exitCode ?? 1);
+  }
+}
+
+function git(args: string[]): string[] {
+  const result = Bun.spawnSync(["git", ...args], { cwd: ROOT, stdout: "pipe", stderr: "ignore" });
+  if (result.exitCode !== 0) return [];
+  return result.stdout.toString().split("\n").filter(Boolean);
+}
+
+/** 바뀐 워크스페이스. 판단할 수 없으면 전부. */
+function affectedWorkspaces(changed: string[] | null): Workspace[] {
+  if (changed === null) return [...WORKSPACES];
+  if (changed.some((file) => GLOBAL_FILES.some((pattern) => pattern.test(file)))) {
+    return [...WORKSPACES];
+  }
+  const hit = new Set<Workspace>();
+  for (const workspace of WORKSPACES) {
+    if (changed.some((file) => file.startsWith(`${workspace}/`))) {
+      hit.add(workspace);
+      for (const dependent of DEPENDENTS[workspace]) hit.add(dependent);
+    }
+  }
+  return WORKSPACES.filter((workspace) => hit.has(workspace));
+}
+
+function changedFiles(): string[] | null {
+  if (process.env.CHECK_ALL === "1") return null;
+  const base = process.env.CHECK_BASE ?? "origin/main";
+  const mergeBase = git(["merge-base", "HEAD", base])[0];
+  if (!mergeBase) return null;
+  const files = new Set([
+    ...git(["diff", "--name-only", `${mergeBase}...HEAD`]),
+    // 로컬에서는 아직 커밋하지 않은 변경도 넣는다.
+    ...git(["diff", "--name-only", "HEAD"]),
+    ...git(["ls-files", "--others", "--exclude-standard"]),
+  ]);
+  return [...files];
+}
+
+const PACKAGE_NAMES: Record<Workspace, string> = {
+  "packages/catalog": "@01/catalog",
+  "packages/consult": "@01/consult",
+  "apps/realtime": "@01/realtime",
+  "apps/web": "@01/web",
+};
+
+function staticStage(affected: Workspace[]) {
+  run(["bunx", "biome", "lint", "."]);
+  run(["bunx", "biome", "format", "."]);
+  if (affected.includes("apps/web")) run(["bun", "run", "lint:fsd"], WEB);
+  run(["bunx", "tsc", "--noEmit", "-p", "scripts"]);
+  for (const workspace of affected) {
+    run(["bun", "run", "--filter", PACKAGE_NAMES[workspace], "typecheck"]);
+  }
+  if (affected.length) run(["bun", "scripts/coverage.ts", ...affected]);
+}
+
+function buildStage() {
+  run(["bun", "run", "build"], WEB);
+  run(["bunx", "size-limit"], WEB);
+}
+
+/** 프로젝트 이름과 "--"로 시작하는 Playwright 옵션(예: --shard=1/2)을 함께 받는다. */
+function e2eStage(argsIn: string[]) {
+  const options = argsIn.filter((arg) => arg.startsWith("--"));
+  const projects = argsIn.filter((arg) => !arg.startsWith("--"));
+  const args = [...projects.flatMap((project) => ["--project", project]), ...options];
+  run(["bunx", "playwright", "test", ...args], WEB, {
+    E2E_SKIP_BUILD: existsSync(resolve(WEB, ".next/BUILD_ID")) ? "1" : "0",
+  });
+}
+
+/**
+ * Lighthouse CI 수집. 경로를 주면 그 화면만, --runs=N이면 그 횟수만큼 잰다.
+ * CI는 화면(3D 화면은 회차까지)마다 잡을 나눠 병렬로 모은 뒤 lighthouse-assert 잡이 한 번에 판정한다.
+ */
+function lighthouseCollect(argsIn: string[]) {
+  rmSync(resolve(WEB, ".lighthouseci"), { recursive: true, force: true });
+  const runs = argsIn.find((arg) => arg.startsWith("--runs="));
+  const urls = argsIn
+    .filter((arg) => !arg.startsWith("--"))
+    .map((path) => `--url=http://localhost:3931${path}`);
+  run(
+    ["bunx", "lhci", "collect", ...urls, ...(runs ? [`--numberOfRuns=${runs.slice(7)}`] : [])],
+    WEB,
+  );
+}
+
+/** 모은 결과를 파일로 저장(외부 업로드 없음) → 점수 표 → 기준 확인. 기준을 못 맞춰도 표는 남긴다. */
+function lighthouseAssert() {
+  run(["bunx", "lhci", "upload"], WEB);
+  run(["bun", "scripts/lighthouse-summary.ts"]);
+  run(["bunx", "lhci", "assert"], WEB);
+}
+
+const [stage = "all", ...rest] = process.argv.slice(2);
+const affected = affectedWorkspaces(changedFiles());
+const webAffected = affected.includes("apps/web");
+const defaultProjects = [
+  "chromium",
+  "offline",
+  ...(process.platform === "linux" ? ["visual-desktop", "visual-mobile"] : []),
+];
+
+console.log(
+  `검사할 워크스페이스: ${affected.length ? affected.join(", ") : "(없음, 린트·서식만)"}`,
+);
+
+switch (stage) {
+  case "affected":
+    console.log(JSON.stringify({ workspaces: affected, web: webAffected }));
+    if (process.env.GITHUB_OUTPUT)
+      appendFileSync(process.env.GITHUB_OUTPUT, `web=${webAffected}\n`);
+    break;
+  case "static":
+    staticStage(affected);
+    break;
+  case "build":
+    if (webAffected) buildStage();
+    break;
+  case "e2e":
+    if (webAffected) e2eStage(rest.length ? rest : defaultProjects);
+    break;
+  case "vitals":
+    if (webAffected) e2eStage(["perf"]);
+    break;
+  case "lighthouse":
+    if (webAffected) {
+      lighthouseCollect(rest);
+      lighthouseAssert();
+    }
+    break;
+  case "lighthouse-collect":
+    if (webAffected) lighthouseCollect(rest);
+    break;
+  case "lighthouse-assert":
+    if (webAffected) lighthouseAssert();
+    break;
+  case "perf":
+    if (webAffected) {
+      e2eStage(["perf"]);
+      lighthouseCollect(rest);
+      lighthouseAssert();
+    }
+    break;
+  case "all":
+    staticStage(affected);
+    if (webAffected) {
+      buildStage();
+      e2eStage(defaultProjects);
+      e2eStage(["perf"]);
+      lighthouseCollect([]);
+      lighthouseAssert();
+    }
+    break;
+  default:
+    console.error(`알 수 없는 단계: ${stage}`);
+    process.exit(1);
+}

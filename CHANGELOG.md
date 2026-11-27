@@ -2,6 +2,27 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.2.2 - 2026-11-27
+
+### 추가
+
+- `bun run check`(`scripts/check.ts`): CI와 같은 검사를 로컬에서 한 번에. 단계(`static`·`build`·`e2e`·`vitals`·`lighthouse`)로도 돌리고, 바뀐 워크스페이스(와 그것을 쓰는 쪽)만 검사. CI도 이 스크립트를 부름
+- 커버리지 기준(`scripts/coverage.ts`, Bun test `--coverage`): 로직 계층 80% 이상, 전체는 지금 값(웹 줄 88%·함수 80%, catalog 98%·91%, consult 93%·88%, realtime 92%·96%) 아래로 못 내려감. CI 요약에 표
+- 시각 회귀: Playwright `toHaveScreenshot`으로 주요 화면 11개 × 데스크톱·모바일(동작 줄이기·애니메이션 멈춤·3D 캔버스와 현재 시각 가림). 기준 이미지는 Linux CI 결과물
+- 성능: size-limit(클라이언트 JS 665 kB·글꼴 1.7 MB), Lighthouse CI(데스크톱, 화면별 기준, 결과는 파일로만), 3D 화면 Web Vitals(LCP·CLS)·초당 프레임 검사
+- 접근성: axe로 오류 상태(로그인 실패·결제 빈 칸·추천 미선택)와 모바일 화면 10개 추가 검사
+- 실시간 서버 부하 측정 `bun run load:realtime`(autocannon, 로컬 전용)
+
+### 변경
+
+- CI를 잡으로 나눔: 바뀐 워크스페이스 → 정적 검사 · 빌드 → E2E 4조각(chromium 2·오프라인·시각 회귀+3D 성능)·Lighthouse 수집 10조각(3D 화면은 회차별) 병렬 → Lighthouse 판정(3회 중앙값). 빌드 결과(.next)를 아티팩트로 다시 씀
+- CI 캐시(Bun 설치·`.next/cache`·Playwright 브라우저), 문서만 바뀌면 건너뜀, 실패할 때만 리포트·차이 이미지 7일 보관
+- 루트 `check` 스크립트가 `biome check .`에서 전체 검사로 바뀜(린트·서식은 그대로 `lint`·`format:check`)
+
+### 수정
+
+- 좁은 화면에서 쇼핑몰 지도 높이가 0으로 접혀 지도가 안 보이고 착륙 지점 버튼이 한곳에 겹치던 문제(axe target-size 위반)
+
 ## 1.2.1 - 2026-11-27
 
 ### 수정

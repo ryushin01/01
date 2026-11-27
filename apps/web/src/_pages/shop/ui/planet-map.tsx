@@ -283,9 +283,10 @@ export function PlanetMap() {
         direction={{ base: "column", lg: "row" }}
       >
         {/* 지도 */}
+        {/* 좁은 화면(세로 배치)에서 flex="1"이면 기준 크기가 0이 되어 지도 높이가 0으로 접힌다. */}
         <Box
           position="relative"
-          flex="1"
+          flex={{ base: "none", lg: "1" }}
           h={{ base: "60vh", md: "640px" }}
           rounded="xl"
           overflow="hidden"

@@ -1,6 +1,6 @@
 {
   "name": "@01/web",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -19,7 +19,9 @@
     "@axe-core/playwright": "4.14.0",
     "@feature-sliced/steiger-plugin": "0.8.2",
     "@happy-dom/global-registrator": "21.0.4",
+    "@lhci/cli": "0.16.1",
     "@playwright/test": "1.65.1",
+    "@size-limit/file": "14.3.0",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@testing-library/user-event": "^14.6.13",
@@ -29,6 +31,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/three": "0.187.0",
     "drizzle-kit": "0.31.11",
+    "size-limit": "14.3.0",
     "steiger": "0.10.0",
     "typescript": "7.0.2"
   },

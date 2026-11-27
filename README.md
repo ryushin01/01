@@ -1,7 +1,7 @@
 # 01 (제로원) - 궤도 위의 패션 편집숍
 
 [![CI](https://github.com/ryushin01/01/actions/workflows/ci.yml/badge.svg)](https://github.com/ryushin01/01/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.2.1-e0692a)
+![version](https://img.shields.io/badge/version-1.2.2-e0692a)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 ![Bun](https://img.shields.io/badge/Bun-1.4-f9f1e1?logo=bun&logoColor=black)
 
@@ -111,7 +111,20 @@ NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 | `bun run test`                             | 단위·컴포넌트·실시간 서버 통합 테스트(Bun test)            |
 | `bun run build`                            | 웹 프로덕션 빌드                                           |
 | `bun run test:e2e`                         | 데모 모드 빌드로 E2E(흐름·axe·키보드·동작 줄이기·오프라인) |
+| `bun run check`                            | CI와 같은 검사 전부(아래 "품질 검사")                      |
+| `bun run coverage`                         | 커버리지 표와 기준 확인                                    |
+| `bun run load:realtime`                    | 실시간 서버 부하 측정(로컬 전용, autocannon)               |
 | `bun run --filter @01/web products:render` | 상품 이미지 48장 다시 렌더                                 |
+
+## 품질 검사
+
+`bun run check`가 CI와 같은 검사를 한 번에 돌립니다. CI(`.github/workflows/ci.yml`)도 같은 스크립트를 단계별로 부릅니다(`bun run check static|build|e2e|vitals|lighthouse-collect|lighthouse-assert`). PR에서는 바뀐 워크스페이스(와 그것을 쓰는 워크스페이스)만 검사하고, 웹이 안 바뀌면 빌드 뒤 단계를 건너뜁니다.
+
+- 커버리지: Bun test `--coverage`. 로직 계층(패키지·실시간 서버 전체, 웹은 `ui/`·`.tsx`를 뺀 모델·API·설정·DB·인증)은 80% 이상, 전체는 지금 값 아래로 못 내려갑니다(`scripts/coverage-thresholds.json`). CI 요약에 표가 나옵니다.
+- 시각 회귀: Playwright `toHaveScreenshot`으로 주요 화면 11개를 데스크톱·모바일에서 비교합니다(동작 줄이기, 애니메이션 멈춤, 3D 캔버스·현재 시각 가림). 기준 이미지(`apps/web/e2e/__screenshots__`)는 Linux CI에서 만들었고 Linux에서만 비교합니다.
+- 성능: size-limit(클라이언트 JS·글꼴 크기), Lighthouse CI(데스크톱, 결과는 파일로만 저장), 3D 화면 Web Vitals(LCP·CLS)·초당 프레임(`e2e/perf.spec.ts`). 기준은 측정값에 맞췄습니다.
+- 접근성: axe로 모든 화면·주요 상태(오류·결과·로그인 뒤·밝은 화면·모바일)를 검사합니다.
+- CI가 실패할 때만 Playwright 리포트·차이 이미지·Lighthouse 결과를 7일 보관으로 올립니다.
 
 환경 변수 이름과 뜻은 `.env.example`에 있습니다. 자세한 구조와 규칙은 [docs/development.md](docs/development.md), 레퍼런스와 상품 조사는 [docs/references.md](docs/references.md)에 있습니다.
 

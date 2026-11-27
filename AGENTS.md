@@ -36,8 +36,9 @@
 | `bun run test`         | Bun test: 단위·컴포넌트(happy-dom + Testing Library)·실시간 서버 통합                                   |
 | `bun run build`        | 웹 프로덕션 빌드                                                                                        |
 | `bun run test:e2e`     | 데모 모드 빌드로 Playwright: `chromium`(흐름·axe·키보드·동작 줄이기), `offline`(localhost 밖 요청 차단) |
+| `bun run check`        | CI와 같은 검사 전부(`static`·`build`·`e2e`·`perf` 단계, 바뀐 워크스페이스만)                            |
 
-- 완료 기준: 위 여섯 가지가 모두 통과해야 합니다. CI(`.github/workflows/ci.yml`)가 `check`(lint·format·typecheck·test)와 `e2e`(build·E2E)를 돕니다. 이 저장소는 공개라 Actions가 돌지만, 막히면 같은 검사를 로컬에서 돌려 통과하면 병합합니다.
+- 완료 기준: `bun run check`가 통과해야 합니다. CI(`.github/workflows/ci.yml`)도 이 스크립트를 단계별 잡으로 부릅니다. 커버리지 기준(`scripts/coverage-thresholds.json`), 번들 예산(`apps/web/.size-limit.json`), Lighthouse 기준(`apps/web/lighthouserc.json`), 3D 성능 기준(`apps/web/e2e/perf-budgets.json`)은 낮추지 않습니다. 시각 회귀 기준 이미지는 Linux CI 결과물로만 바꿉니다. 이 저장소는 공개라 Actions가 돌지만, 막히면 같은 검사를 로컬에서 돌려 통과하면 병합합니다.
 - 테스트 원칙(Testing Library): 사용자가 보는 동작을 검사하고 요소는 역할·이름(`getByRole`)으로 찾습니다. 버그를 고치면 고치기 전에 실패하는 테스트를 함께 넣습니다.
 
 ## 5. 코드 스타일

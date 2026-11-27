@@ -83,4 +83,7 @@ Chakra UI 3의 스타일 엔진(Emotion)이 서버에서 만든 `<style>`이 본
 
 - 단위·컴포넌트: Bun test(`*.test.ts(x)`), 컴포넌트는 happy-dom + Testing Library(`shared/testing/renderWithProviders`)
 - 실시간 서버: `apps/realtime/src/server.test.ts`가 빈 포트에 서버를 띄워 Socket.IO·MQTT(ws·tcp) 응답과 권한을 검사
-- E2E: `apps/web/e2e`, 데모 모드 프로덕션 빌드. `chromium`(흐름·axe·키보드·동작 줄이기), `offline`(localhost 밖 요청 차단)
+- E2E: `apps/web/e2e`, 데모 모드 프로덕션 빌드. `chromium`(흐름·axe·키보드·동작 줄이기), `offline`(localhost 밖 요청 차단), `visual-desktop`·`visual-mobile`(시각 회귀, Linux만), `perf`(3D Web Vitals·프레임)
+- 시각 회귀 기준 이미지 바꾸기: Linux CI의 `E2E(visual)` 잡이 실패하면 올리는 `playwright-visual` 아티팩트의 `e2e/__screenshots__`를 받아 커밋합니다(또는 Playwright 공식 Docker 이미지 `mcr.microsoft.com/playwright:v<버전>-noble`에서 `--update-snapshots`). macOS에서 만든 이미지는 쓰지 않습니다.
+- CI 빌드 시간: Bun 설치 캐시·`.next/cache`·Playwright 브라우저 캐시, `concurrency`로 이전 실행 취소, 문서만 바뀌면 건너뜀, 빌드 결과(`.next`)를 아티팩트로 넘겨 E2E 4개 잡(시각 회귀 잡이 3D 성능도)·Lighthouse 수집 10개 잡(병렬)이 다시 씀. 토큰이 필요한 원격 캐시는 쓰지 않습니다.
+- 실시간 서버 부하: `bun run load:realtime [초] [동시 연결]`(빈 포트에 서버를 띄워 autocannon, 로컬 전용. 운영 서버에 돌리지 않음)

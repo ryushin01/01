@@ -1,0 +1,5 @@
+{
+  "/": { "lcpMs": 1000, "cls": 0.05, "minFps": 10 },
+  "/shop": { "lcpMs": 1000, "cls": 0.05, "minFps": 2 },
+  "/event": { "lcpMs": 1000, "cls": 0.05, "minFps": 2 }
+}

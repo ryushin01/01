@@ -118,7 +118,7 @@ NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 
 ## 품질 검사
 
-`bun run check`가 CI와 같은 검사를 한 번에 돌립니다. CI(`.github/workflows/ci.yml`)도 같은 스크립트를 단계별로 부릅니다(`bun run check static|build|e2e|vitals|lighthouse`). PR에서는 바뀐 워크스페이스(와 그것을 쓰는 워크스페이스)만 검사하고, 웹이 안 바뀌면 빌드 뒤 단계를 건너뜁니다.
+`bun run check`가 CI와 같은 검사를 한 번에 돌립니다. CI(`.github/workflows/ci.yml`)도 같은 스크립트를 단계별로 부릅니다(`bun run check static|build|e2e|vitals|lighthouse-collect|lighthouse-assert`). PR에서는 바뀐 워크스페이스(와 그것을 쓰는 워크스페이스)만 검사하고, 웹이 안 바뀌면 빌드 뒤 단계를 건너뜁니다.
 
 - 커버리지: Bun test `--coverage`. 로직 계층(패키지·실시간 서버 전체, 웹은 `ui/`·`.tsx`를 뺀 모델·API·설정·DB·인증)은 80% 이상, 전체는 지금 값 아래로 못 내려갑니다(`scripts/coverage-thresholds.json`). CI 요약에 표가 나옵니다.
 - 시각 회귀: Playwright `toHaveScreenshot`으로 주요 화면 11개를 데스크톱·모바일에서 비교합니다(동작 줄이기, 애니메이션 멈춤, 3D 캔버스·현재 시각 가림). 기준 이미지(`apps/web/e2e/__screenshots__`)는 Linux CI에서 만들었고 Linux에서만 비교합니다.

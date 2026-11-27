@@ -5,7 +5,8 @@
  *   bun run check static        린트·서식·타입·단위 테스트(커버리지 기준 포함)
  *   bun run check build         웹 빌드 + 번들 크기(size-limit)
  *   bun run check e2e [프로젝트…] [--shard=1/2]  Playwright(기본: chromium·offline, Linux면 시각 회귀까지)
- *   bun run check perf          3D Web Vitals·프레임(vitals) + Lighthouse CI(lighthouse [경로…], 파일로만 저장)
+ *   bun run check perf          3D Web Vitals·프레임(vitals) + Lighthouse CI(lighthouse [경로…] [--runs=N], 파일로만 저장)
+ *                               CI는 lighthouse-collect(화면·회차별 병렬) → lighthouse-assert(한 번에 판정)로 나눠 부른다.
  *   bun run check affected      바뀐 워크스페이스를 JSON으로 출력(CI가 잡을 건너뛸지 정함)
  *
  * 워크스페이스별로 바뀐 것만 검사한다: 기준(CHECK_BASE, 기본 origin/main)과의 차이로 고르며,
@@ -124,12 +125,24 @@ function e2eStage(argsIn: string[]) {
   });
 }
 
-/** Lighthouse CI. 경로를 주면 그 화면만(CI는 화면마다 잡을 나눠 병렬로 돈다). */
-function lighthouseStage(paths: string[]) {
+/**
+ * Lighthouse CI 수집. 경로를 주면 그 화면만, --runs=N이면 그 횟수만큼 잰다.
+ * CI는 화면(3D 화면은 회차까지)마다 잡을 나눠 병렬로 모은 뒤 lighthouse-assert 잡이 한 번에 판정한다.
+ */
+function lighthouseCollect(argsIn: string[]) {
   rmSync(resolve(WEB, ".lighthouseci"), { recursive: true, force: true });
-  const urls = paths.map((path) => `--url=http://localhost:3931${path}`);
-  // 수집 → 파일로 저장(외부 업로드 없음) → 점수 표 → 기준 확인. 기준을 못 맞춰도 표는 남긴다.
-  run(["bunx", "lhci", "collect", ...urls], WEB);
+  const runs = argsIn.find((arg) => arg.startsWith("--runs="));
+  const urls = argsIn
+    .filter((arg) => !arg.startsWith("--"))
+    .map((path) => `--url=http://localhost:3931${path}`);
+  run(
+    ["bunx", "lhci", "collect", ...urls, ...(runs ? [`--numberOfRuns=${runs.slice(7)}`] : [])],
+    WEB,
+  );
+}
+
+/** 모은 결과를 파일로 저장(외부 업로드 없음) → 점수 표 → 기준 확인. 기준을 못 맞춰도 표는 남긴다. */
+function lighthouseAssert() {
   run(["bunx", "lhci", "upload"], WEB);
   run(["bun", "scripts/lighthouse-summary.ts"]);
   run(["bunx", "lhci", "assert"], WEB);
@@ -167,12 +180,22 @@ switch (stage) {
     if (webAffected) e2eStage(["perf"]);
     break;
   case "lighthouse":
-    if (webAffected) lighthouseStage(rest);
+    if (webAffected) {
+      lighthouseCollect(rest);
+      lighthouseAssert();
+    }
+    break;
+  case "lighthouse-collect":
+    if (webAffected) lighthouseCollect(rest);
+    break;
+  case "lighthouse-assert":
+    if (webAffected) lighthouseAssert();
     break;
   case "perf":
     if (webAffected) {
       e2eStage(["perf"]);
-      lighthouseStage(rest);
+      lighthouseCollect(rest);
+      lighthouseAssert();
     }
     break;
   case "all":
@@ -181,7 +204,8 @@ switch (stage) {
       buildStage();
       e2eStage(defaultProjects);
       e2eStage(["perf"]);
-      lighthouseStage([]);
+      lighthouseCollect([]);
+      lighthouseAssert();
     }
     break;
   default:

@@ -19,6 +19,14 @@ const budgets = budgetSchema.parse(
 
 const measuredSchema = z.object({ lcp: z.number(), cls: z.number(), fps: z.number() });
 
+test.beforeAll(() => {
+  if (!process.env.GITHUB_STEP_SUMMARY) return;
+  appendFileSync(
+    process.env.GITHUB_STEP_SUMMARY,
+    "### 3D 화면 성능(LCP ms · CLS · 초당 프레임)\n\n| 화면 | LCP | CLS | FPS |\n| --- | --- | --- | --- |\n",
+  );
+});
+
 for (const [path, budget] of Object.entries(budgets)) {
   test(`성능: ${path}`, async ({ page }) => {
     // 측정 도구를 페이지보다 먼저 심는다(버퍼된 항목까지 받음).

@@ -3,7 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { siteUrl } from "@/shared/config/index.server";
-import { elice, mavenPro, oxanium, UiProvider } from "@/shared/ui";
+import { elice, inter, mavenPro, oxanium, spaceGrotesk, UiProvider } from "@/shared/ui";
 
 export async function generateRootMetadata(): Promise<Metadata> {
   const t = await getTranslations("common");
@@ -36,7 +36,7 @@ export async function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${mavenPro.variable} ${elice.variable} ${oxanium.variable}`}
+      className={`${mavenPro.variable} ${elice.variable} ${oxanium.variable} ${spaceGrotesk.variable} ${inter.variable}`}
     >
       <body>
         <NextIntlClientProvider>

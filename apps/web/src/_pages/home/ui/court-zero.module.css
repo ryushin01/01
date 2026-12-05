@@ -1,0 +1,457 @@
+/*
+ * 첫 방문 인트로. Jordan Brand "Court Zero"(2016)의 시작 화면을 그대로 옮겼다.
+ * 겹겹의 붉은 원 HUD, 가운데를 가르는 흰 선, 흰 글자 COURT ZERO, 육각 START 버튼.
+ */
+.overlay:focus {
+  outline: none;
+}
+
+.overlay {
+  --red: #e3141c;
+  --red-hot: #ff2d2d;
+  --ink: #12030a;
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: #f7e9e9;
+  font-family: var(--font-oxanium), var(--font-inter), var(--font-elice), sans-serif;
+}
+
+/* 인트로를 이미 봤거나 동작 줄이기이면 처음부터 숨긴다(head 스크립트가 data-intro를 정함) */
+:global(html[data-intro="done"]) .overlay {
+  display: none;
+}
+
+/* 8×6 조각이 흩어지며 사라지는 바닥 */
+.blocks {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  z-index: 0;
+}
+
+.block {
+  background: var(--ink);
+  will-change: opacity;
+}
+
+.exiting .block {
+  animation: blockOut 0.22s ease-in-out forwards;
+}
+
+@keyframes blockOut {
+  0% {
+    opacity: 1;
+  }
+
+  30% {
+    opacity: 0;
+  }
+
+  55% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 장면 배경: 어두운 붉은 벽과 마룻바닥 */
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 44%, rgba(120, 8, 14, 0.55), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 38px),
+    linear-gradient(180deg, #2a060b 0%, #170409 62%, #0a0205 100%);
+  animation: sceneIn 0.7s ease-out both;
+  transition: opacity 0.4s ease;
+}
+
+.exiting .scene {
+  opacity: 0;
+}
+
+.floor {
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  bottom: 0;
+  height: 34%;
+  transform: perspective(380px) rotateX(58deg);
+  transform-origin: 50% 100%;
+  background:
+    repeating-linear-gradient(90deg, rgba(227, 20, 28, 0.16) 0 2px, transparent 2px 84px),
+    repeating-linear-gradient(0deg, rgba(227, 20, 28, 0.1) 0 2px, transparent 2px 46px),
+    linear-gradient(0deg, rgba(60, 6, 10, 0.8), rgba(20, 3, 7, 0.2));
+  -webkit-mask-image: linear-gradient(0deg, #000 30%, transparent);
+  mask-image: linear-gradient(0deg, #000 30%, transparent);
+}
+
+@keyframes sceneIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.exiting {
+  pointer-events: none;
+}
+
+/* 무대: 원 + START + 바닥 링크 */
+.stage {
+  --s: min(88vw, 64vh, 600px);
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+  gap: calc(var(--s) * 0.06);
+  transition: filter 0.4s ease;
+}
+
+.exiting .stage {
+  filter: opacity(0);
+}
+
+.logo {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  animation: fadeUp 0.8s ease-out 1.4s both;
+}
+
+.rings {
+  position: relative;
+  width: var(--s);
+  height: var(--s);
+  container-type: inline-size;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 6px rgba(227, 20, 28, 0.55));
+}
+
+.hatch {
+  opacity: 0;
+  animation:
+    fadeTo45 1s ease-out 0.2s forwards,
+    spin 70s linear infinite;
+}
+
+.hatchLine {
+  fill: none;
+  stroke: #8c0f15;
+  stroke-width: 12;
+  stroke-dasharray: 1.7 3.3;
+}
+
+.thin {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 1;
+  opacity: 0;
+  animation: fadeTo45 1s ease-out 0.4s forwards;
+}
+
+.arcs160 {
+  opacity: 0;
+  animation:
+    fadeIn 0.9s ease-out 0.6s forwards,
+    spinBack 16s linear 0.6s infinite;
+}
+
+.arcs160 circle {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2.5;
+  stroke-dasharray: 90 20 30 16 230 18 50 20 60 471;
+}
+
+.white {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 1.3s cubic-bezier(0.5, 0, 0.2, 1) 0.2s forwards;
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.6));
+}
+
+.thick {
+  opacity: 0;
+  animation:
+    fadeIn 0.9s ease-out 0.7s forwards,
+    spin 9s linear 0.7s infinite;
+}
+
+.thick circle {
+  fill: none;
+  stroke: var(--red-hot);
+  stroke-width: 6;
+  stroke-dasharray: 200 30 90 24 160 30 60 30 110 133;
+}
+
+.line122 {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 1.5;
+  opacity: 0;
+  animation: fadeIn 0.9s ease-out 0.9s forwards;
+}
+
+.inner {
+  opacity: 0;
+  animation:
+    fadeIn 0.9s ease-out 1s forwards,
+    spinBack 6s linear 1s infinite;
+}
+
+.inner circle {
+  fill: none;
+  stroke: var(--red-hot);
+  stroke-width: 3.5;
+  stroke-dasharray: 120 40 60 30 200 30 90 133.7;
+}
+
+.crossLine {
+  position: absolute;
+  top: 50%;
+  left: -50vw;
+  right: -50vw;
+  height: 1.5px;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+  transform-origin: 50% 50%;
+  animation: lineIn 1s cubic-bezier(0.5, 0, 0.2, 1) 0.9s both;
+  max-width: 100vw;
+  margin: 0 auto;
+}
+
+.title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.title h1 {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-inter), var(--font-elice), sans-serif;
+  font-size: calc(var(--s) * 0.098);
+  font-weight: 600;
+  line-height: 1.53;
+  letter-spacing: 0.5em;
+  color: #f7e9e9;
+  text-shadow: 0 0 12px rgba(255, 120, 120, 0.25);
+  animation: titleIn 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) 0.7s both;
+}
+
+/* 글자 사이 간격이 오른쪽 끝에 남아 가운데에서 어긋나지 않게 */
+.title h1 span {
+  padding-left: 0.5em;
+}
+
+.dash {
+  position: absolute;
+  left: 50%;
+  width: calc(var(--s) * 0.072);
+  height: 2px;
+  margin-left: calc(var(--s) * -0.036);
+  background: #fff;
+  opacity: 0;
+  animation: fadeIn 0.6s ease-out 1.3s forwards;
+}
+
+.dashTop {
+  top: calc(50% - var(--s) * 0.245);
+}
+
+.dashBottom {
+  top: calc(50% + var(--s) * 0.245);
+}
+
+/* START: 모서리가 깎인 육각 틀 */
+.start {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--s) * 0.42);
+  height: 2.75rem;
+  padding: 0 2rem;
+  border: none;
+  background: none;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  cursor: pointer;
+  animation: fadeUp 0.8s ease-out 1.6s both;
+}
+
+.startFrame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.startFrame path {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.start:hover .startFrame path,
+.start:focus-visible .startFrame path {
+  stroke: var(--red-hot);
+  filter: drop-shadow(0 0 5px rgba(255, 45, 45, 0.8));
+}
+
+.start:focus-visible,
+.link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+.links {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2rem;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 max(1.5rem, calc(50vw - var(--s) * 0.5));
+  animation: fadeUp 0.8s ease-out 1.9s both;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: none;
+  background: none;
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--red-hot);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeTo45 {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 0.45;
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    filter: opacity(0);
+    transform: translateY(12px);
+  }
+
+  to {
+    filter: opacity(1);
+    transform: translateY(0);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spinBack {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes lineIn {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes titleIn {
+  from {
+    filter: opacity(0);
+    letter-spacing: 1.1em;
+  }
+
+  to {
+    filter: opacity(1);
+    letter-spacing: 0.5em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay {
+    display: none;
+  }
+}

@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { z } from "zod";
 
 /**
- * 3D 화면 성능: Web Vitals(LCP·CLS)와 3초 동안 그린 프레임 수(초당)를 잰다.
+ * 3D 화면(과 메인 인트로) 성능: Web Vitals(LCP·CLS)와 3초 동안 그린 프레임 수(초당)를 잰다.
  * 기준은 e2e/perf-budgets.json(CI ubuntu-latest의 소프트웨어 WebGL에서 잰 값에 맞춤).
  * 소프트웨어 WebGL의 프레임 수는 실행마다 크게 흔들려(예: /shop 3~6.5) 잰 값 중 가장 낮은 쪽 아래로 둔다.
  * CI에서는 잰 값을 $GITHUB_STEP_SUMMARY 표에 더한다.
@@ -48,7 +48,10 @@ for (const [path, budget] of Object.entries(budgets)) {
       }).observe({ type: "layout-shift", buffered: true });
     });
     await page.goto(path, { waitUntil: "load" });
-    await expect(page.locator("canvas").first()).toBeAttached();
+    // 메인(/)은 3D가 없어 인트로(COURT ZERO)가 떠 있는 동안을 잰다.
+    if (path === "/")
+      await expect(page.getByRole("dialog", { name: "01 시작 화면" })).toBeVisible();
+    else await expect(page.locator("canvas").first()).toBeAttached();
     const raw = await page.evaluate(async () => {
       const frames = await new Promise<number>((done) => {
         let count = 0;

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { demoLogin, expectNoAxeViolations } from "./helpers";
+import { demoLogin, expectNoAxeViolations, skipIntro } from "./helpers";
 
 const PUBLIC_PAGES = [
   "/",
@@ -48,12 +48,27 @@ test("키보드: 본문 바로가기와 초점 표시", async ({ page }) => {
   await expect(page.locator("main#main")).toBeFocused();
 });
 
-test("동작 줄이기: 인트로가 바로 착륙 상태로 시작한다", async ({ browser }) => {
+test("동작 줄이기: 인트로를 건너뛰고 바로 메인이 뜬다", async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
   await page.goto("/");
-  await expect(page.getByText("착륙 지점 · 대한민국 서울")).toBeVisible({ timeout: 5_000 });
+  await expect(page.getByRole("heading", { level: 1, name: "01" })).toBeVisible({ timeout: 5_000 });
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await context.close();
+});
+
+test("axe: 인트로(COURT ZERO) 화면", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("dialog", { name: "01 시작 화면" })).toBeVisible();
+  await expectNoAxeViolations(page);
+});
+
+test("키보드: 인트로에서 Escape로 건너뛴다", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("dialog", { name: "01 시작 화면" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1, name: "01" })).toBeVisible();
 });
 
 test("axe: 오류 상태(로그인 실패·결제 빈 칸·추천 미선택)", async ({ page }) => {
@@ -107,6 +122,7 @@ test.describe("모바일(390×844)", () => {
     "/login",
   ]) {
     test(`axe: ${path}`, async ({ page }) => {
+      if (path === "/") await skipIntro(page);
       await page.goto(path);
       await expect(page.locator("main").first()).toBeVisible();
       await expectNoAxeViolations(page, { ignoreContrast: path === "/event" });

@@ -27,7 +27,8 @@ export const en: Messages = {
     demo: {
       badge: "Demo",
       notice:
-        "This is a public demo. Products, orders and accounts are fictional and payments run in test mode. Data resets when the server restarts.",
+        "This is a public demo. Products, orders and accounts are fictional and payments run in test mode. Data is stored only in this browser and survives a reload.",
+      reset: "Reset demo data",
     },
     footer: {
       credits: "Credits",
@@ -425,7 +426,8 @@ export const en: Messages = {
     changeStatus: "Change status of {id}",
     save: "Save",
     saved: "Changed {id} to {status}.",
-    demoReadonly: "Demo data resets when the server restarts.",
+    demoReadonly:
+      "Demo data is stored only in this browser. Use 'Reset demo data' in the notice above to start over.",
     products: {
       name: "Product",
       category: "Category",

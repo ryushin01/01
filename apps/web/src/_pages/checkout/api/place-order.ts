@@ -2,21 +2,10 @@
 
 import { findProduct, salePrice } from "@01/catalog";
 import { cartTotals } from "@/entities/cart";
-import { rememberDemoOrder } from "@/entities/order/index.server";
 import { currentUser } from "@/shared/auth/index.server";
-import { isDemo } from "@/shared/config";
 import { getDb, schema } from "@/shared/db";
 import { mockGateway } from "../model/payment";
-import { digitsOnly, placeOrderSchema } from "../model/schema";
-
-export type PlaceOrderResult =
-  | { ok: true; orderId: string }
-  | { ok: false; error: "auth" | "invalid" | "empty" | "declined" };
-
-function newOrderId(): string {
-  const date = new Date().toISOString().slice(2, 10).replace(/-/g, "");
-  return `ord-${date}-${crypto.randomUUID().slice(0, 8)}`;
-}
+import { digitsOnly, newOrderId, type PlaceOrderResult, placeOrderSchema } from "../model/schema";
 
 /** 주문 만들기: 금액은 서버에서 상품 목록으로 다시 계산하고, 시험 결제 승인 뒤에만 주문을 남긴다. */
 export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
@@ -96,6 +85,5 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
       transactionKey: charge.transactionKey,
     });
   });
-  if (isDemo) await rememberDemoOrder(orderId);
   return { ok: true, orderId };
 }

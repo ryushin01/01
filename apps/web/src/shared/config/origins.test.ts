@@ -1,15 +1,15 @@
 import { expect, test } from "bun:test";
 import { baseUrlFrom, trustedOriginsFrom } from "./origins";
 
-test("BETTER_AUTH_URL이 있으면 그 주소가 기준이고, Vercel 주소도 모두 믿는다", () => {
+test("BETTER_AUTH_URL이 있으면 그 주소가 기준이고, (서버 모드를 Vercel에 올렸으면) Vercel 주소도 모두 믿는다", () => {
   const env = {
-    BETTER_AUTH_URL: "https://01-ryushin01.vercel.app/",
+    BETTER_AUTH_URL: "https://01-shop-ryushin01.pages.dev/",
     VERCEL_PROJECT_PRODUCTION_URL: "01-shop.vercel.app",
     VERCEL_URL: "01-shop-abc123.vercel.app",
   };
-  expect(baseUrlFrom(env)).toBe("https://01-ryushin01.vercel.app");
+  expect(baseUrlFrom(env)).toBe("https://01-shop-ryushin01.pages.dev");
   expect(trustedOriginsFrom(env)).toEqual([
-    "https://01-ryushin01.vercel.app",
+    "https://01-shop-ryushin01.pages.dev",
     "https://01-shop.vercel.app",
     "https://01-shop-abc123.vercel.app",
   ]);

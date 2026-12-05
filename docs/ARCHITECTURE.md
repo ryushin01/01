@@ -5,7 +5,8 @@
 ## 구성
 
 ```
-브라우저 ── Next.js 16(apps/web, Vercel 서버리스) ── PGlite + Drizzle(프로세스 안 Postgres)
+공개 데모: 브라우저 ── 정적 사이트(apps/web/out, Cloudflare Pages) · 브라우저 데모 DB(Valtio + localStorage)
+서버 모드: 브라우저 ── Next.js 16(apps/web, next start) ── PGlite + Drizzle(프로세스 안 Postgres)
    │                      └─ Better Auth(쿠키 세션)
    └─(선택) Socket.IO·MQTT ws ── apps/realtime(Bun 서버) ── packages/consult 규칙
 packages/catalog: 상품 48개·가격·추천(웹과 실시간 서버가 같은 코드)
@@ -20,18 +21,24 @@ packages/catalog: 상품 48개·가격·추천(웹과 실시간 서버가 같은
 - **FSD 층 규칙**: `_app → _pages → widgets → features → entities → shared`. 위 층만 아래 층을 가져오고, 슬라이스 밖에서는 공개 API(`index.ts`, 서버 전용은 `index.server.ts`)로만 가져옵니다. Steiger(`bun run lint:fsd`)가 검사합니다.
 - **라우트는 얇게**: `src/app/`의 파일은 `_pages`를 다시 내보내기만 합니다. 한 화면에서만 쓰는 UI·Server Action·모델은 그 페이지 슬라이스에 두고, 두 곳 이상이면 `widgets`·`features`로 올립니다.
 - **Server/Client 경계**: 서버에서 읽는 데이터(상품, 주문, 세션)는 서버 컴포넌트·Server Action에서 가져오고, 상호작용(장바구니, 3D, 폼)만 클라이언트 컴포넌트입니다. Chakra 테마(`createSystem`은 클라이언트 참조)는 서버 컴포넌트에서 가져오지 않고, 스타일은 `EmotionRegistry`가 `<head>`로 보냅니다.
-- **클라이언트 상태**: Valtio 장바구니 하나뿐입니다(`entities/cart/model/store.ts`). 서버에서는 값을 바꾸지 않고 마운트 뒤에만 저장값(`01-cart`)을 읽어 hydration 경고를 피합니다. 서버 상태는 따로 캐시 라이브러리 없이 서버 컴포넌트가 직접 조회합니다.
+- **데모/서버 분기(같은 공개 API, 빌드가 고름)**: 공개 데모(`NEXT_PUBLIC_DEMO`가 비었거나 `1`)는 `output: "export"`로 서버 없이 내보냅니다. 정적 내보내기는 서버 액션·요청을 읽는 라우트가 있으면 빌드가 실패하므로,
+  - 서버 액션 파일(`place-order.ts`·`update-status.ts`·`demo-sign-in.ts`·`set-locale.ts`)과 Better Auth 클라이언트(`shared/auth/client.ts`) 옆에 같은 이름·같은 내보내기의 `*.demo.ts`(브라우저 데모 DB)를 두고, 데모 빌드가 그것을 먼저 고릅니다(`turbopack.resolveExtensions`). 화면 컴포넌트의 `import`는 그대로입니다.
+  - 요청을 읽는 라우트(Better Auth 핸들러)는 `route.server.ts`로 두어 서버 모드에서만 라우트가 됩니다(`pageExtensions`).
+  - 세션·DB를 읽던 서버 컴포넌트(주문·주문 상세·결제·관리·로그인)는 `isDemo`(빌드 때 박힘)로 갈라 데모에서는 같은 화면 컴포넌트(`*-view.tsx`)를 브라우저 데이터로 그리는 클라이언트 컴포넌트(`demo-*.tsx`)를 냅니다. `?sort=`·`?page=`는 데모에서 `useSearchParams`로 읽습니다.
+  - 언어는 서버 모드가 쿠키로, 데모는 빌드마다 하나로 정하고(`DEMO_LOCALE`) 영어판을 `/en`(basePath)에 따로 내보냅니다.
+  - `src/shared/config/build-modes.test.ts`가 서버 액션마다 `.demo` 짝이 있는지, 라우트 핸들러가 `route.server.ts`인지, 두 모드의 `next.config.ts` 값을 검사합니다.
+- **클라이언트 상태**: Valtio 스토어 둘입니다. 장바구니(`entities/cart/model/store.ts`)와 공개 데모의 브라우저 데모 DB(`shared/demo/store.ts`, `01-demo-db`·`01-demo-session`, zod로 검증, 없거나 깨지면 시드). 서버에서는 값을 바꾸지 않고 마운트 뒤에만 저장값(`01-cart`)을 읽어 hydration 경고를 피합니다. 서버 상태는 따로 캐시 라이브러리 없이 서버 컴포넌트가 직접 조회합니다.
 - **입력 검증**: 폼·URL·저장소·소켓 메시지는 zod로 검증합니다. 금액은 서버가 상품 목록으로 다시 계산합니다.
 
 ## 데이터 흐름(주문)
 
-1. 장바구니(브라우저 저장) → 결제 폼(React Hook Form + zod) → `placeOrder` Server Action
-2. 서버가 세션 확인 → 입력 재검증 → 금액 재계산 → 시험 결제 대행(`PaymentGateway`) → 승인되면 주문·품목·결제를 한 트랜잭션으로 저장
-3. 데모에서는 서버리스 인스턴스마다 DB가 달라 최근 주문을 `zo_demo_orders` 쿠키에 함께 담고, 다른 인스턴스가 열 때 되살립니다.
+1. 장바구니(브라우저 저장) → 결제 폼(React Hook Form + zod) → `placeOrder`
+2. 서버 모드: Server Action이 세션 확인 → 입력 재검증 → 금액 재계산 → 시험 결제 대행(`PaymentGateway`) → 승인되면 주문·품목·결제를 한 트랜잭션으로 저장
+3. 공개 데모: `place-order.demo.ts`가 같은 순서(데모 세션 확인 → 재검증 → 상품 목록으로 금액 재계산 → 시험 결제)로 브라우저 데모 DB에 저장합니다. 주문 상세(`/orders/<번호>`)는 미리 만든 한 화면(`/orders/_`)이 받아(`_redirects`) 주소에서 번호를 읽습니다.
 
 ## 오프라인·데모 설계
 
-- `NEXT_PUBLIC_DEMO`가 비면 데모 모드입니다(메모리 PGlite + 시드, 데모 입장 버튼). 글꼴·이미지·셰이더는 모두 저장소 안에 있고 외부 CDN을 쓰지 않습니다.
+- `NEXT_PUBLIC_DEMO`가 비면 데모 모드입니다(정적 내보내기, 브라우저 데모 DB + 시드, 데모 입장 버튼, 데모 안내와 "데모 데이터 초기화"). 글꼴·이미지·셰이더는 모두 저장소 안에 있고 외부 CDN을 쓰지 않습니다.
 - 상담은 서버 주소가 없거나 3초 안에 닿지 않으면 같은 규칙(`replyTo`)을 쓰는 브라우저 안 상담 봇으로 바뀝니다.
 - WebGL이 없으면 3D 화면은 정적인 화면과 목록으로 대신합니다.
 

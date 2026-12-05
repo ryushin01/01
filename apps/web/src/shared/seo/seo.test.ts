@@ -3,7 +3,7 @@ import { PRODUCTS } from "@01/catalog";
 import { productJsonLd, serializeJsonLd, websiteJsonLd } from "./json-ld";
 import { buildManifest, buildRobots, buildSitemap, PRIVATE_PATHS } from "./routes";
 
-const base = "https://01-ryushin01.vercel.app";
+const base = "https://01-shop-ryushin01.pages.dev";
 const categories = ["sunglasses", "suits"];
 
 test("sitemap은 공개 화면과 상품 상세 전부를 담고 비공개 경로는 뺀다", () => {

@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import {
   findProduct,
+  PRODUCTS,
   PriceTag,
   ProductCard,
   ProductImage,
@@ -13,6 +14,7 @@ import {
   productImagePath,
   salePrice,
 } from "@/entities/product";
+import { isDemo } from "@/shared/config";
 import { siteUrl } from "@/shared/config/index.server";
 import { JsonLdScript, pageMetadata, productJsonLd } from "@/shared/seo";
 import { AddToCart } from "./add-to-cart";
@@ -21,6 +23,14 @@ import { TryOn } from "./try-on";
 interface Props {
   params: Promise<{ slug: string }>;
 }
+
+/**
+ * 정적 데모는 상품 화면을 모두 미리 만든다. 서버 모드는 요청 때 그리므로 두지 않는다
+ * (있으면 미리 만든 화면으로 여겨 요청 때 쿠키를 읽는 순간 500이 난다).
+ */
+export const generateStaticParams = isDemo
+  ? (): Array<{ slug: string }> => PRODUCTS.map((product) => ({ slug: product.slug }))
+  : undefined;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = findProduct((await params).slug);

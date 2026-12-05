@@ -1,17 +1,16 @@
-import { Box, Flex, HStack, Text } from "@chakra-ui/react";
+import { Box, Flex, HStack } from "@chakra-ui/react";
 import NextLink from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LocaleSwitch, ThemeToggle } from "@/features/preferences";
-import { SignOutButton } from "@/features/sign-in";
-import type { SessionUser } from "@/shared/auth/index.server";
+import type { SessionUser } from "@/shared/auth";
 import { Logo } from "@/shared/ui";
+import { AccountActions, UserNavItems } from "./account";
 import { CartLink } from "./cart-link";
 import { NavLink } from "./nav-link";
 
 /** 머리글: 왼쪽 로고, 오른쪽 둥근 테두리 메뉴와 주황 장바구니(windowtomars의 머리글 구성) */
 export async function SiteHeader({ user }: { user: SessionUser | null }) {
   const t = await getTranslations("common");
-  const ta = await getTranslations("auth");
   return (
     <Box
       as="header"
@@ -63,34 +62,14 @@ export async function SiteHeader({ user }: { user: SessionUser | null }) {
             <li>
               <NavLink href="/consult">{t("nav.consult")}</NavLink>
             </li>
-            {user ? (
-              <li>
-                <NavLink href="/orders">{t("nav.orders")}</NavLink>
-              </li>
-            ) : null}
-            {user?.role === "admin" ? (
-              <li>
-                <NavLink href="/admin">{t("nav.admin")}</NavLink>
-              </li>
-            ) : null}
+            <UserNavItems user={user} />
             <li>
               <CartLink />
             </li>
           </HStack>
         </Box>
         <HStack gap="1" ml="auto">
-          {user ? (
-            <>
-              <Text fontSize="sm" color="fg.muted" display={{ base: "none", md: "block" }}>
-                {ta("signedInAs", { name: user.name })}
-              </Text>
-              <SignOutButton />
-            </>
-          ) : (
-            <NavLink href="/login" plain>
-              {t("nav.login")}
-            </NavLink>
-          )}
+          <AccountActions user={user} />
           <LocaleSwitch />
           <ThemeToggle />
         </HStack>

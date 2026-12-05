@@ -6,8 +6,8 @@ import { headers } from "next/headers";
 import { isDemo } from "../config/env";
 import { adminEmails, serverEnv, siteUrl, trustedOrigins } from "../config/server-env";
 import { type Database, getDb, schema } from "../db";
-import { ensureUserRow } from "./ensure-user";
 import { resolveAuthSecret } from "./secret";
+import type { SessionUser } from "./session-user";
 
 function createAuth(db: Database) {
   const baseURL = siteUrl();
@@ -62,12 +62,7 @@ export function getAuth(): Promise<Auth> {
   return globalForAuth.__zeroOneAuth;
 }
 
-export interface SessionUser {
-  id: string;
-  name: string;
-  email: string;
-  role: "customer" | "admin";
-}
+export type { SessionUser };
 
 /** 지금 요청의 로그인 사용자. 없으면 null */
 export async function currentUser(): Promise<SessionUser | null> {
@@ -75,8 +70,5 @@ export async function currentUser(): Promise<SessionUser | null> {
   const result = await auth.api.getSession({ headers: await headers() });
   if (!result) return null;
   const { id, name, email, role } = result.user;
-  const user: SessionUser = { id, name, email, role: role === "admin" ? "admin" : "customer" };
-  // 데모는 인스턴스마다 DB가 따로라, 쿠키로 알게 된 사용자를 이 인스턴스 DB에도 채워 둔다(주문·결제가 참조).
-  if (isDemo) await ensureUserRow(await getDb(), user);
-  return user;
+  return { id, name, email, role: role === "admin" ? "admin" : "customer" };
 }

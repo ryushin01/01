@@ -11,7 +11,8 @@
  *
  * 워크스페이스별로 바뀐 것만 검사한다: 기준(CHECK_BASE, 기본 origin/main)과의 차이로 고르며,
  * 루트 설정·잠금 파일·스크립트·워크플로가 바뀌었거나 CHECK_ALL=1이면 전부 검사한다.
- * e2e·perf는 이미 빌드된 .next가 있으면(E2E_SKIP_BUILD=1) 다시 빌드하지 않는다.
+ * build는 서버 모드(NEXT_PUBLIC_DEMO=0)가 그대로 빌드되는지 본 뒤 공개 데모(정적, out/)를 빌드한다.
+ * e2e·perf는 이미 빌드된 out/이 있으면(E2E_SKIP_BUILD=1) 다시 빌드하지 않는다.
  */
 import { appendFileSync, existsSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
@@ -112,7 +113,8 @@ function staticStage(affected: Workspace[]) {
 }
 
 function buildStage() {
-  run(["bun", "run", "build"], WEB);
+  run(["bun", "run", "build"], WEB, { NEXT_PUBLIC_DEMO: "0" });
+  run(["bun", "run", "build"], WEB, { NEXT_PUBLIC_DEMO: "1" });
   run(["bunx", "size-limit"], WEB);
 }
 
@@ -122,7 +124,7 @@ function e2eStage(argsIn: string[]) {
   const projects = argsIn.filter((arg) => !arg.startsWith("--"));
   const args = [...projects.flatMap((project) => ["--project", project]), ...options];
   run(["bunx", "playwright", "test", ...args], WEB, {
-    E2E_SKIP_BUILD: existsSync(resolve(WEB, ".next/BUILD_ID")) ? "1" : "0",
+    E2E_SKIP_BUILD: existsSync(resolve(WEB, "out/index.html")) ? "1" : "0",
   });
 }
 

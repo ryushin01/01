@@ -1,7 +1,8 @@
 import { Badge, Box, HStack, Text } from "@chakra-ui/react";
 import { getTranslations } from "next-intl/server";
+import { DemoReset } from "./demo-reset";
 
-/** 데모 모드 안내(데모·초기화 안내) */
+/** 데모 모드 안내(데모·브라우저 저장 안내와 초기화 버튼) */
 export async function DemoBanner() {
   const t = await getTranslations("common.demo");
   return (
@@ -10,7 +11,10 @@ export async function DemoBanner() {
         <Badge bg="accent.solid" color="accent.contrast" flexShrink={0}>
           {t("badge")}
         </Badge>
-        <Text fontSize="sm">{t("notice")}</Text>
+        <Text fontSize="sm" flex="1">
+          {t("notice")}
+        </Text>
+        <DemoReset />
       </HStack>
     </Box>
   );

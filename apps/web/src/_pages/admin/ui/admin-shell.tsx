@@ -1,37 +1,35 @@
 import { Box, Heading, HStack, Link, Stack, Text } from "@chakra-ui/react";
 import NextLink from "next/link";
-import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { currentUser } from "@/shared/auth/index.server";
 import { isDemo } from "@/shared/config";
 
-/** 관리 화면 공통 틀: 관리자 확인 · 하위 메뉴 */
-export async function AdminShell({
-  current,
-  children,
-}: {
-  current: "dashboard" | "orders" | "products";
-  children: ReactNode;
-}) {
-  const user = await currentUser();
-  if (!user) redirect("/login?next=/admin");
-  const t = await getTranslations("admin");
-  if (user.role !== "admin") {
-    return (
-      <Stack maxW="3xl" mx="auto" px="4" py="16">
-        <Heading as="h1" size="2xl">
-          {t("title")}
-        </Heading>
-        <Text role="alert">{t("denied")}</Text>
-      </Stack>
-    );
-  }
-  const items = [
-    { key: "dashboard", href: "/admin" },
-    { key: "orders", href: "/admin/orders" },
-    { key: "products", href: "/admin/products" },
-  ] as const;
+export const ADMIN_SECTIONS = ["dashboard", "orders", "products"] as const;
+export type AdminSection = (typeof ADMIN_SECTIONS)[number];
+
+export const ADMIN_PATHS: Record<AdminSection, string> = {
+  dashboard: "/admin",
+  orders: "/admin/orders",
+  products: "/admin/products",
+};
+
+/** 관리자가 아닐 때 */
+export function AdminDenied() {
+  const t = useTranslations("admin");
+  return (
+    <Stack maxW="3xl" mx="auto" px="4" py="16">
+      <Heading as="h1" size="2xl">
+        {t("title")}
+      </Heading>
+      <Text role="alert">{t("denied")}</Text>
+    </Stack>
+  );
+}
+
+/** 관리 화면 공통 틀: 제목 · 하위 메뉴 · (데모) 데이터 안내 */
+export function AdminShell({ current, children }: { current: AdminSection; children: ReactNode }) {
+  const t = useTranslations("admin");
+  const items = ADMIN_SECTIONS.map((key) => ({ key, href: ADMIN_PATHS[key] }));
   return (
     <Stack maxW="7xl" mx="auto" px={{ base: "4", md: "8" }} py="10" gap="6">
       <Heading as="h1" size="3xl" fontWeight="600">

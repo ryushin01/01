@@ -1,0 +1,57 @@
+import type { DemoDbView } from "@/shared/demo";
+import { toMethod, toStatus } from "../model/status";
+
+/**
+ * 정적 데모용 주문 조회(브라우저 데모 DB). 서버 모드의 api/queries.ts(PGlite)와 같은 모양을 돌려주어
+ * 같은 화면 컴포넌트가 두 모드를 함께 그린다. 데모 DB는 사본을 받아 읽기만 하는 순수 함수다.
+ */
+export function demoOrdersOf(db: DemoDbView, userId: string) {
+  return db.orders
+    .filter((order) => order.userId === userId)
+    .map((order) => ({
+      id: order.id,
+      total: order.total,
+      createdAt: new Date(order.createdAt),
+      status: toStatus(order.status),
+      itemCount: order.items.reduce((sum, item) => sum + item.quantity, 0),
+    }))
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+}
+
+export function demoOrderOf(db: DemoDbView, userId: string, orderId: string, asAdmin = false) {
+  const order = db.orders.find((row) => row.id === orderId);
+  if (!order || (!asAdmin && order.userId !== userId)) return null;
+  return {
+    ...order,
+    createdAt: new Date(order.createdAt),
+    status: toStatus(order.status),
+    payment: order.payment ? { ...order.payment, method: toMethod(order.payment.method) } : null,
+  };
+}
+
+/** 관리 화면용: 최근 30일 주문과 품목(서버 adminData와 같은 모양) */
+export function demoAdminData(db: DemoDbView, now: Date = new Date()) {
+  const since = now.getTime() - 30 * 86400000;
+  const orders = db.orders
+    .map((order) => ({ ...order, createdAt: new Date(order.createdAt) }))
+    .filter((order) => order.createdAt.getTime() >= since)
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  const statusOf = new Map(orders.map((order) => [order.id, order.status]));
+  const allItems = db.orders.flatMap((order) =>
+    order.items.map((item) => ({ ...item, orderId: order.id })),
+  );
+  return {
+    orders: orders.map((order) => ({
+      id: order.id,
+      userId: order.userId,
+      total: order.total,
+      createdAt: order.createdAt,
+      status: toStatus(order.status),
+      customer: db.users.find((user) => user.id === order.userId)?.name ?? "-",
+    })),
+    items: allItems
+      .filter((item) => statusOf.has(item.orderId))
+      .map((item) => ({ ...item, orderStatus: statusOf.get(item.orderId) ?? "paid" })),
+    allItems,
+  };
+}

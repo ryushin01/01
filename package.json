@@ -1,6 +1,6 @@
 {
   "name": "01",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "packageManager": "bun@1.4.4",
   "workspaces": [
@@ -12,6 +12,8 @@
     "dev:web": "bun run --filter @01/web dev",
     "dev:realtime": "bun run --filter @01/realtime dev",
     "build": "bun run --filter @01/web build",
+    "preview": "bun run --filter @01/web preview",
+    "deploy": "bun run --filter @01/web deploy",
     "lint": "biome lint . && bun run lint:fsd",
     "lint:fsd": "bun run --filter @01/web lint:fsd",
     "format": "biome format --write .",

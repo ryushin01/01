@@ -1,6 +1,6 @@
 # ADR-001: Bun workspaces 모노레포 위에 Next.js(FSD)와 PGlite를 쓴다
 
-- 상태: 승인됨
+- 상태: 승인됨(공개 데모 배포는 [ADR-002](002-static-demo-cloudflare-pages.md)로 바뀜)
 - 작성일: 2026-12-05
 
 ## 배경

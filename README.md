@@ -1,13 +1,13 @@
 # 01 (제로원) - 궤도 위의 패션 편집숍
 
 [![CI](https://github.com/ryushin01/01/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/01/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.4.0-e0692a)
+![version](https://img.shields.io/badge/version-1.5.0-e0692a)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 ![Bun](https://img.shields.io/badge/Bun-1.4-f9f1e1?logo=bun&logoColor=black)
 
 선글라스·슈트·넥타이·팔찌·반지·목걸이를 파는 가상의 패션 쇼핑몰입니다. 붉은 HUD 원이 그려지는 첫 방문 인트로(COURT ZERO)와 스크롤로 펼쳐지는 메인, 휠을 내리면 열리는 행성 이벤트, 실시간 상담(Socket.IO·MQTT), 시험 결제, 스타일 추천, 관리 대시보드까지 한 저장소(Bun workspaces)에 담았습니다.
 
-**[데모 바로 보기](https://01-ryushin01.vercel.app/)** · 로그인 화면에서 **손님으로 둘러보기** 또는 **관리자로 둘러보기**를 누르면 가입 없이 들어갑니다.
+**[데모 바로 보기](https://01-shop-ryushin01.pages.dev/)** · 로그인 화면에서 **손님으로 둘러보기** 또는 **관리자로 둘러보기**를 누르면 가입 없이 들어갑니다. 공개 데모는 서버 없이 정적으로 내보낸 사이트(Cloudflare Pages)이고, 계정·로그인·주문은 이 브라우저(localStorage)에만 남습니다(새로 고쳐도 유지, 위 안내 띠의 "데모 데이터 초기화"로 처음 상태). 영어판은 `/en` 아래에 있습니다.
 
 > **프로젝트 상태:** 실제 서비스 런칭을 가정해 다듬은 **v1.0.0 포트폴리오 프로젝트**입니다. 상품·주문·계정은 모두 가상이며, 결제는 실제 키 없이 시험 모드로만 동작합니다. 실존 브랜드의 상표·제품명·제품 사진은 쓰지 않았고, 상품 이미지는 직접 모델링한 3D 렌더입니다.
 
@@ -55,7 +55,7 @@
 **되는 것**
 
 - 상품 48개(카테고리 6개 × 8개) 목록·정렬·상세, 장바구니(브라우저 저장), 주문서 검증, 시험 결제(승인·거절), 주문 내역·상세
-- 데모 계정 로그인과 이메일 가입·로그인(Better Auth), 관리자만 보이는 대시보드(Recharts)·주문 상태 변경·상품 판매량
+- 데모 계정 로그인과 이메일 가입·로그인, 관리자만 보이는 대시보드(Recharts)·주문 상태 변경·상품 판매량. 공개 데모는 브라우저 데모 DB로, 서버 모드(`NEXT_PUBLIC_DEMO=0`)는 Better Auth + PGlite로 같은 화면이 동작합니다.
 - 실시간 상담: 로컬에서 `apps/realtime`을 켜면 Socket.IO 또는 MQTT(Aedes 브로커)로, 공개 데모에서는 브라우저 안 상담 봇으로 같은 규칙의 답을 받습니다.
 - 스타일 추천(자리·스타일·예산·함께 매치), 상품 상세의 "함께 하면 좋은 상품"
 - 한국어·영어 전환(next-intl), 어두운·밝은 화면(next-themes), "동작 줄이기" 설정 존중
@@ -63,20 +63,20 @@
 **안 되는 것(데모의 한계)**
 
 - 실제 결제·배송·이메일 발송은 없습니다. 결제 대행 연결부(`PaymentGateway`)만 있고 지금은 시험 결제만 구현했습니다.
-- 공개 데모(Vercel 서버리스)는 상시 연결 서버를 띄울 수 없어 Socket.IO·MQTT 서버 대신 브라우저 안 상담 봇이 답합니다. 상담원(사람) 연결은 안내 문구만 있습니다.
-- 데모 데이터는 서버 인스턴스마다 따로이며 다시 시작되면 사라집니다.
+- 공개 데모(정적 사이트)는 서버가 없어 Socket.IO·MQTT 서버 대신 브라우저 안 상담 봇이 답합니다. 상담원(사람) 연결은 안내 문구만 있습니다.
+- 데모 데이터는 이 브라우저에만 남아 다른 기기·브라우저와 공유되지 않습니다(관리자가 바꾼 주문 상태도 그 브라우저에서만 보임).
 
 ## 오프라인 동작
 
 네트워크가 없어도 모든 화면이 비거나 깨지지 않게 했습니다.
 
-- `.env` 없이 `bun install` → `bun run dev`(또는 build·start)만으로 시드 데이터와 함께 모든 화면이 뜹니다. `NEXT_PUBLIC_DEMO`를 비워 두면 데모 모드가 켜져 "손님으로 둘러보기"·"관리자로 둘러보기"와 관리 대시보드 시드까지 그대로 보입니다(`NEXT_PUBLIC_DEMO=0`일 때만 꺼짐). DB는 프로세스 안의 PGlite라 외부 DB가 필요 없습니다.
+- `.env` 없이 `bun install` → `bun run dev`(또는 `bun run build` → `bun run preview`)만으로 시드 데이터와 함께 모든 화면이 뜹니다. `NEXT_PUBLIC_DEMO`를 비워 두면 데모 모드가 켜져 "손님으로 둘러보기"·"관리자로 둘러보기"와 관리 대시보드 시드까지 그대로 보입니다(`NEXT_PUBLIC_DEMO=0`일 때만 꺼짐). 데모는 서버 없이 브라우저 데모 DB(localStorage + 시드)로, 서버 모드는 프로세스 안의 PGlite로 돌아 외부 DB가 필요 없습니다.
 - 글꼴(Maven Pro·Oxanium·Space Grotesk·Inter·엘리스 디지털배움체), 상품 이미지, 행성·지형 셰이더가 모두 저장소 안에 있습니다. 외부 CDN·웹 폰트·지도 타일을 쓰지 않습니다.
 - 실시간 상담 서버(Socket.IO·MQTT)가 없거나 3초 안에 닿지 않으면 `role="status"`로 "○○ 서버에 연결할 수 없습니다" 안내를 띄우고, 빈 대화창 대신 데모 대화(질문 → 추천 답)를 보여 준 뒤 브라우저 안 상담 봇이 이어서 답합니다.
 - 선글라스 가상 착용의 얼굴 인식 모델(BlazeFace)과 TensorFlow.js가 저장소 안에 있어 오프라인에서도 됩니다. 카메라 영상은 브라우저 안에서만 처리하고 보내지 않습니다.
 - 결제는 네트워크를 쓰지 않는 시험 결제라 오프라인에서도 같습니다. WebGL이 없으면 3D 대신 정적인 화면과 목록을 보여 줍니다.
 - Playwright `offline` 프로젝트가 localhost 밖 요청을 모두 끊은 채 모든 라우트(COURT ZERO 인트로·메인, 쇼핑몰 지도, 카테고리 6개·상품 상세, 이벤트 지도·행성 6개, 장바구니, 상담·데모 대화, 추천·결과, 로그인·가입, 404, 영어 화면)와 데모 입장 두 가지(손님: 장바구니 → 시험 결제 → 주문 상세·목록, 관리자: 대시보드·주문·상품)를 열어 내용, 오류 화면·끝나지 않는 로딩(`aria-busy`), 깨진 그림, 외부 요청, 페이지 오류, axe를 검사합니다.
-- 배포본도 같은 검사를 돌릴 수 있습니다: `E2E_BASE_URL=https://01-ryushin01.vercel.app bunx playwright test --project=offline`(그 주소 밖 요청을 끊음).
+- 배포본도 같은 검사를 돌릴 수 있습니다: `E2E_BASE_URL=https://01-shop-ryushin01.pages.dev bunx playwright test --project=offline`(그 주소 밖 요청을 끊음).
 
 ## 기술 스택
 
@@ -86,7 +86,7 @@
 | 웹              | Next.js 16(App Router), React 19, TypeScript 7, Chakra UI 3, React Hook Form + Zod, Valtio, Recharts, next-intl, next-themes, react-icons                    |
 | 3D              | three.js(절차적 행성 셰이더, 지형 지도, 상품 렌더 스튜디오)                                                                                                  |
 | AI              | TensorFlow.js + BlazeFace(선글라스 가상 착용, 브라우저 안 얼굴 인식)                                                                                         |
-| 인증·DB         | Better Auth(이메일·비밀번호), PGlite + Drizzle ORM                                                                                                           |
+| 인증·DB         | 공개 데모: 브라우저 데모 DB(Valtio + localStorage). 서버 모드: Better Auth(이메일·비밀번호), PGlite + Drizzle ORM                                            |
 | 실시간          | Socket.IO, Aedes(MQTT 브로커), MQTT.js(브라우저 MQTT over WebSocket)                                                                                         |
 | 품질            | Biome(린트·서식, 접근성 규칙), Stylelint(CSS), Husky + lint-staged(커밋 전 검사), Steiger(FSD 구조), Bun test + Testing Library(happy-dom), Playwright + axe |
 | 글꼴            | Maven Pro(영문), Oxanium(HUD), 엘리스 디지털배움체(한글)                                                                                                     |
@@ -109,20 +109,22 @@ NEXT_PUBLIC_REALTIME_URL=http://localhost:4001
 NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 ```
 
-| 명령                                       | 내용                                                       |
-| ------------------------------------------ | ---------------------------------------------------------- |
-| `bun run lint`                             | Biome 린트 + Steiger(FSD)                                  |
-| `bun run format:check`                     | Biome 서식                                                 |
-| `bun run lint:css`                         | Stylelint(CSS 모듈)                                        |
-| `bun run analyze`                          | 번들 분석(`ANALYZE=true`, 결과 `apps/web/.next/analyze/`)  |
-| `bun run typecheck`                        | 모든 워크스페이스 `tsc --noEmit`(TypeScript 7)             |
-| `bun run test`                             | 단위·컴포넌트·실시간 서버 통합 테스트(Bun test)            |
-| `bun run build`                            | 웹 프로덕션 빌드                                           |
-| `bun run test:e2e`                         | 데모 모드 빌드로 E2E(흐름·axe·키보드·동작 줄이기·오프라인) |
-| `bun run check`                            | CI와 같은 검사 전부(아래 "품질 검사")                      |
-| `bun run coverage`                         | 커버리지 표와 기준 확인                                    |
-| `bun run load:realtime`                    | 실시간 서버 부하 측정(로컬 전용, autocannon)               |
-| `bun run --filter @01/web products:render` | 상품 이미지 48장 다시 렌더                                 |
+| 명령                                       | 내용                                                      |
+| ------------------------------------------ | --------------------------------------------------------- |
+| `bun run lint`                             | Biome 린트 + Steiger(FSD)                                 |
+| `bun run format:check`                     | Biome 서식                                                |
+| `bun run lint:css`                         | Stylelint(CSS 모듈)                                       |
+| `bun run analyze`                          | 번들 분석(`ANALYZE=true`, 결과 `apps/web/.next/analyze/`) |
+| `bun run typecheck`                        | 모든 워크스페이스 `tsc --noEmit`(TypeScript 7)            |
+| `bun run test`                             | 단위·컴포넌트·실시간 서버 통합 테스트(Bun test)           |
+| `bun run build`                            | 웹 빌드(데모: 정적 `out/`, `NEXT_PUBLIC_DEMO=0`: 서버)    |
+| `bun run preview`                          | 정적 데모 `out/`을 Pages처럼 띄움(`--filter @01/web`)     |
+| `bun run deploy`                           | 정적 데모를 Cloudflare Pages에 배포(이 Mac, `wrangler`)   |
+| `bun run test:e2e`                         | 정적 데모로 E2E(흐름·axe·키보드·동작 줄이기·오프라인)     |
+| `bun run check`                            | CI와 같은 검사 전부(아래 "품질 검사")                     |
+| `bun run coverage`                         | 커버리지 표와 기준 확인                                   |
+| `bun run load:realtime`                    | 실시간 서버 부하 측정(로컬 전용, autocannon)              |
+| `bun run --filter @01/web products:render` | 상품 이미지 48장 다시 렌더                                |
 
 ## 품질 검사
 

@@ -11,7 +11,8 @@ import { SiteHeader } from "@/widgets/site-header";
 /** 쇼핑몰 공통 틀: 바로가기 · 데모 안내 · 머리글 · 본문 · 바닥글 */
 export async function SiteLayout({ children }: { children: ReactNode }) {
   const t = await getTranslations("common");
-  const user = await currentUser();
+  // 정적 데모는 요청마다 읽을 서버 세션이 없어, 머리글이 브라우저 데모 세션을 직접 읽는다.
+  const user = isDemo ? null : await currentUser();
   return (
     <ThemeScope>
       <SkipLink label={t("skipToContent")} />

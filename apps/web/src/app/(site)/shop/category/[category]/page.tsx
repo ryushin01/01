@@ -1,1 +1,1 @@
-export { CategoryPage as default, generateMetadata } from "@/_pages/category";
+export { CategoryPage as default, generateMetadata, generateStaticParams } from "@/_pages/category";

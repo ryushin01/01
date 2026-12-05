@@ -57,3 +57,13 @@ export const placeOrderSchema = z.object({
   lines: z.array(cartLineSchema).min(1).max(50),
 });
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
+
+export type PlaceOrderResult =
+  | { ok: true; orderId: string }
+  | { ok: false; error: "auth" | "invalid" | "empty" | "declined" };
+
+/** 주문 번호: ord-YYMMDD-임의 8자 */
+export function newOrderId(now: Date = new Date()): string {
+  const date = now.toISOString().slice(2, 10).replace(/-/g, "");
+  return `ord-${date}-${crypto.randomUUID().slice(0, 8)}`;
+}

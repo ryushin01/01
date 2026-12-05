@@ -1,0 +1,62 @@
+import { beforeEach, describe, expect, test } from "bun:test";
+import { findProduct, salePrice } from "@01/catalog";
+import { demoActions, readDemoDb } from "@/shared/demo";
+import { DECLINE_CARD } from "../model/payment";
+import { placeOrder } from "./place-order.demo";
+
+const form = {
+  recipient: "데모 손님",
+  phone: "010-1234-5678",
+  postcode: "04524",
+  address: "서울특별시 중구 세종대로 110",
+  method: "card" as const,
+  cardNumber: "4242 4242 4242 4242",
+  cardExpiry: "12/30",
+  cardCvc: "123",
+  agree: true,
+};
+const lines = [{ slug: "plain-band-4mm", quantity: 2 }];
+
+beforeEach(() => {
+  window.localStorage.clear();
+  demoActions.reset();
+});
+
+describe("정적 데모 주문(place-order.demo)", () => {
+  test("로그인하지 않았으면 주문하지 않는다", async () => {
+    expect(await placeOrder({ form, lines })).toEqual({ ok: false, error: "auth" });
+  });
+
+  test("잘못된 입력·거절 카드는 주문을 남기지 않는다", async () => {
+    demoActions.signIn("demo-customer");
+    expect(await placeOrder({ form: { ...form, phone: "1" }, lines })).toEqual({
+      ok: false,
+      error: "invalid",
+    });
+    expect(await placeOrder({ form: { ...form, cardNumber: DECLINE_CARD }, lines })).toEqual({
+      ok: false,
+      error: "declined",
+    });
+    expect(readDemoDb().orders).toHaveLength(72);
+  });
+
+  test("목록에 없는 상품뿐이면 빈 장바구니로 본다", async () => {
+    demoActions.signIn("demo-customer");
+    expect(await placeOrder({ form, lines: [{ slug: "no-such", quantity: 1 }] })).toEqual({
+      ok: false,
+      error: "empty",
+    });
+  });
+
+  test("승인되면 상품 목록 값으로 금액을 다시 계산해 이 손님의 주문으로 남긴다", async () => {
+    demoActions.signIn("demo-customer");
+    const result = await placeOrder({ form, lines });
+    expect(result.ok).toBe(true);
+    const order = readDemoDb().orders[0];
+    const product = findProduct("plain-band-4mm");
+    expect(order?.id).toBe(result.ok ? result.orderId : "");
+    expect(order).toMatchObject({ userId: "demo-customer", status: "paid" });
+    expect(order?.items[0]?.salePrice).toBe(product ? salePrice(product) : -1);
+    expect(order?.payment).toMatchObject({ method: "card", cardLast4: "4242" });
+  });
+});

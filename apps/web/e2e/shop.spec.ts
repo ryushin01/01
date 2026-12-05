@@ -188,6 +188,9 @@ test("관리: 데모 관리자는 대시보드·주문 상태 변경을 쓸 수 
   await select.selectOption("cancelled");
   await page.getByRole("button", { name: "저장 · ord-0010" }).click();
   await expect(page.getByRole("status").filter({ hasText: "ord-0010 상태를 취소" })).toBeVisible();
+  // 바꾼 상태는 브라우저 데모 DB에 남아 새로 고쳐도 그대로다.
+  await page.reload();
+  await expect(page.getByLabel("ord-0010 상태 바꾸기")).toHaveValue("cancelled");
 });
 
 test("손님은 관리 화면을 볼 수 없다", async ({ page }) => {
@@ -198,11 +201,84 @@ test("손님은 관리 화면을 볼 수 없다", async ({ page }) => {
   );
 });
 
-test("언어를 영어로 바꾸면 화면 문구가 바뀐다", async ({ page }) => {
-  await page.goto("/shop");
+test("언어를 영어로 바꾸면 같은 화면의 영어판(/en)으로 가고, 다시 한국어로 돌아온다", async ({
+  page,
+}) => {
+  await page.goto("/shop/category/ties");
   await page.getByRole("button", { name: "언어: English" }).click();
+  await expect(page).toHaveURL(/\/en\/shop\/category\/ties$/);
   await expect(page.getByRole("link", { name: "Event" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  // 영어판 안의 링크도 /en 아래로 이어진다.
+  await page
+    .getByRole("navigation", { name: "Main menu" })
+    .getByRole("link", { name: "Event" })
+    .click();
+  await expect(page).toHaveURL(/\/en\/event$/);
+  await page.getByRole("button", { name: "Language: 한국어" }).click();
+  await expect(page).toHaveURL(/\/event$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "ko");
+});
+
+test("데모 데이터는 새로 고쳐도 남고, 초기화하면 처음 상태로 돌아간다", async ({ page }) => {
+  await demoLogin(page, "customer", "/orders");
+  await expect(page.getByRole("heading", { level: 1, name: "주문 내역" })).toBeVisible();
+  // 시드 주문(ord-0001)의 상세는 주소로 바로 열어도 뜬다(브라우저에서 만든 주문 번호도 같은 화면이 받음).
+  await page.goto("/orders/ord-0001");
+  await expect(page.getByRole("heading", { level: 1, name: "주문 상세" })).toBeVisible();
+  await expect(page.getByText("주문 번호 ord-0001")).toBeVisible();
+
+  await page.goto("/shop/products/plain-band-4mm");
+  await page.getByRole("button", { name: "장바구니 담기" }).click();
+  await page.goto("/checkout");
+  await page.getByText("계좌이체").click();
+  await page.getByLabel("휴대폰 번호").fill("010-1234-5678");
+  await page.getByLabel("우편번호").fill("04524");
+  await page.getByLabel("주소").fill("서울특별시 중구 세종대로 110");
+  await page.getByLabel("주문 내용을 확인했고 결제에 동의합니다.").check();
+  await page.getByRole("button", { name: /결제하기/ }).click();
+  await expect(page.getByRole("status").filter({ hasText: "결제가 끝났습니다" })).toBeVisible();
+  const orderUrl = page.url();
+
+  await page.reload();
+  await expect(page.getByText("플레인 밴드 4mm × 1")).toBeVisible();
+  await page.goto("/orders");
+  await expect(page.getByRole("table").getByRole("row")).toHaveCount(5);
+
+  await page.getByRole("button", { name: "데모 데이터 초기화" }).click();
+  await expect(page).toHaveURL(/\/login\?next=%2Forders$/);
+  await expect(page.getByRole("link", { name: "로그인" })).toBeVisible();
+  await demoLogin(page, "customer", "/orders");
+  await expect(page.getByRole("table").getByRole("row")).toHaveCount(4);
+  await page.goto(orderUrl);
+  await expect(
+    page.getByRole("alert").filter({ hasText: "찾는 페이지가 없습니다." }),
+  ).toBeVisible();
+});
+
+test("데모에서 가입하면 그 계정으로 로그인되고, 로그아웃 뒤 같은 비밀번호로 다시 들어온다", async ({
+  page,
+}) => {
+  await page.goto("/signup?next=/orders");
+  await page.getByLabel("이름").fill("새 손님");
+  await page.getByLabel("이메일").fill("new-guest@example.com");
+  await page.getByLabel("비밀번호").fill("guest-pass-1");
+  await page.getByRole("button", { name: "가입하기" }).click();
+  await expect(page).toHaveURL(/\/orders$/);
+  await expect(page.getByText("새 손님 님")).toBeVisible();
+  await expect(page.getByText("아직 주문이 없습니다.")).toBeVisible();
+  await page.getByRole("button", { name: "로그아웃" }).click();
+  await expect(page).toHaveURL(/\/shop$/);
+  await page.goto("/login");
+  await page.getByLabel("이메일").fill("new-guest@example.com");
+  await page.getByLabel("비밀번호").fill("wrong-pass-1");
+  await page.getByRole("button", { name: "로그인", exact: true }).click();
+  await expect(
+    page.getByRole("alert").filter({ hasText: "이메일이나 비밀번호가 맞지 않습니다." }),
+  ).toBeVisible();
+  await page.getByLabel("비밀번호").fill("guest-pass-1");
+  await page.getByRole("button", { name: "로그인", exact: true }).click();
+  await expect(page.getByText("새 손님 님")).toBeVisible();
 });
 
 test("브랜드: 머리글 로고(대체 텍스트 01)·파비콘·공유 이미지 메타데이터", async ({

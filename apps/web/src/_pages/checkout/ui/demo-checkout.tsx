@@ -1,0 +1,12 @@
+"use client";
+
+import { useRequiredUser } from "@/shared/auth";
+import { LoadingStatus } from "@/shared/ui";
+import { CheckoutForm } from "./checkout-form";
+
+/** 정적 데모의 주문서: 브라우저 데모 세션을 읽어 로그인하지 않았으면 로그인 화면으로 보낸다. */
+export function DemoCheckout() {
+  const { ready, user } = useRequiredUser("/checkout");
+  if (!ready || !user) return <LoadingStatus />;
+  return <CheckoutForm defaultName={user.name} />;
+}

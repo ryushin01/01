@@ -1,1 +1,1 @@
-export { EventDealsPage, generateMetadata } from "./ui/event-deals-page";
+export { EventDealsPage, generateMetadata, generateStaticParams } from "./ui/event-deals-page";

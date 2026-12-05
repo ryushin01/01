@@ -1,1 +1,1 @@
-export { CategoryPage, generateMetadata } from "./ui/category-page";
+export { CategoryPage, generateMetadata, generateStaticParams } from "./ui/category-page";

@@ -1,1 +1,5 @@
-export { generateMetadata, OrderDetailPage as default } from "@/_pages/order-detail";
+export {
+  generateMetadata,
+  generateStaticParams,
+  OrderDetailPage as default,
+} from "@/_pages/order-detail";

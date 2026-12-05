@@ -140,7 +140,9 @@ test("오프라인: 영어 화면", async ({ page }) => {
   await page.goto("/shop");
   await page.getByRole("button", { name: "언어: English" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await page.goto("/consult");
+  // 정적 데모의 영어판은 /en 아래에 있다.
+  await expect(page).toHaveURL(/\/en\/shop$/);
+  await page.goto("/en/consult");
   await expect(page.getByRole("log")).toContainText("Can you recommend a ring for a gift?");
   await expectSettled(page);
   expect(external).toEqual([]);

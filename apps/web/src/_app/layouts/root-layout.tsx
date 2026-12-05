@@ -9,7 +9,7 @@ export async function generateRootMetadata(): Promise<Metadata> {
   const t = await getTranslations("common");
   const locale = await getLocale();
   return {
-    // OG·트위터 이미지 주소를 절대 주소로 만들 기준(운영은 BETTER_AUTH_URL = https://01-ryushin01.vercel.app)
+    // OG·트위터 이미지 주소를 절대 주소로 만들 기준(공개 데모 배포는 BETTER_AUTH_URL = https://01-shop-ryushin01.pages.dev)
     metadataBase: new URL(siteUrl()),
     title: { default: t("brandLong"), template: `%s · ${t("brand")}` },
     description: t("tagline"),

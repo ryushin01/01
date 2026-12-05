@@ -3,7 +3,8 @@
 // 그 조각이 동적으로 부르는 조각을 찾아 묶는다.
 import { readdirSync, readFileSync } from "node:fs";
 
-const DIR = ".next/static/chunks";
+// 정적 데모 빌드(out/)의 한국어판 조각. 영어판(out/en)은 같은 코드를 한 벌 더 낸 것이라 세지 않는다.
+const DIR = "out/_next/static/chunks";
 const read = (name) => readFileSync(`${DIR}/${name}`, "utf8");
 const chunks = (() => {
   try {
@@ -30,7 +31,7 @@ export default [
   },
   {
     name: "글꼴·정적 미디어 전체(원본)",
-    path: ".next/static/media/*",
+    path: "out/_next/static/media/*",
     brotli: false,
     limit: "1.7 MB",
   },

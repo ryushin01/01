@@ -1,5 +1,6 @@
 export { elice, inter, mavenPro, oxanium, spaceGrotesk } from "./fonts";
 export { HudFrame } from "./hud-frame";
+export { LoadingStatus } from "./loading-status";
 export { Logo } from "./logo";
 export { UiProvider } from "./provider";
 export { SkipLink } from "./skip-link";

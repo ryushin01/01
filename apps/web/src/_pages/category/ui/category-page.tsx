@@ -1,22 +1,23 @@
-import { Box, Heading, HStack, Link, SimpleGrid, Stack, Text } from "@chakra-ui/react";
+import { Box, Heading, Stack, Text } from "@chakra-ui/react";
 import type { Metadata } from "next";
-import NextLink from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import {
-  ProductCard,
-  type ProductSort,
-  parseCategory,
-  parseSort,
-  productsIn,
-  sortProducts,
-} from "@/entities/product";
+import { Suspense } from "react";
+import { CATEGORIES, parseCategory, parseSort, productsIn } from "@/entities/product";
+import { isDemo } from "@/shared/config";
 import { pageMetadata } from "@/shared/seo";
+import { CategoryListing } from "./category-listing";
+import { SearchCategoryListing } from "./search-category-listing";
 
 interface Props {
   params: Promise<{ category: string }>;
   searchParams: Promise<{ sort?: string }>;
 }
+
+/** 정적 데모는 카테고리 화면을 모두 미리 만든다(서버 모드는 요청 때 그려 두지 않는다, product-page 참고). */
+export const generateStaticParams = isDemo
+  ? (): Array<{ category: string }> => CATEGORIES.map((category) => ({ category }))
+  : undefined;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const category = parseCategory((await params).category);
@@ -32,23 +33,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-const SORTS: Array<{
-  value: ProductSort;
-  key: "sortPopular" | "sortPriceLow" | "sortPriceHigh" | "sortDiscount";
-}> = [
-  { value: "popular", key: "sortPopular" },
-  { value: "price-asc", key: "sortPriceLow" },
-  { value: "price-desc", key: "sortPriceHigh" },
-  { value: "discount", key: "sortDiscount" },
-];
-
 export async function CategoryPage({ params, searchParams }: Props) {
   const category = parseCategory((await params).category);
   if (!category) notFound();
-  const sort = parseSort((await searchParams).sort);
   const t = await getTranslations("category");
   const tc = await getTranslations("categories");
-  const products = sortProducts(productsIn(category), sort);
+  const count = productsIn(category).length;
   return (
     <Stack maxW="7xl" mx="auto" px={{ base: "4", md: "8" }} py="10" gap="6">
       <Box>
@@ -59,43 +49,17 @@ export async function CategoryPage({ params, searchParams }: Props) {
           {tc(`${category}.name`)}
         </Heading>
         <Text color="fg.muted">
-          {tc(`${category}.blurb`)} · {t("count", { count: products.length })}
+          {tc(`${category}.blurb`)} · {t("count", { count })}
         </Text>
       </Box>
-      <Box as="nav" aria-label={t("sort")}>
-        <HStack as="ul" listStyleType="none" gap="2" wrap="wrap">
-          {SORTS.map((option) => (
-            <li key={option.value}>
-              <Link
-                asChild
-                display="inline-flex"
-                minH="10"
-                alignItems="center"
-                px="4"
-                rounded="full"
-                borderWidth="1px"
-                borderColor={sort === option.value ? "accent.solid" : "border"}
-                color={sort === option.value ? "accent.fg" : "fg"}
-                fontSize="sm"
-              >
-                <NextLink
-                  href={`/shop/category/${category}?sort=${option.value}`}
-                  aria-current={sort === option.value ? "true" : undefined}
-                >
-                  {t(option.key)}
-                </NextLink>
-              </Link>
-            </li>
-          ))}
-        </HStack>
-      </Box>
-      <SimpleGrid as="ul" listStyleType="none" columns={{ base: 2, md: 3, lg: 4 }} gap="4">
-        {products.map((product, index) => (
-          <li key={product.slug}>
-            <ProductCard product={product} priority={index < 4} />
-          </li>
-        ))}
-      </SimpleGrid>
+      {isDemo ? (
+        // 정적 데모: ?sort=를 브라우저에서 읽는다. 미리 만든 HTML은 기본 정렬(인기순)이다.
+        <Suspense fallback={<CategoryListing category={category} sort="popular" />}>
+          <SearchCategoryListing category={category} />
+        </Suspense>
+      ) : (
+        <CategoryListing category={category} sort={parseSort((await searchParams).sort)} />
+      )}
     </Stack>
   );
 }

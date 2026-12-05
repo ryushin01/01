@@ -1,11 +1,11 @@
 {
   "name": "@01/web",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "bun scripts/build.ts",
     "analyze": "ANALYZE=true next build --webpack",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit -p .",
@@ -14,7 +14,9 @@
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate && bun scripts/embed-migrations.ts",
     "products:render": "bun scripts/product-studio/render.ts",
-    "brand": "bun scripts/brand/make-brand.ts"
+    "brand": "bun scripts/brand/make-brand.ts",
+    "preview": "bun scripts/serve-static.ts",
+    "deploy": "BETTER_AUTH_URL=https://01-shop-ryushin01.pages.dev bun run build && bunx wrangler@4.161.0 pages deploy out --project-name 01-shop-ryushin01 --branch main --commit-dirty=true"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

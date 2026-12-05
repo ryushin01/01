@@ -24,20 +24,20 @@ packages/
 - `widgets/`: 머리글·바닥글·데모 안내(여러 화면 공용)
 - `features/`: `sign-in`(로그인·가입·데모 입장·로그아웃), `preferences`(언어·테마)
 - `entities/`: `product`(카드·가격), `cart`(Valtio 장바구니 스토어, 브라우저 저장), `order`(상태·집계·조회)
-- `shared/`: `auth`(Better Auth), `db`(PGlite·Drizzle·시드), `config`(환경 변수), `i18n`(next-intl 메시지), `lib`(three.js 셰이더 등), `ui`(Chakra 테마·글꼴·Emotion 레지스트리), `testing`
+- `shared/`: `auth`(Better Auth·데모 세션), `db`(PGlite·Drizzle, 서버 모드), `demo`(공개 데모의 브라우저 데모 DB·시드), `config`(환경 변수·보안 헤더), `i18n`(next-intl 메시지), `lib`(three.js 셰이더 등), `ui`(Chakra 테마·글꼴·Emotion 레지스트리), `testing`
 
 서버 전용 코드는 `index.server.ts`로 따로 내보냅니다(`shared/auth`, `entities/order`).
 
 ## 데이터
 
 - DB는 PGlite(프로세스 안 Postgres) + Drizzle ORM입니다. 스키마는 `shared/db/schema.ts`, 바꾸면 `bun run --filter @01/web db:generate`로 마이그레이션 SQL(`drizzle/`)과 번들용 모듈(`migrations.gen.ts`)을 함께 만듭니다.
-- 데모 모드(`NEXT_PUBLIC_DEMO`가 비었거나 `1`, `.env` 없이 받아서 실행하면 이 모드): `memory://`에 마이그레이션 → 시드(`shared/db/seed.ts`: 데모 계정 2개, 가상 손님 10명, 지난 30일 주문 72건, 같은 시드라 매번 같은 값).
+- 데모 모드(`NEXT_PUBLIC_DEMO`가 비었거나 `1`, `.env` 없이 받아서 실행하면 이 모드): 서버 없이 정적으로 내보내고, 계정·세션·주문은 브라우저 데모 DB(`shared/demo`, localStorage `01-demo-db`·`01-demo-session`)에 둡니다. 처음 열면 시드(`shared/demo/seed.ts`: 데모 계정 2개, 가상 손님 10명, 지난 30일 주문 72건, 같은 시드라 매번 같은 값)를 저장하고, 안내 띠의 "데모 데이터 초기화"로 되돌립니다. 데모/서버 분기는 [ARCHITECTURE.md](ARCHITECTURE.md)의 "데모/서버 분기".
 - 데모가 아닐 때(`NEXT_PUBLIC_DEMO=0`): `PGLITE_DATA_DIR`(기본 `.pglite`)에 저장하고 시드를 넣지 않습니다. `ADMIN_EMAILS`에 적은 이메일로 가입하면 관리자가 됩니다.
 - 상품은 코드(`packages/catalog`)에 있습니다. 주문 품목은 당시 가격을 함께 저장합니다. 금액은 서버(`placeOrder`)가 상품 목록으로 다시 계산하며 브라우저가 보낸 금액은 쓰지 않습니다.
 
 ## 인증
 
-Better Auth 이메일·비밀번호 로그인, Drizzle 어댑터, `nextCookies` 플러그인입니다. 사용자 표에 `role`(customer·admin)을 더했습니다. 데모 입장은 Server Action(`features/sign-in/api/demo-sign-in.ts`)이 데모 모드에서만 데모 계정으로 로그인합니다. `BETTER_AUTH_SECRET`이 없으면 데모에서는 코드에 공개된 데모 서명 키(`shared/auth/secret.ts`의 `DEMO_SESSION_SECRET`)를 모든 서버리스 인스턴스가 같이 쓰고(인스턴스마다 새 키를 만들면 다른 인스턴스가 세션 쿠키를 읽지 못해 로그인이 풀립니다), 데모가 아닌 로컬 개발에서는 서버가 켜질 때마다 새 값을 만들며, 데모가 아닌 운영에서는 오류로 멈춥니다. 데모는 인스턴스마다 DB가 따로라 세션 쿠키 캐시를 24시간으로 두고, 쿠키로 알게 된 사용자를 그 인스턴스 DB에 채워 둡니다(`ensureUserRow`). 주문도 같은 이유로 데모에서만 최근 주문을 `zo_demo_orders` 쿠키(4 KB 안)에 함께 담아 두고, 주문·주문 상세를 열 때 다른 인스턴스가 그 쿠키로 자기 DB에 되살립니다(`shared/db/demo-orders.ts`). 관리 화면의 주문 목록·상태 변경은 인스턴스마다 따로입니다.
+서버 모드는 Better Auth 이메일·비밀번호 로그인, Drizzle 어댑터, `nextCookies` 플러그인입니다. 사용자 표에 `role`(customer·admin)을 더했습니다. `BETTER_AUTH_SECRET`이 없으면 로컬 개발에서는 서버가 켜질 때마다 새 값을 만들고, 운영에서는 오류로 멈춥니다. 공개 데모는 같은 화면이 `shared/auth/client.demo.ts`(가입·로그인·로그아웃, 비밀번호는 SHA-256 해시로만)와 `features/sign-in/api/demo-sign-in.demo.ts`(데모 입장)로 브라우저 데모 세션을 씁니다. 로그인이 필요한 데모 화면은 `useRequiredUser`가 세션이 없으면 `/login?next=`로 보냅니다.
 
 ## 결제
 
@@ -88,7 +88,7 @@ Chakra UI 3의 스타일 엔진(Emotion)이 서버에서 만든 `<style>`이 본
 
 - 단위·컴포넌트: Bun test(`*.test.ts(x)`), 컴포넌트는 happy-dom + Testing Library(`shared/testing/renderWithProviders`)
 - 실시간 서버: `apps/realtime/src/server.test.ts`가 빈 포트에 서버를 띄워 Socket.IO·MQTT(ws·tcp) 응답과 권한을 검사
-- E2E: `apps/web/e2e`, 데모 모드 프로덕션 빌드. `chromium`(흐름·axe·키보드·동작 줄이기), `offline`(localhost 밖 요청 차단), `visual-desktop`·`visual-mobile`(시각 회귀, Linux만), `perf`(3D Web Vitals·프레임)
+- E2E: `apps/web/e2e`, 공개 데모와 같은 정적 빌드(`out/`)를 `scripts/serve-static.ts`가 Pages처럼(`_headers`·`_redirects`·404) 띄워 검사. `chromium`(흐름·axe·키보드·동작 줄이기), `offline`(localhost 밖 요청 차단), `visual-desktop`·`visual-mobile`(시각 회귀, Linux만), `perf`(3D Web Vitals·프레임)
 - 시각 회귀 기준 이미지 바꾸기: Linux CI의 `E2E(visual)` 잡이 실패하면 올리는 `playwright-visual` 아티팩트의 `e2e/__screenshots__`를 받아 커밋합니다(또는 Playwright 공식 Docker 이미지 `mcr.microsoft.com/playwright:v<버전>-noble`에서 `--update-snapshots`). macOS에서 만든 이미지는 쓰지 않습니다.
-- CI 빌드 시간: Bun 설치 캐시·`.next/cache`·Playwright 브라우저 캐시, `concurrency`로 이전 실행 취소, 문서만 바뀌면 건너뜀, 빌드 결과(`.next`)를 아티팩트로 넘겨 E2E 4개 잡(시각 회귀 잡이 3D 성능도)·Lighthouse 수집 10개 잡(병렬)이 다시 씀. 토큰이 필요한 원격 캐시는 쓰지 않습니다.
+- CI 빌드 시간: Bun 설치 캐시·`.next/cache`·Playwright 브라우저 캐시, `concurrency`로 이전 실행 취소, 문서만 바뀌면 건너뜀, 빌드 결과(정적 `out/`)를 아티팩트로 넘겨 E2E 4개 잡(시각 회귀 잡이 3D 성능도)·Lighthouse 수집 10개 잡(병렬)이 다시 씀. 토큰이 필요한 원격 캐시는 쓰지 않습니다.
 - 실시간 서버 부하: `bun run load:realtime [초] [동시 연결]`(빈 포트에 서버를 띄워 autocannon, 로컬 전용. 운영 서버에 돌리지 않음)

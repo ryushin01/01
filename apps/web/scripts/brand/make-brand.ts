@@ -345,7 +345,7 @@ await page.setContent(`<html><head><style>
     <div class="logo"><img src="${svgData}" alt=""><div><h1>01</h1><div class="ko">제로원</div></div></div>
     <p>궤도 위의 테일러링 · 아이웨어 · 주얼리<br>선글라스부터 슈트, 반지까지 한 궤도에서.</p>
   </div>
-  <div class="url">01-RYUSHIN01.VERCEL.APP</div>
+  <div class="url">01-SHOP-RYUSHIN01.PAGES.DEV</div>
 </body></html>`);
 await page.waitForLoadState("load");
 await page.evaluate(() => document.fonts.ready);

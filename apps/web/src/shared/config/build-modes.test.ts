@@ -1,0 +1,87 @@
+import { describe, expect, test } from "bun:test";
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+/**
+ * 공개 데모(정적 내보내기)와 서버 모드의 경계.
+ * 정적 내보내기는 서버 액션·요청을 읽는 라우트가 하나라도 있으면 빌드가 실패한다
+ * ("Server Actions are not supported with static export"). 그래서 서버 액션마다 같은 이름의
+ * 브라우저 구현(*.demo.ts)을 두고, 빌드가 그것을 먼저 고르게 한다(next.config.ts).
+ */
+const SRC = fileURLToPath(new URL("../..", import.meta.url));
+const WEB = fileURLToPath(new URL("../../..", import.meta.url));
+
+function sourceFiles(): string[] {
+  return readdirSync(SRC, { recursive: true, encoding: "utf8" }).filter(
+    (file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file),
+  );
+}
+
+const read = (file: string) => readFileSync(`${SRC}/${file}`, "utf8");
+const exportedNames = (code: string) =>
+  [...code.matchAll(/export (?:async )?(?:function|const) (\w+)/g)].map((match) => match[1]).sort();
+
+describe("서버 액션마다 정적 데모용 구현이 있다", () => {
+  const actions = sourceFiles().filter((file) => /^"use server";/m.test(read(file)));
+
+  test("서버 액션 파일을 찾는다", () => {
+    expect(actions.length).toBeGreaterThanOrEqual(4);
+  });
+
+  for (const file of actions) {
+    test(`${file} ↔ .demo`, () => {
+      const demoFile = file.replace(/\.ts$/, ".demo.ts");
+      const demo = read(demoFile);
+      expect(demo).not.toContain('"use server"');
+      expect(exportedNames(demo)).toEqual(expect.arrayContaining(exportedNames(read(file))));
+    });
+  }
+});
+
+test("요청을 읽는 라우트 핸들러는 route.server.ts(서버 모드에서만 라우트)로 둔다", () => {
+  const routes = sourceFiles().filter((file) => /(^|\/)route\.tsx?$/.test(file));
+  expect(routes).toEqual([]);
+  expect(sourceFiles()).toContain("app/api/auth/[...all]/route.server.ts");
+});
+
+/** next.config.ts를 주어진 환경으로 따로 읽는다(설정은 읽을 때 환경 변수로 정해진다). */
+function configFor(env: Record<string, string>) {
+  const script = `const { default: config } = await import("./next.config.ts");
+console.log(JSON.stringify({
+  output: config.output ?? null,
+  basePath: config.basePath ?? null,
+  resolveExtensions: config.turbopack?.resolveExtensions ?? null,
+  pageExtensions: config.pageExtensions ?? null,
+  hasHeaders: typeof config.headers === "function",
+}));`;
+  const result = Bun.spawnSync(["bun", "-e", script], {
+    cwd: WEB,
+    env: { ...process.env, ...env },
+    stdout: "pipe",
+    stderr: "pipe",
+  });
+  expect(result.exitCode).toBe(0);
+  return JSON.parse(result.stdout.toString().trim().split("\n").at(-1) ?? "{}");
+}
+
+describe("next.config.ts 빌드 모드", () => {
+  test("데모(기본): 정적 내보내기, .demo 파일 먼저, 헤더는 _headers로", () => {
+    const config = configFor({ NEXT_PUBLIC_DEMO: "", DEMO_LOCALE: "" });
+    expect(config.output).toBe("export");
+    expect(config.basePath).toBeNull();
+    expect(config.resolveExtensions.slice(0, 2)).toEqual([".demo.tsx", ".demo.ts"]);
+    expect(config.hasHeaders).toBe(false);
+  });
+
+  test("데모 영어판은 /en 아래", () => {
+    expect(configFor({ NEXT_PUBLIC_DEMO: "1", DEMO_LOCALE: "en" }).basePath).toBe("/en");
+  });
+
+  test("NEXT_PUBLIC_DEMO=0: 서버 빌드, route.server.ts를 라우트로, 보안 헤더는 Next가", () => {
+    const config = configFor({ NEXT_PUBLIC_DEMO: "0" });
+    expect(config.output).toBeNull();
+    expect(config.resolveExtensions).toBeNull();
+    expect(config.pageExtensions).toContain("server.ts");
+    expect(config.hasHeaders).toBe(true);
+  });
+});

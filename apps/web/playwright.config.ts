@@ -1,16 +1,16 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.E2E_PORT ?? 3917);
-/** 배포본을 검사할 때(예: E2E_BASE_URL=https://01-ryushin01.vercel.app) 로컬 서버를 띄우지 않는다. */
+/** 배포본을 검사할 때(예: E2E_BASE_URL=https://01-shop-ryushin01.pages.dev) 로컬 서버를 띄우지 않는다. */
 const BASE_URL = process.env.E2E_BASE_URL;
 
-/** CI가 빌드 결과(.next)를 아티팩트로 받아 왔으면 다시 빌드하지 않고 띄우기만 한다. */
+/** CI가 빌드 결과(out/)를 아티팩트로 받아 왔으면 다시 빌드하지 않고 띄우기만 한다. */
 const SKIP_BUILD = process.env.E2E_SKIP_BUILD === "1";
 /** 시각 회귀 기준 이미지는 Linux CI에서 만든 것이라 Linux(또는 E2E_VISUAL=1)에서만 비교한다. */
 const VISUAL = process.platform === "linux" || process.env.E2E_VISUAL === "1";
 
 /**
- * E2E는 데모 모드 프로덕션 빌드에서 돈다(메모리 PGlite + 시드).
+ * E2E는 공개 데모와 같은 정적 빌드(out/, 브라우저 데모 DB + 시드)를 Cloudflare Pages처럼 띄워 돈다(scripts/serve-static.ts).
  * - chromium: 화면 흐름·접근성(axe)
  * - offline: localhost 밖 요청을 모두 끊고 모든 화면 축이 뜨는지
  * - visual-desktop·visual-mobile: 주요 화면 시각 회귀(toHaveScreenshot)
@@ -57,8 +57,8 @@ export default defineConfig({
     ? undefined
     : {
         command: SKIP_BUILD
-          ? `bun run start --port ${PORT}`
-          : `bun run build && bun run start --port ${PORT}`,
+          ? `bun run preview --port ${PORT}`
+          : `bun run build && bun run preview --port ${PORT}`,
         url: `http://localhost:${PORT}/shop`,
         reuseExistingServer: !process.env.CI,
         timeout: 300_000,

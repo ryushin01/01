@@ -2,6 +2,29 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.5.0 - 2026-12-06
+
+### 추가
+
+- 공개 데모를 서버 없는 정적 사이트로: 데모 모드(`NEXT_PUBLIC_DEMO`가 비었거나 `1`)의 `bun run build`가 Next.js 정적 내보내기를 한국어판(`/`)·영어판(`/en`) 두 번 돌려 `apps/web/out/`에 합치고, Cloudflare Pages가 읽는 `_headers`(서버 모드와 같은 보안 헤더, `Permissions-Policy: camera=(self)` 포함)·`_redirects`(주문 번호 주소)를 씀(`scripts/build.ts`)
+- 새 운영 주소 https://01-shop-ryushin01.pages.dev (Cloudflare Pages 프로젝트 `01-shop-ryushin01`). 배포 명령 `bun run deploy`(이 Mac, wrangler OAuth), 정적 결과 미리 보기 `bun run preview`(`scripts/serve-static.ts`: Pages처럼 확장자 없는 주소·`_headers`·`_redirects`·404)
+- 브라우저 데모 DB(`shared/demo`): Valtio + localStorage(`01-demo-db`·`01-demo-session`, zod 검증)에 서버와 같은 시드(데모 계정 2개, 가상 손님 10명, 지난 30일 주문 72건)를 두고 가입·로그인·주문·주문 상태 변경을 저장. 새로 고쳐도 남고, 데모 안내 띠의 "데모 데이터 초기화" 버튼으로 처음 상태(장바구니 포함)로 되돌림
+- 서버 액션과 Better Auth 클라이언트마다 같은 이름의 데모 구현(`*.demo.ts`): 주문(`place-order`, 서버와 같은 순서로 세션 확인·재검증·금액 재계산·시험 결제), 주문 상태 변경(관리자만), 데모 입장, 언어 바꾸기(같은 화면의 다른 언어판으로 이동), 가입·로그인·로그아웃(비밀번호는 SHA-256 해시로만 저장)
+- ADR-002(공개 데모를 정적 사이트로), 보안 헤더 한 곳 정의(`shared/config/security-headers.ts`)
+- 테스트: 데모/서버 경계(서버 액션마다 `.demo` 짝, 라우트 핸들러는 `route.server.ts`, 두 모드의 `next.config.ts`), 데모 DB·시드·초기화·다른 탭 동기화, 데모 인증·주문·상태 변경·데모 입장·언어 주소, 브라우저 주문 조회, 보안 헤더·`_headers`. E2E: 언어 판 오가기, 데모 데이터가 새로 고쳐도 남고 초기화되는지·주문 상세를 주소로 바로 열기, 데모 가입 → 로그아웃 → 다시 로그인, 관리자 상태 변경이 새로 고쳐도 남는지
+
+### 변경
+
+- 데모/서버 분기: 데모 빌드가 `*.demo.ts(x)`를 먼저 고르고(`turbopack.resolveExtensions`, 분석용 webpack도), 서버 모드만 `route.server.ts`를 라우트로 침(`pageExtensions`). 세션·DB를 읽던 화면(머리글 로그인 부분, 로그인·가입, 결제, 주문·주문 상세, 관리 3개)은 같은 화면 컴포넌트를 서버 데이터와 브라우저 데모 데이터로 함께 그림. `NEXT_PUBLIC_DEMO=0`이면 지금까지처럼 Better Auth + PGlite 서버로 빌드하고 동작함
+- 정적 내보내기에 맞춤: 상품·카테고리·이벤트 할인·주문 상세(자리 `/orders/_`)는 데모에서만 `generateStaticParams`, 카테고리 정렬(`?sort=`)·할인 쪽(`?page=`)은 데모에서 브라우저가 읽음(미리 만든 HTML은 기본 정렬·1쪽), `robots`·`sitemap`·`manifest`는 빌드 때 한 번 만듦, 언어는 데모에서 빌드마다 하나(`DEMO_LOCALE`)
+- E2E·Lighthouse·번들 예산이 정적 결과물(`out/`)을 대상으로 돌고, CI는 서버 모드 빌드도 확인한 뒤 `out/`을 아티팩트로 넘김. 기준(커버리지·번들 665 kB/145 kB/1.7 MB·Lighthouse·3D 성능)은 그대로
+- 데모 안내 문구(데이터는 이 브라우저에만 저장), OG·트위터 이미지의 주소 글자, README·AGENTS.md·DEPLOYMENT.md·docs(ARCHITECTURE·RUNBOOK·INTEGRATION·API·development)의 배포·데모 설명
+
+### 제거
+
+- Vercel 배포 설정(`apps/web/vercel.json`)과 옛 주소 `01-ryushin01.vercel.app`(2026-12-06 Vercel 팀이 무료 사용량 초과로 일시 중지되어 옮김)
+- 서버리스 데모용 우회: 주문 쿠키(`zo_demo_orders`, `shared/db/demo-orders.ts`·`entities/order/api/demo-cookie.ts`), 인스턴스마다 사용자 행 채우기(`ensureUserRow`), 메모리 PGlite 데모 시드(`shared/db/seed.ts`, 브라우저 시드로 옮김)와 관련 테스트
+
 ## 1.4.0 - 2026-12-06
 
 ### 추가

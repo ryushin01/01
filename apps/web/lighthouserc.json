@@ -1,7 +1,7 @@
 {
   "ci": {
     "collect": {
-      "startServerCommand": "bun run start --port 3931",
+      "startServerCommand": "bun run preview --port 3931",
       "startServerReadyPattern": "Ready",
       "url": [
         "http://localhost:3931/",

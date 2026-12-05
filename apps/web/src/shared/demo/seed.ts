@@ -1,11 +1,6 @@
 import { PRODUCTS, salePrice } from "@01/catalog";
-import { hashPassword } from "better-auth/crypto";
-import { count } from "drizzle-orm";
-import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { DEMO_ACCOUNTS } from "../config/env";
-import * as schema from "./schema";
-
-type AnyDb = PgDatabase<PgQueryResultHKT, typeof schema>;
+import type { DemoDb, DemoOrder, DemoUser } from "./schema";
 
 /** 같은 시드면 같은 값을 내는 난수(시드 데이터를 매번 같게) */
 export function seededRandom(seed: number): () => number {
@@ -31,66 +26,47 @@ const SHOPPERS = [
 
 const STATUSES = ["paid", "preparing", "shipped", "delivered", "delivered", "delivered"] as const;
 
-/** 데모 계정, 가상 손님, 지난 30일 주문을 넣는다. 이미 있으면 건너뛴다. */
-export async function seedDemo(db: AnyDb, now: Date = new Date()): Promise<void> {
-  const [existing] = await db.select({ value: count() }).from(schema.user);
-  if ((existing?.value ?? 0) > 0) return;
-
+/** 데모 시드: 데모 계정 둘, 가상 손님 열 명, 지난 30일 주문 72건(데모 손님에게 최근 3건). */
+export function buildDemoSeed(now: Date = new Date()): DemoDb {
   const random = seededRandom(20261122);
-  const users: Array<typeof schema.user.$inferInsert> = [
+  const users: DemoUser[] = [
     {
       id: "demo-customer",
       name: DEMO_ACCOUNTS.customer.name,
       email: DEMO_ACCOUNTS.customer.email,
       role: "customer",
-      emailVerified: true,
+      passwordHash: null,
     },
     {
       id: "demo-admin",
       name: DEMO_ACCOUNTS.admin.name,
       email: DEMO_ACCOUNTS.admin.email,
       role: "admin",
-      emailVerified: true,
+      passwordHash: null,
     },
-    ...SHOPPERS.map((name, index) => ({
-      id: `shopper-${index + 1}`,
-      name,
-      email: `shopper${index + 1}@example.com`,
-      role: "customer",
-      emailVerified: true,
-    })),
+    ...SHOPPERS.map(
+      (name, index): DemoUser => ({
+        id: `shopper-${index + 1}`,
+        name,
+        email: `shopper${index + 1}@example.com`,
+        role: "customer",
+        passwordHash: null,
+      }),
+    ),
   ];
-  await db.insert(schema.user).values(users);
-  await db.insert(schema.account).values([
-    {
-      id: "demo-customer-credential",
-      accountId: "demo-customer",
-      providerId: "credential",
-      userId: "demo-customer",
-      password: await hashPassword(DEMO_ACCOUNTS.customer.password),
-    },
-    {
-      id: "demo-admin-credential",
-      accountId: "demo-admin",
-      providerId: "credential",
-      userId: "demo-admin",
-      password: await hashPassword(DEMO_ACCOUNTS.admin.password),
-    },
-  ]);
 
-  const orderRows: Array<typeof schema.orders.$inferInsert> = [];
-  const itemRows: Array<typeof schema.orderItems.$inferInsert> = [];
-  const paymentRows: Array<typeof schema.payments.$inferInsert> = [];
+  const orders: DemoOrder[] = [];
   const day = 24 * 60 * 60 * 1000;
+  let itemId = 0;
 
   for (let index = 0; index < 72; index += 1) {
     const daysAgo = Math.floor(random() * 30);
     const createdAt = new Date(now.getTime() - daysAgo * day - Math.floor(random() * day));
-    // 데모 손님에게는 최근 주문 3건을 준다.
     const userId =
       index < 3 ? "demo-customer" : `shopper-${1 + Math.floor(random() * SHOPPERS.length)}`;
     const orderId = `ord-${String(index + 1).padStart(4, "0")}`;
     const lineCount = 1 + Math.floor(random() * 3);
+    const items: DemoOrder["items"] = [];
     let subtotal = 0;
     let discounted = 0;
     for (let line = 0; line < lineCount; line += 1) {
@@ -99,8 +75,9 @@ export async function seedDemo(db: AnyDb, now: Date = new Date()): Promise<void>
       const quantity = 1 + Math.floor(random() * 2);
       subtotal += product.price * quantity;
       discounted += salePrice(product) * quantity;
-      itemRows.push({
-        orderId,
+      itemId += 1;
+      items.push({
+        id: itemId,
         productSlug: product.slug,
         category: product.category,
         name: product.name.ko,
@@ -113,7 +90,8 @@ export async function seedDemo(db: AnyDb, now: Date = new Date()): Promise<void>
     const total = discounted + shippingFee;
     const status =
       daysAgo > 5 ? "delivered" : (STATUSES[Math.floor(random() * STATUSES.length)] ?? "paid");
-    orderRows.push({
+    const method = random() > 0.3 ? "card" : "easy";
+    orders.push({
       id: orderId,
       userId,
       status,
@@ -126,23 +104,18 @@ export async function seedDemo(db: AnyDb, now: Date = new Date()): Promise<void>
       postcode: "04524",
       address: "서울특별시 중구 세종대로 110 (가상 주소)",
       memo: null,
-      createdAt,
-    });
-    paymentRows.push({
-      id: `pay-${orderId}`,
-      orderId,
-      userId,
-      provider: "mock",
-      method: random() > 0.3 ? "card" : "easy",
-      status: "approved",
-      amount: total,
-      cardLast4: "4242",
-      transactionKey: `test_${orderId}`,
-      createdAt,
+      createdAt: createdAt.toISOString(),
+      items,
+      payment: {
+        id: `pay-${orderId}`,
+        provider: "mock",
+        method,
+        amount: total,
+        cardLast4: "4242",
+        transactionKey: `test_${orderId}`,
+      },
     });
   }
 
-  await db.insert(schema.orders).values(orderRows);
-  await db.insert(schema.orderItems).values(itemRows);
-  await db.insert(schema.payments).values(paymentRows);
+  return { version: 1, users, orders };
 }

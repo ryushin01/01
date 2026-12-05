@@ -1,9 +1,8 @@
-import { Heading, Link, Stack } from "@chakra-ui/react";
+import { Heading, Stack } from "@chakra-ui/react";
 import type { Metadata } from "next";
-import NextLink from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { AuthForm, DemoLogin, safeNext } from "@/features/sign-in";
+import { AuthPanel, safeNext } from "@/features/sign-in";
 import { currentUser } from "@/shared/auth/index.server";
 import { isDemo } from "@/shared/config";
 
@@ -17,20 +16,19 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export async function SignupPage({ searchParams }: Props) {
-  const next = safeNext((await searchParams).next);
-  if (await currentUser()) redirect(next);
+  // 정적 데모는 ?next=·로그인 상태를 브라우저에서 읽는다(AuthPanel).
+  let next: string | undefined;
+  if (!isDemo) {
+    next = safeNext((await searchParams).next);
+    if (await currentUser()) redirect(next);
+  }
   const t = await getTranslations("auth");
-  const other = "/login";
   return (
     <Stack maxW="md" mx="auto" px="4" py="12" gap="6">
       <Heading as="h1" size="2xl" fontWeight="600">
         {t("signupTitle")}
       </Heading>
-      {isDemo ? <DemoLogin next={next} /> : null}
-      <AuthForm mode="signup" next={next} />
-      <Link asChild color="accent.fg" textDecoration="underline">
-        <NextLink href={`${other}?next=${encodeURIComponent(next)}`}>{t("toLogin")}</NextLink>
-      </Link>
+      <AuthPanel mode="signup" next={next} />
     </Stack>
   );
 }

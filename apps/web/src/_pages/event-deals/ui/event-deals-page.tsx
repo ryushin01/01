@@ -1,31 +1,26 @@
-import { discountedIn, paginate } from "@01/catalog";
-import {
-  Box,
-  Flex,
-  Heading,
-  HStack,
-  Link,
-  SimpleGrid,
-  Stack,
-  Text,
-  VisuallyHidden,
-} from "@chakra-ui/react";
+import { Box, Heading, Link, Stack, Text } from "@chakra-ui/react";
 import type { Metadata } from "next";
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { LuChevronLeft, LuChevronRight } from "react-icons/lu";
-import { categorySummary, ProductCard, parseCategory } from "@/entities/product";
+import { Suspense } from "react";
+import { CATEGORIES, categorySummary, parseCategory } from "@/entities/product";
+import { isDemo } from "@/shared/config";
 import { PLANET_LOOKS } from "@/shared/lib/three";
 import { pageMetadata } from "@/shared/seo";
 import { HudFrame } from "@/shared/ui";
-
-const PER_PAGE = 4;
+import { DealsListing, parsePage } from "./deals-listing";
+import { SearchDealsListing } from "./search-deals-listing";
 
 interface Props {
   params: Promise<{ category: string }>;
   searchParams: Promise<{ page?: string }>;
 }
+
+/** 정적 데모는 카테고리 할인 화면을 모두 미리 만든다(서버 모드는 요청 때 그려 두지 않는다, product-page 참고). */
+export const generateStaticParams = isDemo
+  ? (): Array<{ category: string }> => CATEGORIES.map((category) => ({ category }))
+  : undefined;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const category = parseCategory((await params).category);
@@ -46,19 +41,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export async function EventDealsPage({ params, searchParams }: Props) {
   const category = parseCategory((await params).category);
   if (!category) notFound();
-  const requested = Number((await searchParams).page ?? "1");
   const t = await getTranslations("event");
   const tc = await getTranslations("categories");
   const summary = categorySummary(category);
-  const page = paginate(
-    discountedIn(category),
-    Number.isFinite(requested) ? requested : 1,
-    PER_PAGE,
-  );
   const look = PLANET_LOOKS[category];
   const name = tc(`${category}.name`);
   const planet = tc(`${category}.planet`);
-  const href = (value: number) => `/event/${category}?page=${value}`;
 
   return (
     <Stack gap="10" pb="6">
@@ -115,130 +103,14 @@ export async function EventDealsPage({ params, searchParams }: Props) {
         </Box>
       </Box>
 
-      {/* 할인 목록 */}
-      <Stack
-        as="section"
-        aria-labelledby="deal-list"
-        maxW="7xl"
-        mx="auto"
-        px={{ base: "4", md: "8" }}
-        gap="5"
-        w="full"
-      >
-        <Flex justify="space-between" align="baseline" wrap="wrap" gap="2">
-          <Heading as="h2" id="deal-list" size="xl" fontWeight="600">
-            {t("listTitle", { category: name })}
-          </Heading>
-          <Text color="fg.muted">
-            {t("page", { page: page.page })} / {page.totalPages}
-          </Text>
-        </Flex>
-        <SimpleGrid as="ul" listStyleType="none" columns={{ base: 2, md: 4 }} gap="4">
-          {page.items.map((product, index) => (
-            <li key={product.slug}>
-              <ProductCard product={product} priority={index < 2} />
-            </li>
-          ))}
-        </SimpleGrid>
-      </Stack>
-
-      {/* 페이지 이동 */}
-      <Box
-        as="nav"
-        aria-label={t("pagination")}
-        maxW="7xl"
-        mx="auto"
-        px={{ base: "4", md: "8" }}
-        w="full"
-      >
-        <HStack as="ul" listStyleType="none" justify="center" gap="2">
-          <li>
-            {page.page > 1 ? (
-              <Link
-                asChild
-                display="grid"
-                placeItems="center"
-                w="11"
-                h="11"
-                rounded="full"
-                borderWidth="1px"
-                borderColor="border"
-                aria-label={t("previous")}
-              >
-                <NextLink href={href(page.page - 1)}>
-                  <LuChevronLeft aria-hidden="true" />
-                </NextLink>
-              </Link>
-            ) : (
-              <Box
-                display="grid"
-                placeItems="center"
-                w="11"
-                h="11"
-                opacity="0.4"
-                aria-hidden="true"
-              >
-                <LuChevronLeft />
-              </Box>
-            )}
-          </li>
-          {Array.from({ length: page.totalPages }, (_, index) => index + 1).map((value) => (
-            <li key={value}>
-              <Link
-                asChild
-                display="grid"
-                placeItems="center"
-                w="11"
-                h="11"
-                rounded="full"
-                borderWidth="1px"
-                borderColor={value === page.page ? "accent.solid" : "border"}
-                bg={value === page.page ? "accent.solid" : "transparent"}
-                color={value === page.page ? "accent.contrast" : "fg"}
-                fontWeight="700"
-              >
-                <NextLink
-                  href={href(value)}
-                  aria-current={value === page.page ? "page" : undefined}
-                >
-                  <VisuallyHidden>{t("pagePrefix")} </VisuallyHidden>
-                  {value}
-                </NextLink>
-              </Link>
-            </li>
-          ))}
-          <li>
-            {page.page < page.totalPages ? (
-              <Link
-                asChild
-                display="grid"
-                placeItems="center"
-                w="11"
-                h="11"
-                rounded="full"
-                borderWidth="1px"
-                borderColor="border"
-                aria-label={t("next")}
-              >
-                <NextLink href={href(page.page + 1)}>
-                  <LuChevronRight aria-hidden="true" />
-                </NextLink>
-              </Link>
-            ) : (
-              <Box
-                display="grid"
-                placeItems="center"
-                w="11"
-                h="11"
-                opacity="0.4"
-                aria-hidden="true"
-              >
-                <LuChevronRight />
-              </Box>
-            )}
-          </li>
-        </HStack>
-      </Box>
+      {isDemo ? (
+        // 정적 데모: ?page=를 브라우저에서 읽는다. 미리 만든 HTML은 1쪽이다.
+        <Suspense fallback={<DealsListing category={category} requested={1} />}>
+          <SearchDealsListing category={category} />
+        </Suspense>
+      ) : (
+        <DealsListing category={category} requested={parsePage((await searchParams).page)} />
+      )}
     </Stack>
   );
 }

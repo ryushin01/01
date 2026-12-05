@@ -22,7 +22,6 @@ export async function SiteFooter() {
         </Text>
         <Text>{t("footer.images")}</Text>
         <Text>{t("footer.fonts")}</Text>
-        <Text>{t("footer.earth")}</Text>
         <Text>{t("footer.logo")}</Text>
       </Stack>
     </Box>

@@ -1,7 +1,7 @@
 # 01 (제로원) - 궤도 위의 패션 편집숍
 
-[![CI](https://github.com/ryushin01/01/actions/workflows/ci.yml/badge.svg)](https://github.com/ryushin01/01/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.3.0-e0692a)
+[![CI](https://github.com/ryushin01/01/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/01/actions/workflows/ci.yml)
+![version](https://img.shields.io/badge/version-1.3.1-e0692a)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 ![Bun](https://img.shields.io/badge/Bun-1.4-f9f1e1?logo=bun&logoColor=black)
 
@@ -13,25 +13,29 @@
 
 ## 화면
 
-| 인트로                                                                                                                                      | 쇼핑몰 첫 화면                                                                                                                                |
-| ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| ![검은 바탕에 흰 점으로 그린 지구가 대한민국에서 멈춰 주황색으로 빛나고, 왼쪽에 쇼핑몰, 오른쪽에 이벤트 버튼이 있다](docs/images/intro.png) | ![왼쪽 모서리 꺾쇠 패널에 LIVE FROM PLANET 01, 제목, 수치 네 개, 행성 탐사 버튼. 오른쪽에 궤도선이 감긴 주황 행성](docs/images/shop-hero.png) |
+| 인트로(첫 방문)                                                                                                                          | 메인                                                                                                                                  |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| ![붉은 원 HUD와 가운데를 가르는 흰 선 위에 COURT ZERO 글자, 아래 육각 START 버튼, 하단에 연출 건너뛰기와 01 소개](docs/images/intro.png) | ![큰 01 제목과 픽셀 번개 장식, 왼쪽 아래 끌어 볼 수 있는 01 상담 창, 오른쪽 아래 슬로건과 쇼핑몰 둘러보기 버튼](docs/images/home.png) |
 
-| 행성 지도                                                                                                         | 이벤트 첫 화면                                                                          |
-| ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| ![화성 같은 지형 위 착륙 지점 표식. 반지 구역을 골라 오른쪽에 반지 상품 네 개가 보인다](docs/images/shop-map.png) | ![어느 행성이 당신을 부르나요 제목 아래 큰 파란 원반 행성](docs/images/event-intro.png) |
+| 쇼핑몰 첫 화면                                                                                                                                | 행성 지도                                                                                                         |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| ![왼쪽 모서리 꺾쇠 패널에 LIVE FROM PLANET 01, 제목, 수치 네 개, 행성 탐사 버튼. 오른쪽에 궤도선이 감긴 주황 행성](docs/images/shop-hero.png) | ![화성 같은 지형 위 착륙 지점 표식. 반지 구역을 골라 오른쪽에 반지 상품 네 개가 보인다](docs/images/shop-map.png) |
 
-| 이벤트 행성 지도                                                                                                                                                         | 카테고리 할인 목록                                                                                      |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| ![점선 궤도로 이어진 여섯 행성과 조준선, 왼쪽 위 풀색 점선 리더 수치, 오른쪽 위 큰 02/06 번호, 테일러리온 행성에 올려 뜬 사진·소개 정보 카드](docs/images/event-map.png) | ![위에 넥타이 최대 40% 할인 배너, 가운데 할인 상품 카드, 아래 페이지 이동](docs/images/event-deals.png) |
+| 이벤트 첫 화면                                                                          | 이벤트 행성 지도                                                                                                                                                         |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ![어느 행성이 당신을 부르나요 제목 아래 큰 파란 원반 행성](docs/images/event-intro.png) | ![점선 궤도로 이어진 여섯 행성과 조준선, 왼쪽 위 풀색 점선 리더 수치, 오른쪽 위 큰 02/06 번호, 테일러리온 행성에 올려 뜬 사진·소개 정보 카드](docs/images/event-map.png) |
 
-| 상품 상세                                                                                | 결제                                                                             |
-| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| ![아이보리 캣아이 선글라스 3D 렌더와 가격, 소재, 장바구니 담기](docs/images/product.png) | ![배송 정보와 결제 수단, 시험 카드 안내가 있는 주문서](docs/images/checkout.png) |
+| 카테고리 할인 목록                                                                                      | 상품 상세                                                                                |
+| ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| ![위에 넥타이 최대 40% 할인 배너, 가운데 할인 상품 카드, 아래 페이지 이동](docs/images/event-deals.png) | ![아이보리 캣아이 선글라스 3D 렌더와 가격, 소재, 장바구니 담기](docs/images/product.png) |
 
-| 실시간 상담                                                                               | 관리 대시보드                                                                                                             |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| ![상담 봇이 결혼식 하객 넥타이를 추천하고 상품 링크를 보여 준다](docs/images/consult.png) | ![30일 매출·주문·평균 주문 금액·구매 고객 카드와 일별 매출 선 그래프, 카테고리별 매출 막대 그래프](docs/images/admin.png) |
+| 결제                                                                             | 실시간 상담                                                                               |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| ![배송 정보와 결제 수단, 시험 카드 안내가 있는 주문서](docs/images/checkout.png) | ![상담 봇이 결혼식 하객 넥타이를 추천하고 상품 링크를 보여 준다](docs/images/consult.png) |
+
+| 관리 대시보드                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------- |
+| ![30일 매출·주문·평균 주문 금액·구매 고객 카드와 일별 매출 선 그래프, 카테고리별 매출 막대 그래프](docs/images/admin.png) |
 
 ## 데모 둘러보기
 
@@ -67,23 +71,23 @@
 네트워크가 없어도 모든 화면이 비거나 깨지지 않게 했습니다.
 
 - `.env` 없이 `bun install` → `bun run dev`(또는 build·start)만으로 시드 데이터와 함께 모든 화면이 뜹니다. `NEXT_PUBLIC_DEMO`를 비워 두면 데모 모드가 켜져 "손님으로 둘러보기"·"관리자로 둘러보기"와 관리 대시보드 시드까지 그대로 보입니다(`NEXT_PUBLIC_DEMO=0`일 때만 꺼짐). DB는 프로세스 안의 PGlite라 외부 DB가 필요 없습니다.
-- 글꼴(Maven Pro·Oxanium·엘리스 디지털배움체), 상품 이미지, 지구 육지 마스크, 행성·지형 셰이더가 모두 저장소 안에 있습니다. 외부 CDN·웹 폰트·지도 타일을 쓰지 않습니다.
+- 글꼴(Maven Pro·Oxanium·Space Grotesk·Inter·엘리스 디지털배움체), 상품 이미지, 행성·지형 셰이더가 모두 저장소 안에 있습니다. 외부 CDN·웹 폰트·지도 타일을 쓰지 않습니다.
 - 실시간 상담 서버(Socket.IO·MQTT)가 없거나 3초 안에 닿지 않으면 `role="status"`로 "○○ 서버에 연결할 수 없습니다" 안내를 띄우고, 빈 대화창 대신 데모 대화(질문 → 추천 답)를 보여 준 뒤 브라우저 안 상담 봇이 이어서 답합니다.
 - 결제는 네트워크를 쓰지 않는 시험 결제라 오프라인에서도 같습니다. WebGL이 없으면 3D 대신 정적인 화면과 목록을 보여 줍니다.
-- Playwright `offline` 프로젝트가 localhost 밖 요청을 모두 끊은 채 모든 라우트(인트로·착륙 상태, 쇼핑몰 지도, 카테고리 6개·상품 상세, 이벤트 지도·행성 6개, 장바구니, 상담·데모 대화, 추천·결과, 로그인·가입, 404, 영어 화면)와 데모 입장 두 가지(손님: 장바구니 → 시험 결제 → 주문 상세·목록, 관리자: 대시보드·주문·상품)를 열어 내용, 오류 화면·끝나지 않는 로딩(`aria-busy`), 깨진 그림, 외부 요청, 페이지 오류, axe를 검사합니다.
+- Playwright `offline` 프로젝트가 localhost 밖 요청을 모두 끊은 채 모든 라우트(COURT ZERO 인트로·메인, 쇼핑몰 지도, 카테고리 6개·상품 상세, 이벤트 지도·행성 6개, 장바구니, 상담·데모 대화, 추천·결과, 로그인·가입, 404, 영어 화면)와 데모 입장 두 가지(손님: 장바구니 → 시험 결제 → 주문 상세·목록, 관리자: 대시보드·주문·상품)를 열어 내용, 오류 화면·끝나지 않는 로딩(`aria-busy`), 깨진 그림, 외부 요청, 페이지 오류, axe를 검사합니다.
 - 배포본도 같은 검사를 돌릴 수 있습니다: `E2E_BASE_URL=https://01-ryushin01.vercel.app bunx playwright test --project=offline`(그 주소 밖 요청을 끊음).
 
 ## 기술 스택
 
-| 영역            | 사용                                                                                                                                      |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| 런타임·모노레포 | Bun 1.4, Bun workspaces(`apps/web`, `apps/realtime`, `packages/catalog`, `packages/consult`)                                              |
-| 웹              | Next.js 16(App Router), React 19, TypeScript 7, Chakra UI 3, React Hook Form + Zod, Valtio, Recharts, next-intl, next-themes, react-icons |
-| 3D              | three.js(점 지구, 절차적 행성 셰이더, 지형 지도, 상품 렌더 스튜디오)                                                                      |
-| 인증·DB         | Better Auth(이메일·비밀번호), PGlite + Drizzle ORM                                                                                        |
-| 실시간          | Socket.IO, Aedes(MQTT 브로커), MQTT.js(브라우저 MQTT over WebSocket)                                                                      |
-| 품질            | Biome(린트·서식, 접근성 규칙), Steiger(FSD 구조), Bun test + Testing Library(happy-dom), Playwright + axe                                 |
-| 글꼴            | Maven Pro(영문), Oxanium(HUD), 엘리스 디지털배움체(한글)                                                                                  |
+| 영역            | 사용                                                                                                                                                         |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 런타임·모노레포 | Bun 1.4, Bun workspaces(`apps/web`, `apps/realtime`, `packages/catalog`, `packages/consult`)                                                                 |
+| 웹              | Next.js 16(App Router), React 19, TypeScript 7, Chakra UI 3, React Hook Form + Zod, Valtio, Recharts, next-intl, next-themes, react-icons                    |
+| 3D              | three.js(절차적 행성 셰이더, 지형 지도, 상품 렌더 스튜디오)                                                                                                  |
+| 인증·DB         | Better Auth(이메일·비밀번호), PGlite + Drizzle ORM                                                                                                           |
+| 실시간          | Socket.IO, Aedes(MQTT 브로커), MQTT.js(브라우저 MQTT over WebSocket)                                                                                         |
+| 품질            | Biome(린트·서식, 접근성 규칙), Stylelint(CSS), Husky + lint-staged(커밋 전 검사), Steiger(FSD 구조), Bun test + Testing Library(happy-dom), Playwright + axe |
+| 글꼴            | Maven Pro(영문), Oxanium(HUD), 엘리스 디지털배움체(한글)                                                                                                     |
 
 ## 실행 방법
 
@@ -107,6 +111,8 @@ NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 | ------------------------------------------ | ---------------------------------------------------------- |
 | `bun run lint`                             | Biome 린트 + Steiger(FSD)                                  |
 | `bun run format:check`                     | Biome 서식                                                 |
+| `bun run lint:css`                         | Stylelint(CSS 모듈)                                        |
+| `bun run analyze`                          | 번들 분석(`ANALYZE=true`, 결과 `apps/web/.next/analyze/`)  |
 | `bun run typecheck`                        | 모든 워크스페이스 `tsc --noEmit`(TypeScript 7)             |
 | `bun run test`                             | 단위·컴포넌트·실시간 서버 통합 테스트(Bun test)            |
 | `bun run build`                            | 웹 프로덕션 빌드                                           |
@@ -128,6 +134,19 @@ NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 
 환경 변수 이름과 뜻은 `.env.example`에 있습니다. 자세한 구조와 규칙은 [docs/development.md](docs/development.md), 레퍼런스와 상품 조사는 [docs/references.md](docs/references.md)에 있습니다.
 
+## 문서
+
+| 문서                                                                | 내용                                  |
+| ------------------------------------------------------------------- | ------------------------------------- |
+| [docs/development.md](docs/development.md)                          | 개발 안내(구조·데이터·인증·검사 도구) |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)                        | 구성과 설계 원칙                      |
+| [docs/API.md](docs/API.md)                                          | Server Action·Route Handler           |
+| [docs/INTEGRATION.md](docs/INTEGRATION.md)                          | 인증·실시간 상담 연동                 |
+| [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)                      | 토큰·공용 UI·접근성 기준              |
+| [DEPLOYMENT.md](DEPLOYMENT.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md) | 배포·운영                             |
+| [docs/adr/](docs/adr/001-bun-workspaces-next-fsd.md)                | 기술 결정 기록                        |
+| [ROADMAP.md](ROADMAP.md) · [SECURITY.md](SECURITY.md)               | 로드맵·보안 정책                      |
+
 ## 디자인 레퍼런스
 
 화면 구성·연출·인터랙션·색감은 아래 사이트를 사용 허락을 받고 참고해 직접 구현했습니다. LokAI 메인의 장식 그래픽(SVG 5장)과 글꼴(Space Grotesk·Inter)은 그대로 받아 저장소에 넣었고, 나머지 사이트는 코드·이미지·영상·글꼴 파일을 가져오지 않았습니다.
@@ -139,16 +158,15 @@ NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 
 ## 출처(서드파티 고지)
 
-| 자료                   | 저작자                                                                                                                                                                                                              | 라이선스                     | 쓰는 곳                                                                                                                                                                                                         |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 01 로고(빨간 원형 "1") | 아는 디자이너(이름 비공개)                                                                                                                                                                                          | 선물로 받아 사용 허락을 받음 | 원본 `apps/web/scripts/brand/logo-original.jpg` → 흰 바탕·그림자를 걷어 낸 벡터 `public/brand/logo.svg`, `favicon.ico`, `icon.png`, `apple-icon.png`, OG·트위터 이미지(`bun run --filter @01/web brand`로 생성) |
-| 지구 육지 마스크       | NASA Visible Earth "Blue Marble: Land Surface, Shallow Water, and Shaded Topography"([원본](https://visibleearth.nasa.gov/images/57752), [Wikimedia](https://commons.wikimedia.org/wiki/File:Blue_Marble_2002.png)) | 퍼블릭 도메인                | `public/textures/earth-landmask.png`(바다를 지운 720×360 흑백 마스크로 다시 만듦)                                                                                                                               |
-| Maven Pro              | Joe Prince                                                                                                                                                                                                          | SIL Open Font License 1.1    | 영문·숫자 글꼴                                                                                                                                                                                                  |
-| Space Grotesk          | Florian Karsten                                                                                                                                                                                                     | SIL Open Font License 1.1    | 메인 제목·본문 글꼴(기본 라틴 글자만 남긴 부분 집합, `apps/web/src/shared/ui/font-files`)                                                                                                                       |
-| Inter                  | Rasmus Andersson                                                                                                                                                                                                    | SIL Open Font License 1.1    | 메인 보조 글꼴(기본 라틴 글자만 남긴 부분 집합, `apps/web/src/shared/ui/font-files`)                                                                                                                            |
-| 메인 장식 그래픽 5장   | LokAI(lokai.tech)                                                                                                                                                                                                   | 사용 허락을 받음             | `apps/web/public/images/elements/element-{4,5,6,7,9}.svg`, 메인 히어로·가로 스크롤 장식                                                                                                                         |
-| Oxanium                | Severin Meyer                                                                                                                                                                                                       | SIL Open Font License 1.1    | 이벤트 행성 지도 HUD 글꼴                                                                                                                                                                                       |
-| 엘리스 디지털배움체    | 엘리스                                                                                                                                                                                                              | SIL Open Font License 1.1    | 한글 글꼴                                                                                                                                                                                                       |
-| 상품 이미지 48장       | 이 저장소(직접 모델링)                                                                                                                                                                                              | 직접 제작                    | `public/products/*.webp`(three.js 렌더 스튜디오로 생성)                                                                                                                                                         |
+| 자료                   | 저작자                     | 라이선스                     | 쓰는 곳                                                                                                                                                                                                         |
+| ---------------------- | -------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 01 로고(빨간 원형 "1") | 아는 디자이너(이름 비공개) | 선물로 받아 사용 허락을 받음 | 원본 `apps/web/scripts/brand/logo-original.jpg` → 흰 바탕·그림자를 걷어 낸 벡터 `public/brand/logo.svg`, `favicon.ico`, `icon.png`, `apple-icon.png`, OG·트위터 이미지(`bun run --filter @01/web brand`로 생성) |
+| Maven Pro              | Joe Prince                 | SIL Open Font License 1.1    | 영문·숫자 글꼴                                                                                                                                                                                                  |
+| Space Grotesk          | Florian Karsten            | SIL Open Font License 1.1    | 메인 제목·본문 글꼴(기본 라틴 글자만 남긴 부분 집합, `apps/web/src/shared/ui/font-files`)                                                                                                                       |
+| Inter                  | Rasmus Andersson           | SIL Open Font License 1.1    | 메인 보조 글꼴(기본 라틴 글자만 남긴 부분 집합, `apps/web/src/shared/ui/font-files`)                                                                                                                            |
+| 메인 장식 그래픽 5장   | LokAI(lokai.tech)          | 사용 허락을 받음             | `apps/web/public/images/elements/element-{4,5,6,7,9}.svg`, 메인 히어로·가로 스크롤 장식                                                                                                                         |
+| Oxanium                | Severin Meyer              | SIL Open Font License 1.1    | 이벤트 행성 지도 HUD 글꼴                                                                                                                                                                                       |
+| 엘리스 디지털배움체    | 엘리스                     | SIL Open Font License 1.1    | 한글 글꼴                                                                                                                                                                                                       |
+| 상품 이미지 48장       | 이 저장소(직접 모델링)     | 직접 제작                    | `public/products/*.webp`(three.js 렌더 스튜디오로 생성)                                                                                                                                                         |
 
 행성·지형·별은 모두 셰이더와 잡음 함수로 그려 외부 텍스처가 없습니다.

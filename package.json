@@ -1,6 +1,6 @@
 {
   "name": "01",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "private": true,
   "packageManager": "bun@1.4.4",
   "workspaces": [
@@ -16,17 +16,29 @@
     "lint:fsd": "bun run --filter @01/web lint:fsd",
     "format": "biome format --write .",
     "format:check": "biome format .",
+    "lint:css": "stylelint \"apps/**/*.css\" --ignore-path .gitignore",
+    "lint:css:fix": "stylelint \"apps/**/*.css\" --ignore-path .gitignore --fix",
     "check": "bun scripts/check.ts",
     "typecheck": "bun run --filter '*' typecheck",
     "test": "bun run --filter '*' test",
     "test:e2e": "bun run --filter @01/web test:e2e",
     "coverage": "bun scripts/coverage.ts",
-    "load:realtime": "bun run --filter @01/realtime load"
+    "load:realtime": "bun run --filter @01/realtime load",
+    "analyze": "bun run --filter @01/web analyze",
+    "prepare": "husky || true"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
     "@types/bun": "1.4.5",
+    "husky": "9.1.7",
+    "lint-staged": "17.6.3",
+    "stylelint": "18.2.0",
+    "stylelint-config-standard": "41.1.0",
     "typescript": "7.0.2",
     "zod": "4.6.7"
+  },
+  "lint-staged": {
+    "*.{js,jsx,mjs,ts,tsx,json,jsonc,css}": "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true",
+    "*.css": "stylelint --fix"
   }
 }

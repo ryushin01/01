@@ -1,7 +1,13 @@
+import createBundleAnalyzer from "@next/bundle-analyzer";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const withNextIntl = createNextIntlPlugin("./src/shared/i18n/request.ts");
+// `ANALYZE=true`일 때만 켜진다(bun run analyze). 평소 빌드 결과는 그대로다.
+const withBundleAnalyzer = createBundleAnalyzer({
+  enabled: process.env.ANALYZE === "true",
+  openAnalyzer: false,
+});
 
 // 보안 헤더. three.js 셰이더와 Chakra(Emotion)의 인라인 스타일 때문에 style-src에 'unsafe-inline'을 둔다.
 const realtimeOrigins = [process.env.NEXT_PUBLIC_REALTIME_URL, process.env.NEXT_PUBLIC_MQTT_URL]
@@ -57,4 +63,4 @@ const nextConfig: NextConfig = {
   ],
 };
 
-export default withNextIntl(nextConfig);
+export default withBundleAnalyzer(withNextIntl(nextConfig));

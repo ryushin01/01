@@ -1,6 +1,6 @@
 /**
  * 화면별 테마 팔레트. 기본(쇼핑몰 `shop`)은 theme.ts의 기본 토큰(Window to Mars)이고,
- * 여기에는 그 위에 덮어쓸 이벤트·인트로 팔레트를 둔다.
+ * 여기에는 그 위에 덮어쓸 이벤트·메인(`/`, 이름 `intro`) 팔레트를 둔다.
  * 글자 대비 4.5:1 이상은 axe(E2E)로 검사한다.
  */
 export type ThemeName = "intro" | "event" | "shop";
@@ -49,7 +49,7 @@ export const THEME_PALETTES: Record<Exclude<ThemeName, "shop">, ThemePalette> = 
       focusRing: "#8a5a0a",
     },
   },
-  // Google Research Language Explorer: 순수 검정, 흰 글자, 회색 보조, 구글 파랑 강조
+  // 메인 `/`(이름은 옛 인트로 때부터 intro): 순수 검정, 흰 글자, 회색 보조, 구글 파랑 강조
   intro: {
     dark: {
       bg: "#000000",
@@ -73,7 +73,7 @@ export const THEME_PALETTES: Record<Exclude<ThemeName, "shop">, ThemePalette> = 
   },
 };
 
-/** 경로에 맞는 테마. 인트로 `/`, 이벤트 `/event…`, 그 밖은 쇼핑몰 */
+/** 경로에 맞는 테마. 메인 `/`, 이벤트 `/event…`, 그 밖은 쇼핑몰 */
 export function themeForPath(pathname: string): ThemeName {
   if (pathname === "/") return "intro";
   if (pathname === "/event" || pathname.startsWith("/event/")) return "event";

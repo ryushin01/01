@@ -1,0 +1,24 @@
+# 서버 인터페이스
+
+01은 별도 REST API 없이 Next.js Server Action과 Better Auth 핸들러만 서버에 노출합니다. 모든 Server Action은 공개된 HTTP POST 엔드포인트처럼 외부에서 직접 호출될 수 있으므로 서버에서 세션과 입력을 다시 검증합니다.
+
+## Route Handler
+
+| 경로                 | 메서드    | 내용                                                                                                              |
+| -------------------- | --------- | ----------------------------------------------------------------------------------------------------------------- |
+| `/api/auth/[...all]` | GET, POST | Better Auth 핸들러(`apps/web/src/app/api/auth/[...all]/route.ts`). 이메일·비밀번호 가입·로그인·로그아웃·세션 조회 |
+
+`/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`, 아이콘·OG 이미지는 정적 파일 규칙(`app/robots.ts` 등)이 만듭니다.
+
+## Server Action
+
+| 이름                       | 파일                                     | 인증                  | 입력 → 결과                                                                                                                              | 부수 효과                                                                                                          |
+| -------------------------- | ---------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `placeOrder(input)`        | `_pages/checkout/api/place-order.ts`     | 로그인 필요           | 배송 폼·장바구니(`placeOrderSchema`) → `{ ok: true, orderId }` 또는 `{ ok: false, error: "auth" \| "invalid" \| "empty" \| "declined" }` | 금액 재계산, 시험 결제, 주문·품목·결제 저장(거절도 결제 기록에 남김). 데모에서는 `zo_demo_orders` 쿠키에 주문 기록 |
+| `updateOrderStatus(input)` | `_pages/admin/api/update-status.ts`      | `role === "admin"`만  | `{ orderId, status }`(zod) → `{ ok: boolean }`                                                                                           | 주문 상태 갱신, `revalidatePath("/admin")`                                                                         |
+| `demoSignIn(role)`         | `features/sign-in/api/demo-sign-in.ts`   | 없음, 데모 모드에서만 | `"customer" \| "admin"` → `{ ok: boolean }`                                                                                              | 데모 계정으로 로그인. 데모가 아니면 아무것도 하지 않고 `ok: false`                                                 |
+| `setLocale(value)`         | `features/preferences/api/set-locale.ts` | 없음                  | `"ko" \| "en"`(잘못된 값은 기본값으로) → 없음                                                                                            | 언어 쿠키(1년, `SameSite=Lax`) 설정                                                                                |
+
+## 시험 결제 규칙
+
+`PaymentGateway`(`_pages/checkout/model/payment.ts`)의 `mockGateway`만 있습니다. 카드 `4000 0000 0000 0002`는 거절, 그 밖은 승인이며 계좌이체·간편결제는 늘 승인입니다. 실제 대행사를 붙이려면 같은 모양으로 구현하고 키는 서버 환경 변수에만 둡니다(`NEXT_PUBLIC_*` 금지).

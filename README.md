@@ -1,7 +1,7 @@
 # 01 (제로원) - 궤도 위의 패션 편집숍
 
 [![CI](https://github.com/ryushin01/01/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/01/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.3.1-e0692a)
+![version](https://img.shields.io/badge/version-1.4.0-e0692a)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 ![Bun](https://img.shields.io/badge/Bun-1.4-f9f1e1?logo=bun&logoColor=black)
 
@@ -73,6 +73,7 @@
 - `.env` 없이 `bun install` → `bun run dev`(또는 build·start)만으로 시드 데이터와 함께 모든 화면이 뜹니다. `NEXT_PUBLIC_DEMO`를 비워 두면 데모 모드가 켜져 "손님으로 둘러보기"·"관리자로 둘러보기"와 관리 대시보드 시드까지 그대로 보입니다(`NEXT_PUBLIC_DEMO=0`일 때만 꺼짐). DB는 프로세스 안의 PGlite라 외부 DB가 필요 없습니다.
 - 글꼴(Maven Pro·Oxanium·Space Grotesk·Inter·엘리스 디지털배움체), 상품 이미지, 행성·지형 셰이더가 모두 저장소 안에 있습니다. 외부 CDN·웹 폰트·지도 타일을 쓰지 않습니다.
 - 실시간 상담 서버(Socket.IO·MQTT)가 없거나 3초 안에 닿지 않으면 `role="status"`로 "○○ 서버에 연결할 수 없습니다" 안내를 띄우고, 빈 대화창 대신 데모 대화(질문 → 추천 답)를 보여 준 뒤 브라우저 안 상담 봇이 이어서 답합니다.
+- 선글라스 가상 착용의 얼굴 인식 모델(BlazeFace)과 TensorFlow.js가 저장소 안에 있어 오프라인에서도 됩니다. 카메라 영상은 브라우저 안에서만 처리하고 보내지 않습니다.
 - 결제는 네트워크를 쓰지 않는 시험 결제라 오프라인에서도 같습니다. WebGL이 없으면 3D 대신 정적인 화면과 목록을 보여 줍니다.
 - Playwright `offline` 프로젝트가 localhost 밖 요청을 모두 끊은 채 모든 라우트(COURT ZERO 인트로·메인, 쇼핑몰 지도, 카테고리 6개·상품 상세, 이벤트 지도·행성 6개, 장바구니, 상담·데모 대화, 추천·결과, 로그인·가입, 404, 영어 화면)와 데모 입장 두 가지(손님: 장바구니 → 시험 결제 → 주문 상세·목록, 관리자: 대시보드·주문·상품)를 열어 내용, 오류 화면·끝나지 않는 로딩(`aria-busy`), 깨진 그림, 외부 요청, 페이지 오류, axe를 검사합니다.
 - 배포본도 같은 검사를 돌릴 수 있습니다: `E2E_BASE_URL=https://01-ryushin01.vercel.app bunx playwright test --project=offline`(그 주소 밖 요청을 끊음).
@@ -84,6 +85,7 @@
 | 런타임·모노레포 | Bun 1.4, Bun workspaces(`apps/web`, `apps/realtime`, `packages/catalog`, `packages/consult`)                                                                 |
 | 웹              | Next.js 16(App Router), React 19, TypeScript 7, Chakra UI 3, React Hook Form + Zod, Valtio, Recharts, next-intl, next-themes, react-icons                    |
 | 3D              | three.js(절차적 행성 셰이더, 지형 지도, 상품 렌더 스튜디오)                                                                                                  |
+| AI              | TensorFlow.js + BlazeFace(선글라스 가상 착용, 브라우저 안 얼굴 인식)                                                                                         |
 | 인증·DB         | Better Auth(이메일·비밀번호), PGlite + Drizzle ORM                                                                                                           |
 | 실시간          | Socket.IO, Aedes(MQTT 브로커), MQTT.js(브라우저 MQTT over WebSocket)                                                                                         |
 | 품질            | Biome(린트·서식, 접근성 규칙), Stylelint(CSS), Husky + lint-staged(커밋 전 검사), Steiger(FSD 구조), Bun test + Testing Library(happy-dom), Playwright + axe |
@@ -158,15 +160,16 @@ NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 
 ## 출처(서드파티 고지)
 
-| 자료                   | 저작자                     | 라이선스                     | 쓰는 곳                                                                                                                                                                                                         |
-| ---------------------- | -------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 01 로고(빨간 원형 "1") | 아는 디자이너(이름 비공개) | 선물로 받아 사용 허락을 받음 | 원본 `apps/web/scripts/brand/logo-original.jpg` → 흰 바탕·그림자를 걷어 낸 벡터 `public/brand/logo.svg`, `favicon.ico`, `icon.png`, `apple-icon.png`, OG·트위터 이미지(`bun run --filter @01/web brand`로 생성) |
-| Maven Pro              | Joe Prince                 | SIL Open Font License 1.1    | 영문·숫자 글꼴                                                                                                                                                                                                  |
-| Space Grotesk          | Florian Karsten            | SIL Open Font License 1.1    | 메인 제목·본문 글꼴(기본 라틴 글자만 남긴 부분 집합, `apps/web/src/shared/ui/font-files`)                                                                                                                       |
-| Inter                  | Rasmus Andersson           | SIL Open Font License 1.1    | 메인 보조 글꼴(기본 라틴 글자만 남긴 부분 집합, `apps/web/src/shared/ui/font-files`)                                                                                                                            |
-| 메인 장식 그래픽 5장   | LokAI(lokai.tech)          | 사용 허락을 받음             | `apps/web/public/images/elements/element-{4,5,6,7,9}.svg`, 메인 히어로·가로 스크롤 장식                                                                                                                         |
-| Oxanium                | Severin Meyer              | SIL Open Font License 1.1    | 이벤트 행성 지도 HUD 글꼴                                                                                                                                                                                       |
-| 엘리스 디지털배움체    | 엘리스                     | SIL Open Font License 1.1    | 한글 글꼴                                                                                                                                                                                                       |
-| 상품 이미지 48장       | 이 저장소(직접 모델링)     | 직접 제작                    | `public/products/*.webp`(three.js 렌더 스튜디오로 생성)                                                                                                                                                         |
+| 자료                     | 저작자                     | 라이선스                     | 쓰는 곳                                                                                                                                                                                                         |
+| ------------------------ | -------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 01 로고(빨간 원형 "1")   | 아는 디자이너(이름 비공개) | 선물로 받아 사용 허락을 받음 | 원본 `apps/web/scripts/brand/logo-original.jpg` → 흰 바탕·그림자를 걷어 낸 벡터 `public/brand/logo.svg`, `favicon.ico`, `icon.png`, `apple-icon.png`, OG·트위터 이미지(`bun run --filter @01/web brand`로 생성) |
+| Maven Pro                | Joe Prince                 | SIL Open Font License 1.1    | 영문·숫자 글꼴                                                                                                                                                                                                  |
+| Space Grotesk            | Florian Karsten            | SIL Open Font License 1.1    | 메인 제목·본문 글꼴(기본 라틴 글자만 남긴 부분 집합, `apps/web/src/shared/ui/font-files`)                                                                                                                       |
+| Inter                    | Rasmus Andersson           | SIL Open Font License 1.1    | 메인 보조 글꼴(기본 라틴 글자만 남긴 부분 집합, `apps/web/src/shared/ui/font-files`)                                                                                                                            |
+| 메인 장식 그래픽 5장     | LokAI(lokai.tech)          | 사용 허락을 받음             | `apps/web/public/images/elements/element-{4,5,6,7,9}.svg`, 메인 히어로·가로 스크롤 장식                                                                                                                         |
+| Oxanium                  | Severin Meyer              | SIL Open Font License 1.1    | 이벤트 행성 지도 HUD 글꼴                                                                                                                                                                                       |
+| 엘리스 디지털배움체      | 엘리스                     | SIL Open Font License 1.1    | 한글 글꼴                                                                                                                                                                                                       |
+| BlazeFace 얼굴 인식 모델 | Google(TensorFlow.js 모델) | Apache License 2.0           | 선글라스 가상 착용, `apps/web/public/models/blazeface/`(model.json·가중치 약 400KB)                                                                                                                             |
+| 상품 이미지 48장         | 이 저장소(직접 모델링)     | 직접 제작                    | `public/products/*.webp`(three.js 렌더 스튜디오로 생성)                                                                                                                                                         |
 
 행성·지형·별은 모두 셰이더와 잡음 함수로 그려 외부 텍스처가 없습니다.

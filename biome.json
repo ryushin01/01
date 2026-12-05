@@ -12,6 +12,7 @@
       "!**/.next",
       "!**/public/products",
       "!**/public/images",
+      "!**/public/models",
       "!**/*.gen.ts",
       "!**/drizzle/meta"
     ]

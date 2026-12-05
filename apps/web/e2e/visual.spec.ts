@@ -27,7 +27,8 @@ async function settle(page: Page) {
   await page.evaluate(() =>
     Promise.all(
       Array.from(document.images)
-        .filter((image) => !image.complete)
+        // 화면 밖의 지연 로딩 그림(메인의 카드·장식)은 기다리지 않는다.
+        .filter((image) => !image.complete && image.loading !== "lazy")
         .map(
           (image) => new Promise((done) => image.addEventListener("load", done, { once: true })),
         ),

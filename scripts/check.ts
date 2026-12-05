@@ -102,6 +102,7 @@ const PACKAGE_NAMES: Record<Workspace, string> = {
 function staticStage(affected: Workspace[]) {
   run(["bunx", "biome", "lint", "."]);
   run(["bunx", "biome", "format", "."]);
+  run(["bun", "run", "lint:css"]);
   if (affected.includes("apps/web")) run(["bun", "run", "lint:fsd"], WEB);
   run(["bunx", "tsc", "--noEmit", "-p", "scripts"]);
   for (const workspace of affected) {

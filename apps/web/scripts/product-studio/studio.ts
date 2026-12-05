@@ -133,46 +133,12 @@ function renderSpec(spec: RenderSpec, seed: number): string {
   return output.toDataURL("image/webp", 0.86);
 }
 
-/**
- * 지구 육지 마스크: NASA Blue Marble(퍼블릭 도메인)에서 바다(파란색이 우세한 화소)를 빼고
- * 육지를 흰색으로 칠한 작은 등장방형 PNG를 만든다. 인트로 지구의 점 배치에 쓴다.
- */
-async function makeLandmask(url: string, width: number): Promise<string> {
-  const image = new Image();
-  image.src = url;
-  await image.decode();
-  const height = width / 2;
-  const element = document.createElement("canvas");
-  element.width = width;
-  element.height = height;
-  const context = element.getContext("2d", { willReadFrequently: true });
-  if (!context) throw new Error("캔버스 없음");
-  context.drawImage(image, 0, 0, width, height);
-  const pixels = context.getImageData(0, 0, width, height);
-  const data = pixels.data;
-  for (let index = 0; index < data.length; index += 4) {
-    const r = data[index] ?? 0;
-    const g = data[index + 1] ?? 0;
-    const b = data[index + 2] ?? 0;
-    const water = b > r + 18 && b >= g - 6;
-    const value = water ? 0 : 255;
-    data[index] = value;
-    data[index + 1] = value;
-    data[index + 2] = value;
-    data[index + 3] = 255;
-  }
-  context.putImageData(pixels, 0, 0);
-  return element.toDataURL("image/png");
-}
-
 declare global {
   interface Window {
     renderProduct: (spec: RenderSpec, seed: number) => string;
-    makeLandmask: (url: string, width: number) => Promise<string>;
     studioReady: boolean;
   }
 }
 
 window.renderProduct = renderSpec;
-window.makeLandmask = makeLandmask;
 window.studioReady = true;

@@ -2,6 +2,23 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.3.1 - 2026-12-05
+
+### 추가
+
+- 커밋 전 검사: Husky + lint-staged가 바뀐 파일에 Biome(`biome check --write`)와 Stylelint(CSS)를 돌림(`prepare` 스크립트, `.git`이 없는 환경에서도 실패하지 않음)
+- Stylelint(`stylelint-config-standard`): `bun run lint:css`, `bun run check static`에 포함. 기존 CSS 모듈의 위반(색 표기·미디어 쿼리 범위 표기·선택자 순서·중복 선택자·deprecated `clip`)을 고침
+- 번들 분석: `@next/bundle-analyzer`를 `ANALYZE=true`일 때만 켬(`bun run analyze`, webpack 빌드, 결과 `apps/web/.next/analyze/`). 평소 빌드는 그대로
+- 문서: `SECURITY.md`(Security 탭 비공개 제보), `ROADMAP.md`, `DEPLOYMENT.md`, `docs/ARCHITECTURE.md`·`API.md`·`INTEGRATION.md`·`DESIGN_SYSTEM.md`·`RUNBOOK.md`, `docs/adr/001`, PR 템플릿
+
+### 변경
+
+- README 화면 표에 COURT ZERO 인트로와 새 메인 스크린샷, CI 배지를 `main` 기준으로, `docs/references.md`·`docs/development.md`·`AGENTS.md`의 옛 지구 인트로(Language Explorer) 설명을 지금 인트로·메인에 맞게 고침
+
+### 제거
+
+- 더는 쓰지 않는 지구 육지 마스크(`public/textures/earth-landmask.png`)와 이를 만들던 `products:render --landmask`, 바닥글·README 출처의 NASA Blue Marble 표기
+
 ## 1.3.0 - 2026-12-05
 
 ### 추가

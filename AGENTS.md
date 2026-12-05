@@ -1,13 +1,13 @@
 # 01 — 에이전트 작업 안내
 
-이 저장소의 규칙입니다. 자세한 내용은 `README.md`, `docs/development.md`, `docs/references.md`, `CHANGELOG.md`에 있습니다. `next dev`가 넣던 영어 안내 블록은 `apps/web/next.config.ts`의 `agentRules: false`로 꺼 두었습니다. Next.js 16은 학습 데이터와 API가 다를 수 있으니 코드를 쓰기 전에 `apps/web/node_modules/next/dist/docs/`의 안내를 읽고 지원 중단 안내를 따릅니다.
+이 저장소의 규칙입니다. 자세한 내용은 `README.md`, `docs/development.md`(개발), `docs/ARCHITECTURE.md`·`API.md`·`INTEGRATION.md`·`DESIGN_SYSTEM.md`, `DEPLOYMENT.md`·`docs/RUNBOOK.md`(배포·운영), `docs/references.md`, `CHANGELOG.md`에 있습니다. `next dev`가 넣던 영어 안내 블록은 `apps/web/next.config.ts`의 `agentRules: false`로 꺼 두었습니다. Next.js 16은 학습 데이터와 API가 다를 수 있으니 코드를 쓰기 전에 `apps/web/node_modules/next/dist/docs/`의 안내를 읽고 지원 중단 안내를 따릅니다.
 
 ## 1. 프로젝트 개요
 
 - 선글라스·슈트·넥타이·팔찌·반지·목걸이를 파는 가상 패션 쇼핑몰 01(제로원)입니다. 상품·주문·계정은 모두 가상입니다.
 - 화면 축: 인트로(`/`) · 쇼핑몰(`/shop`, 상품·장바구니·결제·주문) · 이벤트(`/event`) · 상담(`/consult`) · 추천(`/recommend`) · 관리(`/admin`)
 - 운영(공개 데모): https://01-ryushin01.vercel.app/ · 로그인 화면의 "손님으로 둘러보기"·"관리자로 둘러보기"
-- 화면 레퍼런스(사용 허락 받음): 인트로 Language Explorer, 이벤트 Astral Frontier, 메인 Window to Mars(`docs/references.md`)
+- 화면 레퍼런스(사용 허락 받음): 인트로 Jordan Brand Court Zero(COURT ZERO), 메인 `/` LokAI, 이벤트 Astral Frontier, 쇼핑몰 Window to Mars(`docs/references.md`)
 
 ## 2. 기술 스택과 구조
 
@@ -32,6 +32,8 @@
 | ---------------------- | ------------------------------------------------------------------------------------------------------- |
 | `bun run lint`         | Biome 린트(a11y 포함) + Steiger(FSD)                                                                    |
 | `bun run format:check` | Biome 서식                                                                                              |
+| `bun run lint:css`     | Stylelint(CSS 모듈)                                                                                     |
+| `bun run analyze`      | 번들 분석(`ANALYZE=true` webpack 빌드, `apps/web/.next/analyze/`)                                       |
 | `bun run typecheck`    | 워크스페이스마다 `tsc --noEmit`(웹은 `next typegen` 먼저)                                               |
 | `bun run test`         | Bun test: 단위·컴포넌트(happy-dom + Testing Library)·실시간 서버 통합                                   |
 | `bun run build`        | 웹 프로덕션 빌드                                                                                        |
@@ -43,6 +45,7 @@
 
 ## 5. 코드 스타일
 
+- 커밋 전에 Husky + lint-staged가 바뀐 파일에 Biome(`biome check --write`)와 Stylelint(CSS)를 돌립니다.
 - Biome(`biome.json`): 너비 100, 큰따옴표, 세미콜론, trailing comma all, import 정리. `emotion-registry.tsx`(Emotion이 만든 CSS)와 `shared/seo/json-ld-script.tsx`(이스케이프한 JSON-LD)만 `noDangerouslySetInnerHtml`을 끕니다.
 - TypeScript strict(`noUncheckedIndexedAccess` 포함). `any`·`as` 단언·`@ts-ignore`를 피하고, 외부 입력(폼·URL·저장소·소켓 메시지)은 zod로 검증합니다.
 - 접근성(WCAG 2.2·KWCAG 2.2): 네이티브 요소, 대비 4.5:1, `:focus-visible`, 조작 크기 24px 이상(주요 버튼 44px), 입력칸 레이블과 `aria-invalid`·`aria-describedby`, 오류 요약 `role="alert"`, 바뀌는 안내 `role="status"`, 본문 바로가기, 페이지별 `<title>`. 3D 캔버스는 장식으로 숨기고 같은 기능을 버튼·링크·목록으로 둡니다. "동작 줄이기"를 존중합니다.

@@ -30,7 +30,6 @@ export const ko = {
     footer: {
       credits: "출처",
       fonts: "글꼴: Maven Pro, Oxanium, 엘리스 디지털배움체(SIL OFL 1.1)",
-      earth: "지구 육지 모양: NASA Visible Earth Blue Marble(퍼블릭 도메인)",
       logo: "로고: 아는 디자이너가 선물로 준 로고(사용 허락)",
       images: "상품 이미지는 직접 만든 3D 렌더이며 실제 제품·브랜드와 관계없습니다.",
     },

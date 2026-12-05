@@ -10,7 +10,7 @@ function cssVars(palette: Partial<Palette>): Record<string, string> {
   return vars;
 }
 
-/** 화면별 테마(이벤트·인트로)가 기본(쇼핑몰) 색 변수를 덮어쓴다 */
+/** 화면별 테마(이벤트·메인)가 기본(쇼핑몰) 색 변수를 덮어쓴다 */
 const themeOverrides = Object.fromEntries(
   Object.entries(THEME_PALETTES).flatMap(([name, palette]) => [
     [`.dark [data-theme="${name}"]`, cssVars(palette.dark)],
@@ -21,7 +21,7 @@ const themeOverrides = Object.fromEntries(
 /**
  * 01 디자인 토큰.
  * - 기본은 쇼핑몰 테마(Window to Mars): 따뜻한 검정 바탕, 크림 글자, 화성 주황 강조.
- * - 이벤트(Astral Frontier)·인트로(Language Explorer)는 theme-palettes.ts의 팔레트로 덮어쓴다.
+ * - 이벤트(Astral Frontier)·메인 `/`는 theme-palettes.ts의 팔레트로 덮어쓴다.
  * - 글자 대비 4.5:1 이상은 axe(E2E)로 검사한다.
  */
 const config = defineConfig({

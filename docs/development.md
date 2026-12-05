@@ -49,12 +49,13 @@ Better Auth 이메일·비밀번호 로그인, Drizzle 어댑터, `nextCookies` 
 - 응답 규칙은 `packages/consult`의 `replyTo`(의도·카테고리·상황 키워드 → 답과 추천 상품)입니다. 서버와 브라우저 안 상담 봇이 같은 함수를 씁니다.
 - 웹(`_pages/consult/model`)은 `NEXT_PUBLIC_REALTIME_URL`·`NEXT_PUBLIC_MQTT_URL`이 있으면 그 방식을 고를 수 있게 하고, 3초 안에 연결되지 않으면 브라우저 안 상담 봇으로 바꾸고 안내합니다. 주소가 없으면 처음부터 브라우저 안 상담 봇입니다(공개 데모).
 
-## 3D 화면
+## 인트로·메인(`_pages/home`)과 3D 화면
 
-- 인트로(`_pages/intro`): NASA Blue Marble에서 만든 육지 마스크(`public/textures/earth-landmask.png`)로 피보나치 구 위 점 42,000개 가운데 육지만 남겨 점 지구를 그립니다. 2.4초 돈 뒤 2.2초 동안 서울(북위 37.57°, 동경 126.98°)이 정면에 오도록 돌고, 서울 근처 점이 주황색으로 바뀌며 표식이 뜬 뒤 버튼 레이어가 열립니다. "동작 줄이기"면 처음부터 착륙 상태입니다.
+- 인트로 COURT ZERO(`court-zero-intro.tsx`): 첫 방문에만 `/` 위에 뜨는 `role="dialog"`("01 시작 화면")입니다. 겹겹의 붉은 원 HUD, 가운데를 가르는 흰 선, COURT ZERO 글자, 육각 START 버튼이 Web Animations·CSS로 그려지고 약 4초 뒤 48개 조각이 흩어지며 메인이 드러납니다. START·`연출 건너뛰기`·`01 소개`·Escape로 바로 넘어갈 수 있고, 같은 탭에서는 한 번만 보입니다(`sessionStorage`의 `zero1-intro`). "동작 줄이기"에서는 건너뜁니다.
+- 메인 `/`(`home-page.tsx`): LokAI 구성입니다. 큰 제목, 끌고 크기를 바꾸는 상담 창(`hero-chat.tsx`, 자동 대화), 마우스를 따라 켜지는 격자 조각(`grid-hover.tsx`), 부드러운 스크롤(Lenis), 카테고리 카드 6장, 추천 상품 3점, 바닥 메뉴. 쇼핑몰·이벤트·상담·추천·관리로 가는 진입이 메뉴·히어로·카드·바닥 메뉴에 있습니다. 장식 SVG 5장(`public/images/elements`)과 글꼴(Space Grotesk·Inter)은 저장소 안에 있습니다. 스타일은 CSS 모듈이고 Stylelint가 검사합니다. 이 두 화면은 three.js를 쓰지 않습니다.
 - 쇼핑몰(`_pages/shop`): 행성 01(절차적 셰이더)과 궤도선의 첫 화면, 잡음·크레이터·협곡으로 만든 지형 지도. 끌기·휠·방향키·+/−로 움직이고, 착륙 지점 표식은 실제 `<button>`입니다.
 - 이벤트(`_pages/event`): 220vh 구간을 스크롤하는 동안 카메라가 물러나며 행성 지도가 열립니다(진행도 65% 이후에만 행성을 고를 수 있음). 행성 단추는 실제 링크이고 Tab으로 고를 수 있습니다. 아래에 3D 없이 쓰는 행성 목록이 늘 있습니다.
-- WebGL이 없으면 세 화면 모두 정적인 화면과 목록을 보여 줍니다.
+- WebGL이 없으면 쇼핑몰·이벤트 화면은 정적인 화면과 목록을 보여 줍니다.
 
 ## 상품 렌더 스튜디오
 
@@ -66,7 +67,11 @@ Better Auth 이메일·비밀번호 로그인, Drizzle 어댑터, `nextCookies` 
 - 반지: 회전체(컴포트 핏 밴드·돔), 시그넷 면, 스톤(투과·굴절), 트위스트, 스택
 - 조명: RoomEnvironment 반사 + 왼쪽 위 주광(VSM 부드러운 그림자) + 보조광, 따뜻한 회색 배경지
 
-`--landmask <등장방형 지구 이미지>`로 지구 육지 마스크를 다시 만들 수 있습니다.
+## 개발 도구
+
+- 커밋 전 검사: Husky(`.husky/pre-commit`) → lint-staged가 바뀐 파일에만 `biome check --write`를, CSS에는 `stylelint --fix`를 돌립니다. `bun install`의 `prepare` 스크립트가 설치하며(`husky || true`) CI 등 `.git`이 없는 환경에서도 실패하지 않습니다. `--no-verify`로 우회하지 않습니다.
+- Stylelint(`stylelint.config.mjs`, `stylelint-config-standard`): `bun run lint:css`(`--fix`는 `lint:css:fix`). CSS 모듈 클래스 이름은 카멜케이스를 쓰므로 클래스·키프레임 이름 패턴과 `:global`만 설정에서 조정했습니다.
+- 번들 분석: `bun run analyze`가 webpack 빌드로 `@next/bundle-analyzer`를 켜(`ANALYZE=true`일 때만) `apps/web/.next/analyze/{client,nodejs,edge}.html`을 만듭니다. 기본 빌드(Turbopack)에는 영향이 없습니다. Turbopack 번들을 보려면 `bunx next analyze`도 쓸 수 있습니다.
 
 ## 접근성
 

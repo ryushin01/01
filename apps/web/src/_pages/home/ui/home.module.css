@@ -325,7 +325,7 @@
 
 .page .hero h1 {
   position: relative;
-  font-size: clamp(6rem, 30vw, 36vw);
+  font-size: clamp(6rem, min(30vw, 40vh), 36vw);
   letter-spacing: -0.02em;
   line-height: 0.9;
 }

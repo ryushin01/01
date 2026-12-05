@@ -16,6 +16,7 @@ import {
 import { siteUrl } from "@/shared/config/index.server";
 import { JsonLdScript, pageMetadata, productJsonLd } from "@/shared/seo";
 import { AddToCart } from "./add-to-cart";
+import { TryOn } from "./try-on";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -125,6 +126,9 @@ export async function ProductPage({ params }: Props) {
             <dd />
           </Box>
           <AddToCart slug={product.slug} name={name} disabled={product.stock === 0} />
+          {product.render.kind === "sunglasses" ? (
+            <TryOn spec={product.render} name={name} />
+          ) : null}
         </Stack>
       </Grid>
       <Stack as="section" aria-labelledby="pairs-title" gap="5">

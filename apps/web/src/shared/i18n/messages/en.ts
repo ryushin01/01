@@ -228,6 +228,20 @@ export const en: Messages = {
     },
     imageAlt: "{name} product image (3D render)",
     goCart: "View cart",
+    tryOn: {
+      title: "Try them on with your camera",
+      privacy:
+        "We ask for camera access only when you press the button. Video stays on this device and is never sent or saved.",
+      start: "Turn on camera and try on",
+      stop: "Turn off camera",
+      preview: "Camera preview",
+      loading: "Preparing the camera and face detection model.",
+      searching: "Center your face in the frame.",
+      found: "Now wearing {name}.",
+      denied:
+        "Camera access was blocked. Allow the camera in your browser settings to try them on.",
+      error: "Could not start the camera. Check that a camera is connected.",
+    },
   },
   cart: {
     title: "Cart",

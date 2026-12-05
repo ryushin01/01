@@ -1,0 +1,37 @@
+// 번들 예산. 선글라스 가상 착용(TensorFlow.js·BlazeFace)은 착용 버튼을 누른 뒤에만 받으므로
+// 전체 예산에서 빼고 따로 잰다. 빌드마다 조각 이름이 바뀌어, 모델 주소가 든 조각과
+// 그 조각이 동적으로 부르는 조각을 찾아 묶는다.
+import { readdirSync, readFileSync } from "node:fs";
+
+const DIR = ".next/static/chunks";
+const read = (name) => readFileSync(`${DIR}/${name}`, "utf8");
+const chunks = (() => {
+  try {
+    return readdirSync(DIR).filter((name) => name.endsWith(".js"));
+  } catch {
+    return [];
+  }
+})();
+const entry = chunks.find((name) => read(name).includes("/models/blazeface/model.json"));
+const tryOn = entry
+  ? [entry, ...new Set(read(entry).match(/(?<=static\/chunks\/)[\w-]+\.js/g) ?? [])]
+  : [];
+
+export default [
+  {
+    name: "클라이언트 JS 전체(brotli, 가상 착용 조각 제외)",
+    path: [`${DIR}/**/*.js`, ...tryOn.map((name) => `!${DIR}/${name}`)],
+    limit: "665 kB",
+  },
+  {
+    name: "선글라스 가상 착용(TensorFlow.js·BlazeFace 조각, 버튼을 누른 뒤에만)",
+    path: tryOn.map((name) => `${DIR}/${name}`),
+    limit: "145 kB",
+  },
+  {
+    name: "글꼴·정적 미디어 전체(원본)",
+    path: ".next/static/media/*",
+    brotli: false,
+    limit: "1.7 MB",
+  },
+];

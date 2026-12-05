@@ -1,44 +1,62 @@
 import { expect, test } from "@playwright/test";
-import { collectPageErrors, demoLogin } from "./helpers";
+import { collectPageErrors, demoLogin, skipIntro } from "./helpers";
 
-test("인트로: 지구가 대한민국에 멈춘 뒤 쇼핑몰·이벤트 버튼이 나온다", async ({ page }) => {
+test("인트로: COURT ZERO가 끝나면 메인이 드러나고 쇼핑몰로 들어간다", async ({ page }) => {
   const errors = collectPageErrors(page);
   await page.goto("/");
-  await expect(
-    page.getByRole("heading", { level: 1, name: "01이 지구에 내려앉는 곳" }),
-  ).toBeVisible();
-  await expect(page.getByText("착륙 지점 · 대한민국 서울")).toBeVisible({ timeout: 15_000 });
-  const enter = page.getByRole("navigation", { name: "들어가기" });
-  const shop = enter.getByRole("link", { name: /쇼핑몰/ });
-  const event = enter.getByRole("link", { name: /이벤트/ });
-  await expect(shop).toBeVisible();
-  await expect(event).toBeVisible();
-  // 왼쪽은 쇼핑몰, 오른쪽은 이벤트
-  const shopBox = await shop.boundingBox();
-  const eventBox = await event.boundingBox();
-  expect(shopBox && eventBox && shopBox.x < eventBox.x).toBe(true);
-  await shop.click();
+  const intro = page.getByRole("dialog", { name: "01 시작 화면" });
+  await expect(intro).toBeVisible();
+  await expect(intro.getByRole("heading", { name: "COURT ZERO" })).toBeVisible();
+  // 약 4초 연출 뒤 조각이 흩어지며 자동으로 메인으로 넘어간다.
+  await expect(intro).toBeHidden({ timeout: 15_000 });
+  await expect(page.getByRole("heading", { level: 1, name: "01" })).toBeVisible();
+  await page.getByRole("link", { name: "쇼핑몰 둘러보기" }).first().click();
   await expect(page).toHaveURL(/\/shop$/);
   expect(errors).toEqual([]);
 });
 
-test("인트로: 연출 건너뛰기로 바로 버튼을 쓸 수 있다", async ({ page }) => {
+test("인트로: 연출 건너뛰기로 바로 메인을 쓰고, 다시 오면 인트로가 없다", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "연출 건너뛰기" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await page
-    .getByRole("navigation", { name: "들어가기" })
-    .getByRole("link", { name: /이벤트/ })
+    .getByRole("navigation", { name: "주 메뉴" })
+    .getByRole("link", { name: "이벤트" })
     .click();
   await expect(page).toHaveURL(/\/event$/);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "01" })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
-test("인트로: 검색창에서 상품을 찾아 상세로 간다", async ({ page }) => {
+test("메인: 모든 화면 축으로 가는 진입이 있다", async ({ page }) => {
+  await skipIntro(page);
   await page.goto("/");
-  await page.getByRole("searchbox", { name: "상품·카테고리 검색" }).fill("넥타이");
-  await expect(page.getByRole("status").filter({ hasText: /검색 결과 \d+개/ })).toBeAttached();
-  const first = page.getByRole("list").getByRole("link").first();
-  await first.click();
-  await expect(page).toHaveURL(/\/shop\/products\//);
+  const menu = page.getByRole("navigation", { name: "주 메뉴" });
+  await expect(menu.getByRole("link", { name: "쇼핑몰" })).toHaveAttribute("href", "/shop");
+  await expect(menu.getByRole("link", { name: "이벤트" })).toHaveAttribute("href", "/event");
+  await expect(menu.getByRole("link", { name: "상담" })).toHaveAttribute("href", "/consult");
+  const footer = page.getByRole("navigation", { name: "바닥 메뉴" });
+  for (const [name, href] of [
+    ["쇼핑몰", "/shop"],
+    ["이벤트", "/event"],
+    ["상담", "/consult"],
+    ["추천", "/recommend"],
+    ["관리", "/admin"],
+  ] as const) {
+    await expect(footer.getByRole("link", { name })).toHaveAttribute("href", href);
+  }
+  // 카테고리 카드와 추천 상품도 안쪽 화면으로 이어진다.
+  await expect(page.getByRole("link", { name: "넥타이" })).toHaveAttribute(
+    "href",
+    "/shop/category/ties",
+  );
+  await expect(page.getByRole("link", { name: /상품 보기.*메리디안 네이비 슈트/ })).toHaveAttribute(
+    "href",
+    "/shop/products/meridian-navy-suit",
+  );
+  await page.getByRole("link", { name: "맞춤 추천 받기" }).click();
+  await expect(page).toHaveURL(/\/recommend$/);
 });
 
 test("쇼핑몰 지도: 착륙 지점을 고르면 그 구역 상품이 보인다", async ({ page }) => {

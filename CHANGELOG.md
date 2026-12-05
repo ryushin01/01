@@ -2,6 +2,20 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.3.0 - 2026-12-05
+
+### 추가
+
+- 첫 방문 인트로 COURT ZERO: Jordan Brand "Court Zero"(2016) 시작 화면을 그대로 옮김. 겹겹의 붉은 원 HUD가 그려지고 흰 선이 가운데를 가르며 COURT ZERO 글자와 육각 START 버튼이 나옴. 약 4초 뒤 48개 조각이 흩어지며 메인이 드러남. START·`연출 건너뛰기`·`01 소개`·Escape로 바로 넘어갈 수 있고, 같은 탭에서는 한 번만 보이며(`sessionStorage`) 동작 줄이기에서는 건너뜀
+- 메인 `/`를 LokAI(lokai.tech/en) 구성으로 새로 만듦: 큰 제목과 픽셀 장식, 끌고 크기를 바꾸는 상담 창(자동 대화), 마우스를 따라 켜지는 격자 조각, 마우스 커서, 부드러운 스크롤(Lenis), 가로로 흐르는 큰 제목, 겹쳐 쌓이며 흐려지는 카테고리 카드 6장, 줄 단위 등장, 가운데가 강조된 추천 상품 3점, 상담·추천 진입, 페이지 뒤에서 드러나는 바닥 메뉴. 쇼핑몰·이벤트·상담·추천·관리로 가는 진입은 메뉴·히어로·카드·추천 상품·바닥 메뉴에 둠
+- 의존성: `gsap`(ScrollTrigger·SplitText), `lenis`. 글꼴 Space Grotesk·Inter, LokAI 장식 SVG 5장을 저장소에 포함(오프라인 그대로)
+- 단위 테스트(인트로 동작)와 E2E(인트로 자동 이동·건너뛰기·Escape·동작 줄이기·오프라인·axe, 메인의 모든 화면 축 진입)
+
+### 변경
+
+- `/`의 지구 인트로(three.js)와 상품 검색창을 걷어 냄(`_pages/intro` → `_pages/home`). 시각 회귀 기준 이름 `intro` → `home`
+- 보조 글자색을 레퍼런스보다 조금 진하게 써서 글자 대비 4.5:1을 맞춤
+
 ## 1.2.2 - 2026-11-27
 
 ### 추가

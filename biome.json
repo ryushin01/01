@@ -11,6 +11,7 @@
       "!**/node_modules",
       "!**/.next",
       "!**/public/products",
+      "!**/public/images",
       "!**/*.gen.ts",
       "!**/drizzle/meta"
     ]

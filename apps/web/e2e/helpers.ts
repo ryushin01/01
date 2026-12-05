@@ -39,3 +39,8 @@ export function collectPageErrors(page: Page): string[] {
   page.on("pageerror", (error) => errors.push(String(error)));
   return errors;
 }
+
+/** 첫 방문 인트로(COURT ZERO)를 이미 본 상태로 시작한다(메인 화면만 검사할 때). */
+export async function skipIntro(page: Page) {
+  await page.addInitScript(() => sessionStorage.setItem("zero1-intro", "1"));
+}

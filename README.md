@@ -1,11 +1,11 @@
 # 01 (제로원) - 궤도 위의 패션 편집숍
 
 [![CI](https://github.com/ryushin01/01/actions/workflows/ci.yml/badge.svg)](https://github.com/ryushin01/01/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.2.2-e0692a)
+![version](https://img.shields.io/badge/version-1.3.0-e0692a)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 ![Bun](https://img.shields.io/badge/Bun-1.4-f9f1e1?logo=bun&logoColor=black)
 
-선글라스·슈트·넥타이·팔찌·반지·목걸이를 파는 가상의 패션 쇼핑몰입니다. 점으로 그린 지구가 대한민국에 멈추는 인트로, 행성 지형을 탐사하는 지도형 메인, 휠을 내리면 열리는 행성 이벤트, 실시간 상담(Socket.IO·MQTT), 시험 결제, 스타일 추천, 관리 대시보드까지 한 저장소(Bun workspaces)에 담았습니다.
+선글라스·슈트·넥타이·팔찌·반지·목걸이를 파는 가상의 패션 쇼핑몰입니다. 붉은 HUD 원이 그려지는 첫 방문 인트로(COURT ZERO)와 스크롤로 펼쳐지는 메인, 휠을 내리면 열리는 행성 이벤트, 실시간 상담(Socket.IO·MQTT), 시험 결제, 스타일 추천, 관리 대시보드까지 한 저장소(Bun workspaces)에 담았습니다.
 
 **[데모 바로 보기](https://01-ryushin01.vercel.app/)** · 로그인 화면에서 **손님으로 둘러보기** 또는 **관리자로 둘러보기**를 누르면 가입 없이 들어갑니다.
 
@@ -35,15 +35,15 @@
 
 ## 데모 둘러보기
 
-| 화면 축   | 주소                   | 들어가는 방법                                                |
-| --------- | ---------------------- | ------------------------------------------------------------ |
-| 인트로    | `/`                    | 바로 열림. 연출이 끝나면 왼쪽 **쇼핑몰**, 오른쪽 **이벤트**  |
-| 쇼핑몰    | `/shop`                | **행성 탐사** → 지도에서 착륙 지점 고르기                    |
-| 이벤트    | `/event`               | 휠을 내려 행성 지도 열기 → 행성 누르기 → `/event/<카테고리>` |
-| 상담      | `/consult`             | 메시지를 보내거나 자주 묻는 질문 누르기                      |
-| 추천      | `/recommend`           | 자리·스타일·예산 고르기                                      |
-| 결제·주문 | `/checkout`, `/orders` | `/login`에서 **손님으로 둘러보기**                           |
-| 관리      | `/admin`               | `/login`에서 **관리자로 둘러보기**                           |
+| 화면 축   | 주소                   | 들어가는 방법                                                                                           |
+| --------- | ---------------------- | ------------------------------------------------------------------------------------------------------- |
+| 메인      | `/`                    | 첫 방문은 COURT ZERO 인트로(약 4초, 건너뛰기 가능) 뒤 메인. 메뉴·카드·바닥 메뉴로 모든 화면 축에 들어감 |
+| 쇼핑몰    | `/shop`                | **행성 탐사** → 지도에서 착륙 지점 고르기                                                               |
+| 이벤트    | `/event`               | 휠을 내려 행성 지도 열기 → 행성 누르기 → `/event/<카테고리>`                                            |
+| 상담      | `/consult`             | 메시지를 보내거나 자주 묻는 질문 누르기                                                                 |
+| 추천      | `/recommend`           | 자리·스타일·예산 고르기                                                                                 |
+| 결제·주문 | `/checkout`, `/orders` | `/login`에서 **손님으로 둘러보기**                                                                      |
+| 관리      | `/admin`               | `/login`에서 **관리자로 둘러보기**                                                                      |
 
 - 시험 결제: 승인 `4242 4242 4242 4242`, 거절 `4000 0000 0000 0002`, 유효기간은 미래 날짜, CVC는 아무 세 자리. 계좌이체·간편결제는 늘 승인됩니다.
 - 데이터 초기화: 데모는 서버 메모리의 PGlite에 시드(가상 손님 10명, 지난 30일 주문 72건)를 넣고 시작합니다. 서버가 다시 시작되면 처음 상태로 돌아갑니다(화면 위 데모 안내에 적혀 있음).
@@ -130,9 +130,10 @@ NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 
 ## 디자인 레퍼런스
 
-화면 구성·연출·인터랙션·색감은 아래 사이트를 사용 허락을 받고 참고해 직접 구현했습니다. 사이트의 코드·이미지·영상·글꼴 파일은 가져오지 않았습니다.
+화면 구성·연출·인터랙션·색감은 아래 사이트를 사용 허락을 받고 참고해 직접 구현했습니다. LokAI 메인의 장식 그래픽(SVG 5장)과 글꼴(Space Grotesk·Inter)은 그대로 받아 저장소에 넣었고, 나머지 사이트는 코드·이미지·영상·글꼴 파일을 가져오지 않았습니다.
 
-- 인트로: [Google Research Language Explorer](https://sites.research.google/languages/language-explorer)
+- 인트로: [Jordan Brand Court Zero](https://www.cssdesignawards.com/sites/jordan-brand-court-zero/29021/) 시작 화면(COURT ZERO)
+- 메인: [LokAI](https://lokai.tech/en)
 - 이벤트: [Astral Frontier](https://theastralfrontier.com/) ([CSS Design Awards](https://www.cssdesignawards.com/sites/astral-frontier/47074/))
 - 쇼핑몰 메인: [Window to Mars](https://www.windowtomars.com/)
 
@@ -143,6 +144,9 @@ NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 | 01 로고(빨간 원형 "1") | 아는 디자이너(이름 비공개)                                                                                                                                                                                          | 선물로 받아 사용 허락을 받음 | 원본 `apps/web/scripts/brand/logo-original.jpg` → 흰 바탕·그림자를 걷어 낸 벡터 `public/brand/logo.svg`, `favicon.ico`, `icon.png`, `apple-icon.png`, OG·트위터 이미지(`bun run --filter @01/web brand`로 생성) |
 | 지구 육지 마스크       | NASA Visible Earth "Blue Marble: Land Surface, Shallow Water, and Shaded Topography"([원본](https://visibleearth.nasa.gov/images/57752), [Wikimedia](https://commons.wikimedia.org/wiki/File:Blue_Marble_2002.png)) | 퍼블릭 도메인                | `public/textures/earth-landmask.png`(바다를 지운 720×360 흑백 마스크로 다시 만듦)                                                                                                                               |
 | Maven Pro              | Joe Prince                                                                                                                                                                                                          | SIL Open Font License 1.1    | 영문·숫자 글꼴                                                                                                                                                                                                  |
+| Space Grotesk          | Florian Karsten                                                                                                                                                                                                     | SIL Open Font License 1.1    | 메인 제목·본문 글꼴(기본 라틴 글자만 남긴 부분 집합, `apps/web/src/shared/ui/font-files`)                                                                                                                       |
+| Inter                  | Rasmus Andersson                                                                                                                                                                                                    | SIL Open Font License 1.1    | 메인 보조 글꼴(기본 라틴 글자만 남긴 부분 집합, `apps/web/src/shared/ui/font-files`)                                                                                                                            |
+| 메인 장식 그래픽 5장   | LokAI(lokai.tech)                                                                                                                                                                                                   | 사용 허락을 받음             | `apps/web/public/images/elements/element-{4,5,6,7,9}.svg`, 메인 히어로·가로 스크롤 장식                                                                                                                         |
 | Oxanium                | Severin Meyer                                                                                                                                                                                                       | SIL Open Font License 1.1    | 이벤트 행성 지도 HUD 글꼴                                                                                                                                                                                       |
 | 엘리스 디지털배움체    | 엘리스                                                                                                                                                                                                              | SIL Open Font License 1.1    | 한글 글꼴                                                                                                                                                                                                       |
 | 상품 이미지 48장       | 이 저장소(직접 모델링)                                                                                                                                                                                              | 직접 제작                    | `public/products/*.webp`(three.js 렌더 스튜디오로 생성)                                                                                                                                                         |

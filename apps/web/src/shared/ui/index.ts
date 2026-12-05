@@ -1,4 +1,4 @@
-export { elice, mavenPro, oxanium } from "./fonts";
+export { elice, inter, mavenPro, oxanium, spaceGrotesk } from "./fonts";
 export { HudFrame } from "./hud-frame";
 export { Logo } from "./logo";
 export { UiProvider } from "./provider";

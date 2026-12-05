@@ -7,7 +7,7 @@ import { expect, type Page, test } from "@playwright/test";
  * - 데모 관리 화면은 시드가 "지난 30일" 기준이라 날마다 바뀌므로 넣지 않는다.
  */
 const SCREENS = [
-  { name: "intro", path: "/" },
+  { name: "home", path: "/" },
   { name: "shop", path: "/shop" },
   { name: "category-suits", path: "/shop/category/suits" },
   { name: "product-suit", path: "/shop/products/meridian-navy-suit" },

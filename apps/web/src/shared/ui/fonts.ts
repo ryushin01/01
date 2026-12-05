@@ -29,3 +29,21 @@ export const oxanium = localFont({
   display: "swap",
   preload: false,
 });
+
+/** 메인 화면 제목·본문: Space Grotesk(가변 400–700, 기본 라틴 글자만 남긴 부분 집합, SIL OFL 1.1) */
+export const spaceGrotesk = localFont({
+  src: "./font-files/SpaceGrotesk-latin-var.woff2",
+  weight: "400 700",
+  variable: "--font-space-grotesk",
+  display: "swap",
+  preload: false,
+});
+
+/** 메인 화면 보조 글자: Inter(가변 400–600, 기본 라틴 글자만 남긴 부분 집합, SIL OFL 1.1) */
+export const inter = localFont({
+  src: "./font-files/Inter-latin-var.woff2",
+  weight: "400 600",
+  variable: "--font-inter",
+  display: "swap",
+  preload: false,
+});

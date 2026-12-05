@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { collectPageErrors, demoLogin, expectNoAxeViolations } from "./helpers";
+import { collectPageErrors, demoLogin, expectNoAxeViolations, skipIntro } from "./helpers";
 
 /**
  * 오프라인 검사: localhost(배포본 검사는 그 주소) 밖으로 나가는 요청을 모두 끊어도 모든 라우트·주요 상태가 내용과 함께 뜬다.
@@ -62,7 +62,7 @@ const CATEGORY_PRODUCTS = [
 ] as const;
 
 const PUBLIC_SCREENS: Screen[] = [
-  { path: "/", text: "01이 지구에 내려앉는 곳" },
+  { path: "/", text: "쇼핑몰 둘러보기" },
   { path: "/shop", text: "01 행성 지도" },
   ...CATEGORY_PRODUCTS.flatMap(([category, slug, name]): Screen[] => [
     { path: `/shop/category/${category}`, text: name },
@@ -83,6 +83,7 @@ for (const screen of PUBLIC_SCREENS) {
   test(`오프라인: ${screen.path}`, async ({ page }) => {
     const external = blockExternal(page);
     const errors = collectPageErrors(page);
+    if (screen.path === "/") await skipIntro(page);
     await page.goto(screen.path);
     await expect(page.locator("main").first()).toBeVisible();
     await expect(page.getByText(screen.text).first()).toBeVisible();
@@ -93,14 +94,13 @@ for (const screen of PUBLIC_SCREENS) {
   });
 }
 
-test("오프라인: 인트로 지구가 착륙하면 쇼핑몰·이벤트 버튼이 나온다", async ({ page }) => {
+test("오프라인: 인트로(COURT ZERO)가 끝나면 메인이 바깥 요청 없이 뜬다", async ({ page }) => {
   const external = blockExternal(page);
   await page.goto("/");
-  // 연출(약 5초)이 끝나면 착륙 상태가 된다. 건너뛰기 버튼은 연출 중에만 있어 누르지 않고 기다린다.
-  await expect(page.getByText("착륙 지점 · 대한민국 서울")).toBeVisible({ timeout: 20_000 });
-  const enter = page.getByRole("navigation", { name: "들어가기" });
-  await expect(enter.getByRole("link", { name: /쇼핑몰/ })).toBeVisible();
-  await expect(enter.getByRole("link", { name: /이벤트/ })).toBeVisible();
+  const intro = page.getByRole("dialog", { name: "01 시작 화면" });
+  await expect(intro).toBeVisible();
+  await expect(intro).toBeHidden({ timeout: 20_000 });
+  await expect(page.getByRole("link", { name: "쇼핑몰 둘러보기" }).first()).toBeVisible();
   await expectSettled(page);
   await expectNoAxeViolations(page);
   expect(external).toEqual([]);

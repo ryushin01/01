@@ -62,7 +62,7 @@
 
 ## 7. 배포·릴리스
 
-- Cloudflare Pages 프로젝트 `01-shop-ryushin01`(정적 사이트). 병합 뒤 `main`을 받아 이 Mac에서 `bun run deploy`(= `BETTER_AUTH_URL=https://01-shop-ryushin01.pages.dev`로 정적 빌드 → `wrangler pages deploy out --branch main`, OAuth 로그인). 저장소에 Cloudflare 시크릿이 없어 배포 워크플로는 없습니다. 보안 헤더는 빌드가 만든 `out/_headers`, 주문 번호 주소는 `out/_redirects`입니다. 2026-12-06 Vercel 팀 일시 중지로 옮겼습니다(옛 `01-ryushin01.vercel.app`).
+- Cloudflare Pages 프로젝트 `01-shop-ryushin01`(정적 사이트). `main`에 병합되면 `.github/workflows/deploy.yml`이 `bun run deploy`(= `BETTER_AUTH_URL=https://01-shop-ryushin01.pages.dev`로 정적 빌드 → `wrangler pages deploy out --branch main`)로 올립니다(저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`, 없으면 건너뜀). 이 Mac에서도 같은 명령으로 올릴 수 있습니다(wrangler OAuth). 보안 헤더는 빌드가 만든 `out/_headers`, 주문 번호 주소는 `out/_redirects`입니다. 2026-12-06 Vercel 팀 일시 중지로 옮겼습니다(옛 `01-ryushin01.vercel.app`).
 - 공개 데모는 서버가 없어 상담은 브라우저 안 상담 봇입니다. 실시간 서버를 따로 띄우면 두 `NEXT_PUBLIC_*` 주소만 넣으면 됩니다.
 - 배포 뒤 운영 주소가 200이고 보안 헤더가 붙는지, `E2E_BASE_URL=https://01-shop-ryushin01.pages.dev bunx playwright test --project=offline`이 통과하는지 확인합니다.
 - 릴리스: 병합 뒤 태그·GitHub 릴리스 `vX.Y.Z`(제목도 같음), 대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG의 해당 절. 그 뒤 `bash ~/Documents/Archive/Backup/backup.sh`, 보관함 `01 v1.0.0 고도화 계획.md`에 진행 기록, 소개가 바뀌면 프로필 `ryushin01/ryushin01` README 표 갱신.

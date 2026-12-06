@@ -101,7 +101,7 @@
 | 인증·DB         | 공개 데모: 브라우저 데모 DB(Valtio + localStorage). 서버 모드: Better Auth(이메일·비밀번호), PGlite + Drizzle ORM                                            |
 | 실시간          | Socket.IO, Aedes(MQTT 브로커), MQTT.js(브라우저 MQTT over WebSocket)                                                                                         |
 | 품질            | Biome(린트·서식, 접근성 규칙), Stylelint(CSS), Husky + lint-staged(커밋 전 검사), Steiger(FSD 구조), Bun test + Testing Library(happy-dom), Playwright + axe |
-| 글꼴            | 쇼핑몰 Chakra Petch(영문)·구름 산스(한글), 관리 Albert Sans(영문)·엘리스 디지털배움체(한글), Oxanium(이벤트 HUD)                                                  |
+| 글꼴            | 쇼핑몰 Chakra Petch(영문)·구름 산스(한글), 관리 Albert Sans(영문)·엘리스 디지털배움체(한글), Oxanium(이벤트 HUD)                                             |
 
 ## 실행 방법
 
@@ -174,16 +174,16 @@ NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 
 ## 출처(서드파티 고지)
 
-| 자료                     | 저작자                     | 라이선스                                   | 쓰는 곳                                                                                                                                                                                                         |
-| ------------------------ | -------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 01 로고(빨간 원형 "1")   | 아는 디자이너(이름 비공개) | 선물로 받아 사용 허락을 받음               | 원본 `apps/web/scripts/brand/logo-original.jpg` → 흰 바탕·그림자를 걷어 낸 벡터 `public/brand/logo.svg`, `favicon.ico`, `icon.png`, `apple-icon.png`, OG·트위터 이미지(`bun run --filter @01/web brand`로 생성) |
-| Chakra Petch             | Cadson Demak               | SIL Open Font License 1.1                  | 쇼핑몰·인트로·메인 영문·숫자 글꼴(라틴 400–700, `apps/web/src/shared/ui/font-files`)                                                                                                                            |     |
-| 메인 장식 그래픽 5장     | LokAI(lokai.tech)          | 사용 허락을 받음                           | `apps/web/public/images/elements/element-{4,5,6,7,9}.svg`, 메인 히어로·가로 스크롤 장식                                                                                                                         |
-| Oxanium                  | Severin Meyer              | SIL Open Font License 1.1                  | 이벤트 행성 지도 HUD 글꼴                                                                                                                                                                                       |
-| 구름 산스                | 구름(goorm)                | SIL Open Font License 1.1                  | 쇼핑몰·인트로·메인 한글 글꼴(눈누 웹폰트 파일)                                                                                                                                                                  |
-| Albert Sans              | Andreas Hirsch 외          | SIL Open Font License 1.1                  | 관리(`/admin`) 영문·숫자 글꼴(가변, 라틴)                                                                                                                                                                       |
-| 엘리스 디지털배움체      | 엘리스                     | SIL Open Font License 1.1    | 관리(`/admin`) 한글 글꼴(`apps/web/src/shared/ui/font-files`) |
-| BlazeFace 얼굴 인식 모델 | Google(TensorFlow.js 모델) | Apache License 2.0                         | 선글라스 가상 착용, `apps/web/public/models/blazeface/`(model.json·가중치 약 400KB)                                                                                                                             |
-| 상품 이미지 48장         | 이 저장소(직접 모델링)     | 직접 제작                                  | `public/products/*.webp`(three.js 렌더 스튜디오로 생성)                                                                                                                                                         |
+| 자료                     | 저작자                     | 라이선스                     | 쓰는 곳                                                                                                                                                                                                         |
+| ------------------------ | -------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 01 로고(빨간 원형 "1")   | 아는 디자이너(이름 비공개) | 선물로 받아 사용 허락을 받음 | 원본 `apps/web/scripts/brand/logo-original.jpg` → 흰 바탕·그림자를 걷어 낸 벡터 `public/brand/logo.svg`, `favicon.ico`, `icon.png`, `apple-icon.png`, OG·트위터 이미지(`bun run --filter @01/web brand`로 생성) |
+| Chakra Petch             | Cadson Demak               | SIL Open Font License 1.1    | 쇼핑몰·인트로·메인 영문·숫자 글꼴(라틴 400–700, `apps/web/src/shared/ui/font-files`)                                                                                                                            |     |
+| 메인 장식 그래픽 5장     | LokAI(lokai.tech)          | 사용 허락을 받음             | `apps/web/public/images/elements/element-{4,5,6,7,9}.svg`, 메인 히어로·가로 스크롤 장식                                                                                                                         |
+| Oxanium                  | Severin Meyer              | SIL Open Font License 1.1    | 이벤트 행성 지도 HUD 글꼴                                                                                                                                                                                       |
+| 구름 산스                | 구름(goorm)                | SIL Open Font License 1.1    | 쇼핑몰·인트로·메인 한글 글꼴(눈누 웹폰트 파일)                                                                                                                                                                  |
+| Albert Sans              | Andreas Hirsch 외          | SIL Open Font License 1.1    | 관리(`/admin`) 영문·숫자 글꼴(가변, 라틴)                                                                                                                                                                       |
+| 엘리스 디지털배움체      | 엘리스                     | SIL Open Font License 1.1    | 관리(`/admin`) 한글 글꼴(`apps/web/src/shared/ui/font-files`)                                                                                                                                                   |
+| BlazeFace 얼굴 인식 모델 | Google(TensorFlow.js 모델) | Apache License 2.0           | 선글라스 가상 착용, `apps/web/public/models/blazeface/`(model.json·가중치 약 400KB)                                                                                                                             |
+| 상품 이미지 48장         | 이 저장소(직접 모델링)     | 직접 제작                    | `public/products/*.webp`(three.js 렌더 스튜디오로 생성)                                                                                                                                                         |
 
 행성·지형·별은 모두 셰이더와 잡음 함수로 그려 외부 텍스처가 없습니다.

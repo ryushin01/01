@@ -30,7 +30,7 @@ export const ko = {
     },
     footer: {
       credits: "출처",
-      fonts: "글꼴: Maven Pro, Oxanium, 엘리스 디지털배움체(SIL OFL 1.1)",
+      fonts: "글꼴: Chakra Petch, 구름 산스, Albert Sans, KoddiUD 온고딕, Oxanium",
       logo: "로고: 아는 디자이너가 선물로 준 로고(사용 허락)",
       images: "상품 이미지는 직접 만든 3D 렌더이며 실제 제품·브랜드와 관계없습니다.",
     },

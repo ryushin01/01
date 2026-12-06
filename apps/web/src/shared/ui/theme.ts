@@ -49,8 +49,8 @@ const config = defineConfig({
   theme: {
     tokens: {
       fonts: {
-        body: { value: "var(--font-maven), var(--font-elice), system-ui, sans-serif" },
-        heading: { value: "var(--font-maven), var(--font-elice), system-ui, sans-serif" },
+        body: { value: "var(--font-chakra), var(--font-goorm), system-ui, sans-serif" },
+        heading: { value: "var(--font-chakra), var(--font-goorm), system-ui, sans-serif" },
         mono: { value: "ui-monospace, SFMono-Regular, Menlo, monospace" },
       },
       colors: {

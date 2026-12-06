@@ -3,6 +3,7 @@ import NextLink from "next/link";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { isDemo } from "@/shared/config";
+import { albertSans, koddiUd } from "@/shared/ui";
 
 export const ADMIN_SECTIONS = ["dashboard", "orders", "products"] as const;
 export type AdminSection = (typeof ADMIN_SECTIONS)[number];
@@ -31,7 +32,20 @@ export function AdminShell({ current, children }: { current: AdminSection; child
   const t = useTranslations("admin");
   const items = ADMIN_SECTIONS.map((key) => ({ key, href: ADMIN_PATHS[key] }));
   return (
-    <Stack maxW="7xl" mx="auto" px={{ base: "4", md: "8" }} py="10" gap="6">
+    <Stack
+      // 관리 화면만 Albert Sans(영문·숫자) + KoddiUD 온고딕(한글)을 쓴다.
+      className={`${albertSans.variable} ${koddiUd.variable}`}
+      css={{
+        "--chakra-fonts-body": "var(--font-albert), var(--font-koddi), system-ui, sans-serif",
+        "--chakra-fonts-heading": "var(--font-albert), var(--font-koddi), system-ui, sans-serif",
+        fontFamily: "body",
+      }}
+      maxW="7xl"
+      mx="auto"
+      px={{ base: "4", md: "8" }}
+      py="10"
+      gap="6"
+    >
       <Heading as="h1" size="3xl" fontWeight="600">
         {t("title")} · {t(`nav.${current}`)}
       </Heading>

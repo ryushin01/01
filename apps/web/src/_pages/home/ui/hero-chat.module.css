@@ -69,7 +69,7 @@
 .tab {
   font-size: 11px;
   color: rgb(225 225 225 / 75%);
-  font-family: var(--font-inter), var(--font-elice), sans-serif;
+  font-family: var(--font-chakra), var(--font-goorm), sans-serif;
   background: rgb(225 225 225 / 6%);
   padding: 4px 48px;
   border-radius: 6px;
@@ -78,7 +78,7 @@
 }
 
 .hint {
-  font-family: var(--font-inter), var(--font-elice), sans-serif;
+  font-family: var(--font-chakra), var(--font-goorm), sans-serif;
   font-size: 11px;
   color: rgb(225 225 225 / 70%);
   text-align: right;
@@ -171,7 +171,7 @@
   flex-direction: column;
   height: 100%;
   container-type: size;
-  font-family: var(--font-inter), var(--font-elice), sans-serif;
+  font-family: var(--font-chakra), var(--font-goorm), sans-serif;
 }
 
 .faceBody {

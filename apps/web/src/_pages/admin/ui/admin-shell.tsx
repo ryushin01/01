@@ -3,7 +3,7 @@ import NextLink from "next/link";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { isDemo } from "@/shared/config";
-import { albertSans, eliceAdmin } from "@/shared/ui";
+import { albertSans, wantedSans } from "@/shared/ui";
 
 export const ADMIN_SECTIONS = ["dashboard", "orders", "products"] as const;
 export type AdminSection = (typeof ADMIN_SECTIONS)[number];
@@ -33,12 +33,13 @@ export function AdminShell({ current, children }: { current: AdminSection; child
   const items = ADMIN_SECTIONS.map((key) => ({ key, href: ADMIN_PATHS[key] }));
   return (
     <Stack
-      // 관리 화면만 Albert Sans(영문·숫자) + 엘리스 디지털배움체(한글, KoddiUD는 라이선스상 보류)를 쓴다.
-      className={`${albertSans.variable} ${eliceAdmin.variable}`}
+      // 관리 화면만 Albert Sans(영문·숫자) + Wanted Sans(한글)를 쓴다.
+      className={`${albertSans.variable} ${wantedSans.variable}`}
       css={{
-        "--chakra-fonts-body": "var(--font-albert), var(--font-elice-admin), system-ui, sans-serif",
+        "--chakra-fonts-body":
+          'var(--font-albert), var(--font-wanted), "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif',
         "--chakra-fonts-heading":
-          "var(--font-albert), var(--font-elice-admin), system-ui, sans-serif",
+          'var(--font-albert), var(--font-wanted), "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif',
         fontFamily: "body",
       }}
       maxW="7xl"

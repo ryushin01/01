@@ -36,15 +36,13 @@ export const albertSans = localFont({
 });
 
 /**
- * 관리(/admin) 한글: 엘리스 디지털배움체(SIL OFL 1.1). 고른 KoddiUD 온고딕은 눈누 라이선스에
- * 복제·배포 금지가 있어 적용을 보류하고 기존 한글 글꼴을 관리 화면에 그대로 둔다.
+ * 관리(/admin) 한글: Wanted Sans(Wanted Lab, SIL OFL 1.1, 가변 400–1000). 한글 완성형과 소스에 쓰인 글자만 남긴
+ * 부분 집합이고(`apps/web/scripts/fonts/build-wanted.py`), 영문·숫자는 앞선 Albert Sans가 맡는다.
  */
-export const eliceAdmin = localFont({
-  src: [
-    { path: "./font-files/EliceDigitalBaeum_Regular.woff2", weight: "400", style: "normal" },
-    { path: "./font-files/EliceDigitalBaeum_Bold.woff2", weight: "700", style: "normal" },
-  ],
-  variable: "--font-elice-admin",
+export const wantedSans = localFont({
+  src: "./font-files/WantedSans-ko-var.woff2",
+  weight: "400 1000",
+  variable: "--font-wanted",
   display: "swap",
   preload: false,
 });

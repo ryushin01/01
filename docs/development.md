@@ -52,7 +52,7 @@ packages/
 ## 인트로·메인(`_pages/home`)과 3D 화면
 
 - 인트로 COURT ZERO(`court-zero-intro.tsx`): 첫 방문에만 `/` 위에 뜨는 `role="dialog"`("01 시작 화면")입니다. 겹겹의 붉은 원 HUD, 가운데를 가르는 흰 선, COURT ZERO 글자, 육각 START 버튼이 Web Animations·CSS로 그려지고 약 4초 뒤 48개 조각이 흩어지며 메인이 드러납니다. START·`연출 건너뛰기`·`01 소개`·Escape로 바로 넘어갈 수 있고, 같은 탭에서는 한 번만 보입니다(`sessionStorage`의 `zero1-intro`). "동작 줄이기"에서는 건너뜁니다.
-- 메인 `/`(`home-page.tsx`): LokAI 구성입니다. 큰 제목, 끌고 크기를 바꾸는 상담 창(`hero-chat.tsx`, 자동 대화), 마우스를 따라 켜지는 격자 조각(`grid-hover.tsx`), 부드러운 스크롤(Lenis), 카테고리 카드 6장, 추천 상품 3점, 바닥 메뉴. 쇼핑몰·이벤트·상담·추천·관리로 가는 진입이 메뉴·히어로·카드·바닥 메뉴에 있습니다. 장식 SVG 5장(`public/images/elements`)과 글꼴(Space Grotesk·Inter)은 저장소 안에 있습니다. 스타일은 CSS 모듈이고 Stylelint가 검사합니다. 이 두 화면은 three.js를 쓰지 않습니다.
+- 메인 `/`(`home-page.tsx`): LokAI 구성입니다. 큰 제목, 끌고 크기를 바꾸는 상담 창(`hero-chat.tsx`, 자동 대화), 마우스를 따라 켜지는 격자 조각(`grid-hover.tsx`), 부드러운 스크롤(Lenis), 카테고리 카드 6장, 추천 상품 3점, 바닥 메뉴. 쇼핑몰·이벤트·상담·추천·관리로 가는 진입이 메뉴·히어로·카드·바닥 메뉴에 있습니다. 장식 SVG 5장(`public/images/elements`)과 글꼴(Chakra Petch·구름 산스)은 저장소 안에 있습니다. 스타일은 CSS 모듈이고 Stylelint가 검사합니다. 이 두 화면은 three.js를 쓰지 않습니다.
 - 쇼핑몰(`_pages/shop`): 행성 01(절차적 셰이더)과 궤도선의 첫 화면, 잡음·크레이터·협곡으로 만든 지형 지도. 끌기·휠·방향키·+/−로 움직이고, 착륙 지점 표식은 실제 `<button>`입니다.
 - 이벤트(`_pages/event`): 220vh 구간을 스크롤하는 동안 카메라가 물러나며 행성 지도가 열립니다(진행도 65% 이후에만 행성을 고를 수 있음). 행성 단추는 실제 링크이고 Tab으로 고를 수 있습니다. 아래에 3D 없이 쓰는 행성 목록이 늘 있습니다.
 - WebGL이 없으면 쇼핑몰·이벤트 화면은 정적인 화면과 목록을 보여 줍니다.

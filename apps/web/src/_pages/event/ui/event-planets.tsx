@@ -29,7 +29,7 @@ const LAYOUT: Record<Category, { x: number; y: number; r: number }> = {
 const APEX = new THREE.Vector3(0, 5.4, 0);
 
 // Astral Frontier 레퍼런스에서 getComputedStyle로 읽은 값을 그대로 옮김(사용자 지시로 글자 대비는 따지지 않음)
-const FONT = "var(--font-oxanium), var(--font-elice), ui-monospace, monospace";
+const FONT = "var(--font-oxanium), var(--font-goorm), ui-monospace, monospace";
 const TEXT = "#8f7e77"; // rgb(143,126,119): 본문·선·조준선
 const TEXT_STRONG = "#a8948b"; // rgb(168,148,139): 큰 제목 바탕색
 const GREEN = "#4f8735"; // rgb(79,135,53): 수치·초록 행성

@@ -24,7 +24,7 @@
   height: 100%;
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter), var(--font-elice), sans-serif;
+  font-family: var(--font-chakra), var(--font-goorm), sans-serif;
 }
 
 .page *,
@@ -43,7 +43,7 @@
 .page h1,
 .page h2,
 .page h3 {
-  font-family: var(--font-space-grotesk), var(--font-elice), sans-serif;
+  font-family: var(--font-chakra), var(--font-goorm), sans-serif;
   line-height: 1.1;
   user-select: none;
 }
@@ -217,7 +217,7 @@
 }
 
 .page a.navLogo {
-  font-family: var(--font-space-grotesk), sans-serif;
+  font-family: var(--font-chakra), var(--font-goorm), sans-serif;
   font-size: clamp(1rem, 0.5rem + 0.5vw, 1.25rem);
   font-weight: 700;
   color: var(--foreground);
@@ -498,7 +498,7 @@
 .roadmap {
   white-space: nowrap;
   color: var(--background);
-  font-family: var(--font-space-grotesk), var(--font-elice), sans-serif;
+  font-family: var(--font-chakra), var(--font-goorm), sans-serif;
   font-size: clamp(0.8rem, 0.4rem + 0.5vw, 1.1rem);
   font-weight: 500;
   letter-spacing: 0.02rem;
@@ -917,7 +917,7 @@
 }
 
 .page .pick h3 {
-  font-family: var(--font-space-grotesk), var(--font-elice), sans-serif;
+  font-family: var(--font-chakra), var(--font-goorm), sans-serif;
   font-size: 0.6875rem;
   text-transform: uppercase;
   letter-spacing: 2px;
@@ -1244,12 +1244,12 @@
   display: flex;
   flex-direction: column;
   gap: 4.5rem;
-  font-family: var(--font-inter), var(--font-elice), sans-serif;
+  font-family: var(--font-chakra), var(--font-goorm), sans-serif;
 }
 
 .footerHeading {
   margin: 0;
-  font-family: var(--font-space-grotesk), var(--font-elice), sans-serif;
+  font-family: var(--font-chakra), var(--font-goorm), sans-serif;
   font-size: clamp(2rem, 1.25rem + 2.25vw, 5rem);
   font-weight: 550;
   line-height: 1.1;

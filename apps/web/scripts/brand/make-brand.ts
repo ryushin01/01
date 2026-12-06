@@ -312,10 +312,11 @@ const font = (file: string) =>
   readFileSync(path.join(root, "src/shared/ui/font-files", file)).toString("base64");
 await page.setViewportSize({ width: 1200, height: 630 });
 await page.setContent(`<html><head><style>
-  @font-face { font-family: Maven; src: url(data:font/woff2;base64,${font("MavenPro-latin-var.woff2")}) format("woff2"); font-weight: 400 900; }
-  @font-face { font-family: Elice; src: url(data:font/woff2;base64,${font("EliceDigitalBaeum_Bold.woff2")}) format("woff2"); font-weight: 700; }
-  @font-face { font-family: Elice; src: url(data:font/woff2;base64,${font("EliceDigitalBaeum_Regular.woff2")}) format("woff2"); font-weight: 400; }
-  body { margin: 0; width: 1200px; height: 630px; overflow: hidden; font-family: Maven, Elice, sans-serif; color: #f2ece2;
+  @font-face { font-family: Chakra; src: url(data:font/woff2;base64,${font("ChakraPetch-latin-400.woff2")}) format("woff2"); font-weight: 400; }
+  @font-face { font-family: Chakra; src: url(data:font/woff2;base64,${font("ChakraPetch-latin-700.woff2")}) format("woff2"); font-weight: 700 900; }
+  @font-face { font-family: Goorm; src: url(data:font/woff2;base64,${font("GoormSans-Bold.woff2")}) format("woff2"); font-weight: 700; }
+  @font-face { font-family: Goorm; src: url(data:font/woff2;base64,${font("GoormSans-Regular.woff2")}) format("woff2"); font-weight: 400; }
+  body { margin: 0; width: 1200px; height: 630px; overflow: hidden; font-family: Chakra, Goorm, sans-serif; color: #f2ece2;
     background: radial-gradient(ellipse at 78% 50%, rgba(224,105,42,0.35), transparent 55%), radial-gradient(ellipse at 15% 0%, rgba(90,100,170,0.25), transparent 50%), #050508; }
   .frame { position: absolute; inset: 40px; }
   .c { position: absolute; width: 26px; height: 26px; border-color: rgba(242,236,226,0.85); border-style: solid; border-width: 0; }
@@ -329,8 +330,8 @@ await page.setContent(`<html><head><style>
   .logo { display: flex; align-items: center; gap: 28px; margin-top: 28px; }
   .logo img { width: 150px; height: 150px; filter: drop-shadow(0 6px 24px rgba(255,42,59,0.35)); }
   h1 { margin: 0; font-size: 92px; font-weight: 800; letter-spacing: 0.06em; line-height: 1; }
-  .ko { font-family: Elice, sans-serif; font-weight: 700; font-size: 34px; color: #d9d1c4; margin-top: 10px; letter-spacing: 0.02em; }
-  p { font-family: Elice, Maven, sans-serif; font-size: 30px; color: #e4dccd; margin: 36px 0 0; line-height: 1.4; }
+  .ko { font-family: Goorm, sans-serif; font-weight: 700; font-size: 34px; color: #d9d1c4; margin-top: 10px; letter-spacing: 0.02em; }
+  p { font-family: Goorm, Chakra, sans-serif; font-size: 30px; color: #e4dccd; margin: 36px 0 0; line-height: 1.4; }
   .url { position: absolute; left: 96px; bottom: 78px; font-size: 20px; letter-spacing: 0.16em; color: #b8ad9b; }
 </style></head><body>
   <div class="stars"></div><div class="planet"></div><div class="orbit"></div>

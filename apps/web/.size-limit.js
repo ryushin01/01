@@ -33,6 +33,6 @@ export default [
     name: "글꼴·정적 미디어 전체(원본)",
     path: "out/_next/static/media/*",
     brotli: false,
-    limit: "1.7 MB",
+    limit: "5.2 MB",
   },
 ];

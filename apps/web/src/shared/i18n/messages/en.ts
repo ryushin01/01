@@ -32,7 +32,7 @@ export const en: Messages = {
     },
     footer: {
       credits: "Credits",
-      fonts: "Fonts: Chakra Petch, Goorm Sans, Albert Sans, KoddiUD OnGothic, Oxanium",
+      fonts: "Fonts: Chakra Petch, Goorm Sans, Albert Sans, Elice Digital Baeum, Oxanium",
       logo: "Logo: a gift from a designer friend (used with permission)",
       images:
         "Product images are original 3D renders and not related to any real product or brand.",

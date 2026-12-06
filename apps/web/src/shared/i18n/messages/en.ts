@@ -113,10 +113,10 @@ export const en: Messages = {
     hscroll: {
       title: "01_TAILORING IN ORBIT",
       headline:
-        "From suits to sunglasses and jewellery. Pick one style across six planets. 01 makes choosing light.",
+        "From suits to sunglasses and jewellery. Pick one style across six categories. 01 makes choosing light.",
       phases: [
-        { title: "Shop", items: ["Explore by planet map", "From category to detail"] },
-        { title: "Event", items: ["A different deal per planet", "Offers running right now"] },
+        { title: "Shop", items: ["Explore categories on the map", "From category to detail"] },
+        { title: "Event", items: ["A different deal per category", "Offers running right now"] },
         { title: "Consult", items: ["The bot answers at once", "Picks, delivery, returns, sizes"] },
         {
           title: "Recommend",
@@ -126,7 +126,7 @@ export const en: Messages = {
     },
     mission: {
       headlineLine1: "One mall.",
-      headlineLine2: "Six planets.",
+      headlineLine2: "Six categories.",
       bodyLine1: "01 shortens the time it takes to choose what to wear.",
       bodyLine2: "Confident even on a first occasion.",
       spec1Title: "Same day",

@@ -1,4 +1,4 @@
-export { albertSans, chakraPetch, goormSans, koddiUd, oxanium } from "./fonts";
+export { albertSans, chakraPetch, eliceAdmin, goormSans, oxanium } from "./fonts";
 export { HudFrame } from "./hud-frame";
 export { LoadingStatus } from "./loading-status";
 export { Logo } from "./logo";

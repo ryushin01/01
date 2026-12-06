@@ -36,15 +36,15 @@ export const albertSans = localFont({
 });
 
 /**
- * 관리(/admin) 한글: KoddiUD 온고딕(한국장애인개발원, 상업 사용 무료·임베딩 가능, 폰트 파일 수정 금지라
- * 내려받은 파일 그대로 쓴다. 눈누 웹폰트 파일)
+ * 관리(/admin) 한글: 엘리스 디지털배움체(SIL OFL 1.1). 고른 KoddiUD 온고딕은 눈누 라이선스에
+ * 복제·배포 금지가 있어 적용을 보류하고 기존 한글 글꼴을 관리 화면에 그대로 둔다.
  */
-export const koddiUd = localFont({
+export const eliceAdmin = localFont({
   src: [
-    { path: "./font-files/KoddiUDOnGothic-Regular.woff", weight: "400", style: "normal" },
-    { path: "./font-files/KoddiUDOnGothic-Bold.woff", weight: "700", style: "normal" },
+    { path: "./font-files/EliceDigitalBaeum_Regular.woff2", weight: "400", style: "normal" },
+    { path: "./font-files/EliceDigitalBaeum_Bold.woff2", weight: "700", style: "normal" },
   ],
-  variable: "--font-koddi",
+  variable: "--font-elice-admin",
   display: "swap",
   preload: false,
 });

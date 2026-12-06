@@ -17,7 +17,7 @@
     },
     "apps/realtime": {
       "name": "@01/realtime",
-      "version": "1.5.3",
+      "version": "1.5.4",
       "dependencies": {
         "@01/catalog": "workspace:*",
         "@01/consult": "workspace:*",
@@ -38,7 +38,7 @@
     },
     "apps/web": {
       "name": "@01/web",
-      "version": "1.5.3",
+      "version": "1.5.4",
       "dependencies": {
         "@01/catalog": "workspace:*",
         "@01/consult": "workspace:*",
@@ -93,7 +93,7 @@
     },
     "packages/catalog": {
       "name": "@01/catalog",
-      "version": "1.5.3",
+      "version": "1.5.4",
       "dependencies": {
         "zod": "4.6.7",
       },
@@ -104,7 +104,7 @@
     },
     "packages/consult": {
       "name": "@01/consult",
-      "version": "1.5.3",
+      "version": "1.5.4",
       "dependencies": {
         "zod": "4.6.7",
       },

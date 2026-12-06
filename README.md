@@ -1,7 +1,7 @@
 # 01 (제로원) - 궤도 위의 패션 편집숍
 
 [![CI](https://github.com/ryushin01/01/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/01/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.5.3-e0692a)
+![version](https://img.shields.io/badge/version-1.5.4-e0692a)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 ![Bun](https://img.shields.io/badge/Bun-1.4-f9f1e1?logo=bun&logoColor=black)
 
@@ -83,7 +83,7 @@
 네트워크가 없어도 모든 화면이 비거나 깨지지 않게 했습니다.
 
 - `.env` 없이 `bun install` → `bun run dev`(또는 `bun run build` → `bun run preview`)만으로 시드 데이터와 함께 모든 화면이 뜹니다. `NEXT_PUBLIC_DEMO`를 비워 두면 데모 모드가 켜져 "손님으로 둘러보기"·"관리자로 둘러보기"와 관리 대시보드 시드까지 그대로 보입니다(`NEXT_PUBLIC_DEMO=0`일 때만 꺼짐). 데모는 서버 없이 브라우저 데모 DB(localStorage + 시드)로, 서버 모드는 프로세스 안의 PGlite로 돌아 외부 DB가 필요 없습니다.
-- 글꼴(Chakra Petch·구름 산스·Albert Sans·KoddiUD 온고딕·Oxanium), 상품 이미지, 행성·지형 셰이더가 모두 저장소 안에 있습니다. 외부 CDN·웹 폰트·지도 타일을 쓰지 않습니다.
+- 글꼴(Chakra Petch·구름 산스·Albert Sans·엘리스 디지털배움체·Oxanium), 상품 이미지, 행성·지형 셰이더가 모두 저장소 안에 있습니다. 외부 CDN·웹 폰트·지도 타일을 쓰지 않습니다.
 - 실시간 상담 서버(Socket.IO·MQTT)가 없거나 3초 안에 닿지 않으면 `role="status"`로 "○○ 서버에 연결할 수 없습니다" 안내를 띄우고, 빈 대화창 대신 데모 대화(질문 → 추천 답)를 보여 준 뒤 브라우저 안 상담 봇이 이어서 답합니다.
 - 선글라스 가상 착용의 얼굴 인식 모델(BlazeFace)과 TensorFlow.js가 저장소 안에 있어 오프라인에서도 됩니다. 카메라 영상은 브라우저 안에서만 처리하고 보내지 않습니다.
 - 결제는 네트워크를 쓰지 않는 시험 결제라 오프라인에서도 같습니다. WebGL이 없으면 3D 대신 정적인 화면과 목록을 보여 줍니다.
@@ -101,7 +101,7 @@
 | 인증·DB         | 공개 데모: 브라우저 데모 DB(Valtio + localStorage). 서버 모드: Better Auth(이메일·비밀번호), PGlite + Drizzle ORM                                            |
 | 실시간          | Socket.IO, Aedes(MQTT 브로커), MQTT.js(브라우저 MQTT over WebSocket)                                                                                         |
 | 품질            | Biome(린트·서식, 접근성 규칙), Stylelint(CSS), Husky + lint-staged(커밋 전 검사), Steiger(FSD 구조), Bun test + Testing Library(happy-dom), Playwright + axe |
-| 글꼴            | 쇼핑몰 Chakra Petch(영문)·구름 산스(한글), 관리 Albert Sans(영문)·KoddiUD 온고딕(한글), Oxanium(이벤트 HUD)                                                  |
+| 글꼴            | 쇼핑몰 Chakra Petch(영문)·구름 산스(한글), 관리 Albert Sans(영문)·엘리스 디지털배움체(한글), Oxanium(이벤트 HUD)                                                  |
 
 ## 실행 방법
 
@@ -182,7 +182,7 @@ NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 | Oxanium                  | Severin Meyer              | SIL Open Font License 1.1                  | 이벤트 행성 지도 HUD 글꼴                                                                                                                                                                                       |
 | 구름 산스                | 구름(goorm)                | SIL Open Font License 1.1                  | 쇼핑몰·인트로·메인 한글 글꼴(눈누 웹폰트 파일)                                                                                                                                                                  |
 | Albert Sans              | Andreas Hirsch 외          | SIL Open Font License 1.1                  | 관리(`/admin`) 영문·숫자 글꼴(가변, 라틴)                                                                                                                                                                       |
-| KoddiUD 온고딕           | 한국장애인개발원           | 상업 사용·임베딩 허용, 폰트 파일 수정 금지 | 관리(`/admin`) 한글 글꼴(눈누 웹폰트 파일을 그대로 사용)                                                                                                                                                        |
+| 엘리스 디지털배움체      | 엘리스                     | SIL Open Font License 1.1    | 관리(`/admin`) 한글 글꼴(`apps/web/src/shared/ui/font-files`) |
 | BlazeFace 얼굴 인식 모델 | Google(TensorFlow.js 모델) | Apache License 2.0                         | 선글라스 가상 착용, `apps/web/public/models/blazeface/`(model.json·가중치 약 400KB)                                                                                                                             |
 | 상품 이미지 48장         | 이 저장소(직접 모델링)     | 직접 제작                                  | `public/products/*.webp`(three.js 렌더 스튜디오로 생성)                                                                                                                                                         |
 

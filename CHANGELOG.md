@@ -2,6 +2,13 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.5.6 - 2026-12-07
+
+### 변경
+
+- 폰트 처방전 10차: 관리(`/admin`) 한글을 엘리스 디지털배움체에서 Wanted Sans(Wanted Lab, SIL OFL 1.1, 눈누 1269)로 바꿈. 한글 완성형과 소스에 쓰인 글자만 남긴 가변 부분 집합(약 311KB, 이름표 "Zero One Admin Sans", `apps/web/scripts/fonts/build-wanted.py`)이며 영문·숫자는 Albert Sans 유지. 부분 집합에 없는 드문 글자는 운영체제 고딕으로 이어짐
+- 제거: 안 쓰는 엘리스 디지털배움체 파일(약 720KB). 푸터 글꼴 문구 갱신
+
 ## 1.5.5 - 2026-12-07
 
 ### 변경

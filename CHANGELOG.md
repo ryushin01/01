@@ -2,6 +2,13 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.5.1 - 2026-12-06
+
+### 변경
+
+- 배포 자동화: `main`에 병합되면 `.github/workflows/deploy.yml`이 `bun run deploy`로 Cloudflare Pages(`01-shop-ryushin01`)에 올림. 저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`를 쓰고, 없으면 건너뜀. 이 Mac에서 `bun run deploy`로 올리는 방법도 그대로 둠
+- 배포 문서(AGENTS·DEPLOYMENT·RUNBOOK)를 자동 배포 기준으로 고침
+
 ## 1.5.0 - 2026-12-06
 
 ### 추가

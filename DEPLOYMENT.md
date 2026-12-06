@@ -4,19 +4,19 @@
 
 | 환경            | 주소                                 | 내용                                                                                                     |
 | --------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| 운영(공개 데모) | https://01-shop-ryushin01.pages.dev/ | Cloudflare Pages 프로젝트 `01-shop-ryushin01`(정적 사이트), 병합 뒤 이 Mac에서 `bun run deploy`          |
+| 운영(공개 데모) | https://01-shop-ryushin01.pages.dev/ | Cloudflare Pages 프로젝트 `01-shop-ryushin01`(정적 사이트), `main` 병합 때 자동(`deploy.yml`)            |
 | 미리보기        | 없음                                 | PR마다 CI가 같은 정적 빌드를 E2E·Lighthouse로 검사합니다                                                 |
 | 로컬            | http://localhost:3000                | `bun install` → `bun run dev:web`(정적 결과 확인은 `bun run build` → `bun run --filter @01/web preview`) |
 
 공개 데모는 서버가 없습니다. `bun run build`(데모 모드)가 Next.js 정적 내보내기를 한국어판(`/`)·영어판(`/en`) 두 번 돌려 `apps/web/out/`에 합치고, Pages가 읽는 `out/_headers`(보안 헤더, 서버 모드와 같은 값: `src/shared/config/security-headers.ts`)와 `out/_redirects`(브라우저에서 생긴 주문 번호 `/orders/ord-*` → `/orders/_`)를 씁니다. 2026-12-06 Vercel 팀이 무료 사용량 초과로 일시 중지되어 옮겼습니다(옛 주소 `01-ryushin01.vercel.app`).
 
-## 배포 명령(이 Mac)
+## 배포 명령
 
 ```bash
 bun run deploy   # = BETTER_AUTH_URL=https://01-shop-ryushin01.pages.dev bun run build → wrangler pages deploy out --project-name 01-shop-ryushin01 --branch main
 ```
 
-`wrangler login`(OAuth)이 된 Mac에서 돌립니다. 저장소에 Cloudflare 시크릿(`CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`)이 없어 GitHub Actions 배포 워크플로는 두지 않았습니다. 시크릿을 넣으면 `main` 푸시마다 같은 명령을 도는 워크플로를 더할 수 있습니다.
+`main`에 푸시(병합)되면 `.github/workflows/deploy.yml`이 같은 명령을 돕니다. 저장소 시크릿 `CLOUDFLARE_API_TOKEN`(Workers·Pages 편집 권한)과 `CLOUDFLARE_ACCOUNT_ID`를 쓰고, 없으면 배포를 건너뜁니다. 손으로 다시 올리려면 Actions에서 Deploy를 실행(`workflow_dispatch`)하거나, `wrangler login`(OAuth)이 된 Mac에서 `bun run deploy`를 돌립니다.
 
 ## 환경 변수(이름만, 예시는 `.env.example`)
 
@@ -35,7 +35,7 @@ bun run deploy   # = BETTER_AUTH_URL=https://01-shop-ryushin01.pages.dev bun run
 
 1. `bun run check`(린트·서식·타입·테스트·빌드·size-limit·E2E·Lighthouse)가 통과하는지. 이 저장소는 공개라 PR의 GitHub Actions(`.github/workflows/ci.yml`)도 같은 검사를 돌립니다.
 2. 버전을 올렸다면 루트·모든 워크스페이스 `package.json`, README 배지, `CHANGELOG.md`가 맞는지.
-3. PR을 squash로 병합한 뒤 `main`을 받아 `bun run deploy`로 배포합니다.
+3. PR을 squash로 병합하면 Deploy 워크플로가 배포합니다(`gh run list -w deploy.yml`로 확인).
 
 ## 배포 뒤 확인
 

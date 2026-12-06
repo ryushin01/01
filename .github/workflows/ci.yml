@@ -11,8 +11,8 @@ on:
   push:
     branches: [main]
     paths-ignore: ["**/*.md", "docs/**", "LICENSE"]
+  # PR은 문서만 바뀌어도 돌린다: main 보호의 필수 검사(static 잡)가 결과를 내야 병합할 수 있다. 문서만 바뀌면 static 잡이 무거운 단계를 건너뛴다.
   pull_request:
-    paths-ignore: ["**/*.md", "docs/**", "LICENSE"]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -52,16 +52,28 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: oven-sh/setup-bun@v2
+      # 문서(.md·docs/·LICENSE)만 바뀐 PR이면 검사할 코드가 없어 아래 단계를 건너뛴다(잡은 성공으로 끝나 필수 검사를 채움).
+      - id: code
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ] && ! git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -v -E '(\.md$|^docs/|^LICENSE$)' | grep -q .; then
+            echo "run=false" >> "$GITHUB_OUTPUT"; echo "문서만 바뀌어 검사를 건너뜁니다."
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.code.outputs.run == 'true'
+        uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
-      - uses: actions/cache@v4
+      - if: steps.code.outputs.run == 'true'
+        uses: actions/cache@v4
         with:
           path: ~/.bun/install/cache
           key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
           restore-keys: bun-${{ runner.os }}-
-      - run: bun install --frozen-lockfile
-      - run: bun run check static
+      - if: steps.code.outputs.run == 'true'
+        run: bun install --frozen-lockfile
+      - if: steps.code.outputs.run == 'true'
+        run: bun run check static
 
   build:
     name: Build · 번들 크기

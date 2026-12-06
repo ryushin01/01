@@ -2,6 +2,12 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.5.2 - 2026-12-06
+
+### 수정
+
+- CI: 문서(`.md`·`docs/`·`LICENSE`)만 바뀐 PR에서는 워크플로 전체가 건너뛰어져 main 보호의 필수 검사(`Lint · Format · Typecheck · Test`)가 결과를 내지 못해 병합이 막혔음. PR은 항상 CI를 돌리고, 문서만 바뀐 경우 `static` 잡이 검사 단계를 건너뛴 채 성공으로 끝나게 함(push는 그대로 문서만이면 건너뜀)
+
 ## 1.5.1 - 2026-12-06
 
 ### 변경

@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
+import * as z from "zod/mini";
 import { authClient } from "@/shared/auth";
 import { loginSchema, type SignupValues, safeNext, signupSchema } from "../model/schema";
 
@@ -29,7 +29,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
   const [serverError, setServerError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   // 로그인에는 이름 칸이 없으므로, 폼 값의 모양(SignupValues)을 맞추려고 아무 글이나 받는 name을 붙인다.
-  const schema = mode === "signup" ? signupSchema : loginSchema.extend({ name: z.string() });
+  const schema = mode === "signup" ? signupSchema : z.extend(loginSchema, { name: z.string() });
   // register: 입력칸을 폼에 연결, handleSubmit: 검사를 통과했을 때만 내 함수를 부름, errors: 칸별 오류
   const {
     register,

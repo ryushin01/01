@@ -4,8 +4,11 @@
  * zod는 값이 약속한 모양인지 실행 중에 검사하는 라이브러리다. TypeScript 타입은 빌드가 끝나면 사라지지만
  * zod 스키마는 남아서 URL·폼·저장소처럼 바깥에서 들어온 값을 검사할 수 있다.
  * 여기서는 스키마를 먼저 쓰고 `z.infer`로 타입을 뽑아내, 스키마와 타입이 어긋날 일이 없게 한다.
+ *
+ * `zod/mini`는 zod의 가벼운 판이다. `z.string().min(1)`처럼 메서드를 잇는 대신
+ * `z.string().check(z.minLength(1))`처럼 검사 함수를 `check`에 넘긴다. 쓰지 않는 검사는 번들에서 빠져 브라우저가 받는 양이 준다.
  */
-import { z } from "zod";
+import * as z from "zod/mini";
 
 // 카테고리 여섯 개. `as const`를 붙이면 타입이 string[]이 아니라 이 여섯 글자 그대로("sunglasses" | "suits" | …)로 굳는다.
 // 배열로 둔 까닭은 화면에서 `CATEGORIES.map(...)`으로 메뉴·지도 표식을 만들 때 순서가 필요해서다.
@@ -33,9 +36,12 @@ export const styleSchema = z.enum(STYLES);
 export type Style = z.infer<typeof styleSchema>;
 
 // 색은 "#1a2b3c"처럼 # 뒤에 16진수 여섯 자리만 받는다. 정규식 끝의 i는 대소문자를 가리지 않는다는 뜻.
-const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
+const hex = z.string().check(z.regex(/^#[0-9a-f]{6}$/i));
 // 한국어·영어를 함께 담는 글. 두 언어 모두 한 글자 이상이어야 한다(번역을 빠뜨리면 여기서 걸린다).
-const localized = z.object({ ko: z.string().min(1), en: z.string().min(1) });
+const localized = z.object({
+  ko: z.string().check(z.minLength(1)),
+  en: z.string().check(z.minLength(1)),
+});
 export type Localized = z.infer<typeof localized>;
 
 // 금속 색 네 가지(은·금·로즈골드·검정)
@@ -56,10 +62,10 @@ export const renderSpecSchema = z.discriminatedUnion("kind", [
     shape: z.enum(["square", "cat", "round", "shield", "rect", "oval"]),
     frame: hex,
     // 테의 투명도. 0이면 불투명, 0.4 정도면 속이 비치는 투명 아세테이트
-    frameClarity: z.number().min(0).max(1),
+    frameClarity: z.number().check(z.gte(0), z.lte(1)),
     lens: hex,
     accent: metalSchema,
-    thickness: z.number().min(0.5).max(1.6),
+    thickness: z.number().check(z.gte(0.5), z.lte(1.6)),
   }),
   z.object({
     // 슈트: 원단 색, 무늬(민무늬·핀스트라이프·체크·헤링본)와 무늬 색, 라펠 모양, 단추 수
@@ -77,28 +83,28 @@ export const renderSpecSchema = z.discriminatedUnion("kind", [
     base: hex,
     pattern: z.enum(["solid", "stripe", "dot", "grenadine", "medallion"]),
     accent: hex,
-    width: z.number().min(6).max(9),
+    width: z.number().check(z.gte(6), z.lte(9)),
   }),
   z.object({
     // 팔찌: 체인·커프·비드 같은 만듦새, 금속, 보석 색(없을 수 있어 optional)
     kind: z.literal("bracelets"),
     style: z.enum(["curb", "cuff", "bead", "cable", "bangle", "box"]),
     metal: metalSchema,
-    stone: hex.optional(),
+    stone: z.optional(hex),
   }),
   z.object({
     // 반지: 밴드·시그넷·스톤 같은 만듦새, 금속, 보석 색
     kind: z.literal("rings"),
     style: z.enum(["band", "signet", "chunky", "stone", "twist", "stack"]),
     metal: metalSchema,
-    stone: hex.optional(),
+    stone: z.optional(hex),
   }),
   z.object({
     // 목걸이: 체인 종류·바·진주, 금속, 보석 색
     kind: z.literal("necklaces"),
     style: z.enum(["curb", "cable", "bar", "pearl", "snake", "link"]),
     metal: metalSchema,
-    stone: hex.optional(),
+    stone: z.optional(hex),
   }),
 ]);
 export type RenderSpec = z.infer<typeof renderSpecSchema>;
@@ -108,22 +114,22 @@ export type RenderSpec = z.infer<typeof renderSpecSchema>;
  */
 export const productSchema = z.object({
   // 주소에 쓰는 이름(예: orbit-01-black). 소문자·숫자·하이픈만 받아 주소가 깨질 일이 없다.
-  slug: z.string().regex(/^[a-z0-9-]+$/),
+  slug: z.string().check(z.regex(/^[a-z0-9-]+$/)),
   category: categorySchema,
   name: localized,
   summary: localized,
   material: localized,
   // 정가(원). 양의 정수만.
-  price: z.number().int().positive(),
+  price: z.int().check(z.positive()),
   // 이벤트 할인율(%). 0이면 할인 없음, 최대 70
-  discountRate: z.number().int().min(0).max(70),
+  discountRate: z.int().check(z.gte(0), z.lte(70)),
   // 스타일·자리는 적어도 하나씩 있어야 추천에 걸린다.
-  styles: z.array(styleSchema).min(1),
-  occasions: z.array(occasionSchema).min(1),
+  styles: z.array(styleSchema).check(z.minLength(1)),
+  occasions: z.array(occasionSchema).check(z.minLength(1)),
   // 같이 사면 좋은 카테고리(상품 상세의 "함께 하면 좋은 상품")
   pairsWith: z.array(categorySchema),
   // 재고. 0이면 "품절"이라 담을 수 없다.
-  stock: z.number().int().nonnegative(),
+  stock: z.int().check(z.nonnegative()),
   // 이 상품의 그림을 어떻게 만들지(위의 renderSpecSchema)
   render: renderSpecSchema,
 });

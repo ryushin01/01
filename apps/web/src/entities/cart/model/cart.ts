@@ -3,7 +3,7 @@
  * 장바구니에는 "어떤 상품을 몇 개"만 담고 가격은 담지 않는다. 가격은 늘 상품 목록에서 다시 읽는다.
  */
 import { findProduct, salePrice } from "@01/catalog";
-import { z } from "zod";
+import * as z from "zod/mini";
 
 // 한 상품을 담을 수 있는 최대 수량, 무료 배송 기준 금액(원), 배송비(원)
 export const MAX_QUANTITY = 9;
@@ -12,12 +12,12 @@ export const SHIPPING_FEE = 3000;
 
 // 장바구니 한 줄: 상품 slug와 수량(1~9)
 export const cartLineSchema = z.object({
-  slug: z.string().regex(/^[a-z0-9-]+$/),
-  quantity: z.number().int().min(1).max(MAX_QUANTITY),
+  slug: z.string().check(z.regex(/^[a-z0-9-]+$/)),
+  quantity: z.int().check(z.gte(1), z.lte(MAX_QUANTITY)),
 });
 export type CartLine = z.infer<typeof cartLineSchema>;
 // 장바구니 전체. 줄 수를 50으로 제한해 저장값이 터무니없이 커지지 않게 한다.
-export const cartSchema = z.array(cartLineSchema).max(50);
+export const cartSchema = z.array(cartLineSchema).check(z.maxLength(50));
 
 /**
  * 저장소에서 읽은 값을 검사한다. 형식이 틀리면 빈 장바구니, 지금은 없는 상품(이름이 바뀌었거나 지워진 것)은 뺀다.

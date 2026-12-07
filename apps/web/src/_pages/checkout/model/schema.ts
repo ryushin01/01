@@ -1,7 +1,7 @@
 /**
  * 주문서의 검사 규칙과 주문 번호 만들기. 화면(React Hook Form)과 서버(Server Action)가 같은 스키마를 쓴다.
  */
-import { z } from "zod";
+import * as z from "zod/mini";
 import { cartLineSchema } from "@/entities/cart";
 import { paymentMethodSchema } from "@/entities/order";
 
@@ -27,37 +27,50 @@ export function digitsOnly(value: string): string {
 // 주문서. 오류 메시지 자리의 글자는 화면 문구 키(checkout.errors.*)다.
 export const checkoutFormSchema = z
   .object({
-    recipient: z.string().trim().min(2, "recipient").max(30, "recipient"),
-    phone: z
+    recipient: z
       .string()
-      .trim()
+      .check(z.trim(), z.minLength(2, "recipient"), z.maxLength(30, "recipient")),
+    phone: z.string().check(
+      z.trim(),
       // 휴대전화 번호: 010·011·016~019로 시작, 하이픈은 있어도 없어도 된다.
-      .regex(/^01[016789]-?\d{3,4}-?\d{4}$/, "phone"),
-    postcode: z
-      .string()
-      .trim()
+      z.regex(/^01[016789]-?\d{3,4}-?\d{4}$/, "phone"),
+    ),
+    postcode: z.string().check(
+      z.trim(),
       // 우편번호 다섯 자리
-      .regex(/^\d{5}$/, "postcode"),
-    address: z.string().trim().min(5, "address").max(120, "address"),
-    memo: z.string().trim().max(100).optional(),
+      z.regex(/^\d{5}$/, "postcode"),
+    ),
+    address: z.string().check(z.trim(), z.minLength(5, "address"), z.maxLength(120, "address")),
+    memo: z.optional(z.string().check(z.trim(), z.maxLength(100))),
     method: paymentMethodSchema,
-    cardNumber: z.string().optional(),
-    cardExpiry: z.string().optional(),
-    cardCvc: z.string().optional(),
+    cardNumber: z.optional(z.string()),
+    cardExpiry: z.optional(z.string()),
+    cardCvc: z.optional(z.string()),
     // 동의 체크: true여야 통과한다. refine은 "이 조건을 만족해야 한다"는 맞춤 검사다.
-    agree: z.boolean().refine((value) => value, "agree"),
+    agree: z.boolean().check(z.refine((value) => value, "agree")),
   })
-  // superRefine: 여러 칸을 함께 보는 검사. 카드 결제일 때만 카드 칸 셋을 검사하고, 오류를 해당 칸(path)에 붙인다.
-  .superRefine((value, context) => {
+  // 객체 전체에 거는 check: 여러 칸을 함께 보는 검사. 카드 결제일 때만 카드 칸 셋을 검사하고, 오류를 해당 칸(path)에 붙인다.
+  .check((context) => {
+    const { value } = context;
     if (value.method !== "card") return;
     if (digitsOnly(value.cardNumber ?? "").length !== 16) {
-      context.addIssue({ code: "custom", path: ["cardNumber"], message: "cardNumber" });
+      context.issues.push({
+        code: "custom",
+        input: value,
+        path: ["cardNumber"],
+        message: "cardNumber",
+      });
     }
     if (!isFutureExpiry(value.cardExpiry ?? "")) {
-      context.addIssue({ code: "custom", path: ["cardExpiry"], message: "cardExpiry" });
+      context.issues.push({
+        code: "custom",
+        input: value,
+        path: ["cardExpiry"],
+        message: "cardExpiry",
+      });
     }
     if (!/^\d{3}$/.test(value.cardCvc ?? "")) {
-      context.addIssue({ code: "custom", path: ["cardCvc"], message: "cardCvc" });
+      context.issues.push({ code: "custom", input: value, path: ["cardCvc"], message: "cardCvc" });
     }
   });
 export type CheckoutForm = z.infer<typeof checkoutFormSchema>;
@@ -65,7 +78,7 @@ export type CheckoutForm = z.infer<typeof checkoutFormSchema>;
 // 주문 요청 전체: 주문서 + 장바구니 줄(1~50줄)
 export const placeOrderSchema = z.object({
   form: checkoutFormSchema,
-  lines: z.array(cartLineSchema).min(1).max(50),
+  lines: z.array(cartLineSchema).check(z.minLength(1), z.maxLength(50)),
 });
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
 

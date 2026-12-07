@@ -1,7 +1,7 @@
 /**
  * 주문 상태와 결제 수단의 허용 값. 배열(화면의 선택 목록용) → zod 검사기 → 타입 순서로 한 곳에서 정한다.
  */
-import { z } from "zod";
+import * as z from "zod/mini";
 
 // 결제 완료 → 상품 준비 → 배송 중 → 배송 완료, 그리고 취소
 export const ORDER_STATUSES = ["paid", "preparing", "shipped", "delivered", "cancelled"] as const;

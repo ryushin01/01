@@ -318,6 +318,15 @@ export const ko = {
     productDiscount: "상품 할인",
     couponDiscount: "쿠폰 할인({code})",
     payTotal: "결제 금액",
+    points: {
+      title: "적립금",
+      label: "사용할 적립금(원)",
+      useAll: "모두 사용",
+      hint: "보유 {balance} · 이번 주문에 쓸 수 있는 최대 {max} · 결제 금액의 1%가 적립됩니다",
+      used: "적립금 사용",
+      earn: "적립 예정",
+      error: "쓸 수 있는 적립금을 넘었습니다. 금액을 다시 확인해 주세요.",
+    },
     coupon: {
       title: "쿠폰",
       code: "쿠폰 코드(선택)",

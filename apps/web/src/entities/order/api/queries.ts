@@ -5,6 +5,7 @@
 import "server-only";
 import { desc, eq, gte } from "drizzle-orm";
 import { getDb, schema } from "@/shared/db";
+import { pointsBalance } from "../model/points";
 import { toMethod, toStatus } from "../model/status";
 
 /**
@@ -80,4 +81,13 @@ export async function adminData(now: Date = new Date(), days = 30) {
       .map((item) => ({ ...item, orderStatus: statusOf.get(item.orderId) ?? "paid" })),
     allItems: items,
   };
+}
+
+/**
+ * 한 손님의 적립금 잔액(결제 화면에 보여 줄 값). 쓰는 쪽(place-order)도 같은 계산으로 다시 확인한다.
+ */
+export async function pointsBalanceOf(userId: string) {
+  const db = await getDb();
+  const rows = await db.select().from(schema.orders).where(eq(schema.orders.userId, userId));
+  return pointsBalance(rows, userId);
 }

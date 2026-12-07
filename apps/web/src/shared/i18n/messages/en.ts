@@ -332,6 +332,15 @@ export const en: Messages = {
     productDiscount: "Item discount",
     couponDiscount: "Coupon ({code})",
     payTotal: "Total",
+    points: {
+      title: "Points",
+      label: "Points to use (KRW)",
+      useAll: "Use all",
+      hint: "Balance {balance} · up to {max} for this order · 1% of the amount paid is earned",
+      used: "Points used",
+      earn: "Points to earn",
+      error: "That is more than the points you can use. Please check the amount.",
+    },
     coupon: {
       title: "Coupon",
       code: "Coupon code (optional)",

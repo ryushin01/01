@@ -4,6 +4,7 @@
  * 주문은 이 브라우저의 데모 DB(localStorage)에만 남는다. 같은 이름·같은 결과 모양이라 주문서 화면은 차이를 모른다.
  */
 import { findProduct, salePrice } from "@01/catalog";
+import { earnedPoints, maxUsablePoints, pointsBalance } from "@/entities/order";
 import { demoActions, demoSessionUser, readDemoDb } from "@/shared/demo";
 import { couponUsedBy, orderAmounts } from "../model/coupon";
 import { mockGateway } from "../model/payment";
@@ -15,7 +16,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   if (!user) return { ok: false, error: "auth" };
   const parsed = placeOrderSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid" };
-  const { form, lines, coupon } = parsed.data;
+  const { form, lines, coupon, points = 0 } = parsed.data;
   // 금액 재계산(쿠폰 포함). 쓸 수 없는 쿠폰이면 거절
   const priced = orderAmounts(lines, coupon);
   if (!priced.ok) return { ok: false, error: "coupon" };
@@ -25,6 +26,11 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   if (totals.coupon && couponUsedBy(readDemoDb().orders, user.id, totals.coupon.code)) {
     return { ok: false, error: "couponUsed" };
   }
+  // 적립금: 잔액과 최소 결제 금액 안에서만 쓴다. 실제 결제 금액은 적립금을 뺀 값이다.
+  if (points > maxUsablePoints(pointsBalance(readDemoDb().orders, user.id), totals.total)) {
+    return { ok: false, error: "points" };
+  }
+  const payTotal = totals.total - points;
   // 재고보다 많이 담았으면 결제를 시도하기 전에 막는다(화면의 품절 표시는 믿지 않는다).
   // 관리자가 고친 재고(이 브라우저의 데모 DB)가 있으면 그 값으로 본다.
   if (shortOfStock(lines, stockFinder(readDemoDb().stock)).length > 0) {
@@ -34,7 +40,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   const orderId = newOrderId();
   const charge = await mockGateway.charge({
     orderId,
-    amount: totals.total,
+    amount: payTotal,
     method: form.method,
     cardNumber: form.cardNumber,
   });
@@ -48,7 +54,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     subtotal: totals.subtotal,
     discount: totals.discount,
     shippingFee: totals.shippingFee,
-    total: totals.total,
+    total: payTotal,
     recipient: form.recipient,
     phone: form.phone,
     postcode: form.postcode,
@@ -56,6 +62,8 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     memo: form.memo || null,
     couponCode: totals.coupon?.code ?? null,
     couponDiscount: totals.coupon?.discount ?? 0,
+    pointsUsed: points,
+    pointsEarned: earnedPoints(payTotal),
     createdAt: new Date().toISOString(),
     items: lines.flatMap((line, index) => {
       const product = findProduct(line.slug);
@@ -76,7 +84,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
       id: `pay-${orderId}`,
       provider: mockGateway.name,
       method: form.method,
-      amount: totals.total,
+      amount: payTotal,
       cardLast4: charge.cardLast4,
       transactionKey: charge.transactionKey,
     },

@@ -80,6 +80,8 @@ export const placeOrderSchema = z.object({
   form: checkoutFormSchema,
   lines: z.array(cartLineSchema).check(z.minLength(1), z.maxLength(50)),
   coupon: z.optional(z.string().check(z.maxLength(20))),
+  // 쓸 적립금(원, 선택). 서버가 잔액·한도를 다시 확인한다.
+  points: z.optional(z.int().check(z.nonnegative())),
 });
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
 
@@ -88,7 +90,15 @@ export type PlaceOrderResult =
   | { ok: true; orderId: string }
   | {
       ok: false;
-      error: "auth" | "invalid" | "empty" | "stock" | "coupon" | "couponUsed" | "declined";
+      error:
+        | "auth"
+        | "invalid"
+        | "empty"
+        | "stock"
+        | "coupon"
+        | "couponUsed"
+        | "points"
+        | "declined";
     };
 
 /**

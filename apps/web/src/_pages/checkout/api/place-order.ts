@@ -8,6 +8,7 @@
  */
 import { findProduct, salePrice } from "@01/catalog";
 import { and, eq, ne } from "drizzle-orm";
+import { earnedPoints, maxUsablePoints, pointsBalance } from "@/entities/order";
 import { stockOverrides } from "@/entities/product/index.server";
 import { currentUser } from "@/shared/auth/index.server";
 import { getDb, schema } from "@/shared/db";
@@ -23,7 +24,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   // 2) 입력 검사(폼 값 + 장바구니 줄). 화면에서 이미 검사했어도 서버에서 한 번 더 한다.
   const parsed = placeOrderSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid" };
-  const { form, lines, coupon } = parsed.data;
+  const { form, lines, coupon, points = 0 } = parsed.data;
   // 3) 금액 재계산(쿠폰 포함). 장바구니가 비었으면(모르는 상품뿐이면) 거절
   const priced = orderAmounts(lines, coupon);
   if (!priced.ok) return { ok: false, error: "coupon" };
@@ -45,6 +46,14 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
       .limit(1);
     if (used.length > 0) return { ok: false, error: "couponUsed" };
   }
+  // 적립금: 이 손님의 잔액(취소하지 않은 주문의 적립 - 사용)과 최소 결제 금액 안에서만 쓴다.
+  if (points > 0) {
+    const mine = await db.select().from(schema.orders).where(eq(schema.orders.userId, user.id));
+    if (points > maxUsablePoints(pointsBalance(mine, user.id), totals.total)) {
+      return { ok: false, error: "points" };
+    }
+  }
+  const payTotal = totals.total - points;
   // 재고보다 많이 담았으면 결제를 시도하기 전에 막는다(화면의 품절 표시는 믿지 않는다).
   // 관리자가 고친 재고(DB)가 있으면 그 값으로 본다.
   if (shortOfStock(lines, stockFinder(await stockOverrides())).length > 0) {
@@ -55,7 +64,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   const orderId = newOrderId();
   const charge = await mockGateway.charge({
     orderId,
-    amount: totals.total,
+    amount: payTotal,
     method: form.method,
     cardNumber: form.cardNumber,
   });
@@ -68,7 +77,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
       provider: mockGateway.name,
       method: form.method,
       status: "declined",
-      amount: totals.total,
+      amount: payTotal,
       cardLast4: digitsOnly(form.cardNumber ?? "").slice(-4) || null,
       transactionKey: charge.transactionKey,
       failureReason: charge.reason,
@@ -85,7 +94,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
       subtotal: totals.subtotal,
       discount: totals.discount,
       shippingFee: totals.shippingFee,
-      total: totals.total,
+      total: payTotal,
       recipient: form.recipient,
       phone: form.phone,
       postcode: form.postcode,
@@ -93,6 +102,8 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
       memo: form.memo || null,
       couponCode: totals.coupon?.code ?? null,
       couponDiscount: totals.coupon?.discount ?? 0,
+      pointsUsed: points,
+      pointsEarned: earnedPoints(payTotal),
     });
     await tx.insert(schema.orderItems).values(
       // flatMap으로 "없는 상품은 빈 배열(건너뜀), 있으면 한 줄"을 한 번에 처리한다. 품목에는 지금의 이름·가격을 함께 적는다.
@@ -119,7 +130,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
       provider: mockGateway.name,
       method: form.method,
       status: "approved",
-      amount: totals.total,
+      amount: payTotal,
       cardLast4: charge.cardLast4,
       transactionKey: charge.transactionKey,
     });

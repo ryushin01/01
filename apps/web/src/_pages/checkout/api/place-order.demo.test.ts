@@ -3,6 +3,7 @@
  */
 import { beforeEach, describe, expect, test } from "bun:test";
 import { findProduct, salePrice } from "@01/catalog";
+import { pointsBalance } from "@/entities/order";
 import { demoActions, readDemoDb } from "@/shared/demo";
 import { DECLINE_CARD } from "../model/payment";
 import { placeOrder } from "./place-order.demo";
@@ -93,6 +94,30 @@ describe("정적 데모 주문(place-order.demo)", () => {
     expect((await placeOrder({ form, lines })).ok).toBe(true);
     if (first.ok) demoActions.setOrderStatus(first.orderId, "cancelled");
     expect((await placeOrder({ form, lines, coupon: "ZERO01" })).ok).toBe(true);
+  });
+
+  test("적립금: 잔액 안에서 쓰면 결제 금액에서 빼고, 잔액보다 많거나 최소 결제 금액 아래로는 거절하며, 결제 금액의 1%를 적립한다", async () => {
+    demoActions.signIn("demo-customer");
+    const balance = pointsBalance(readDemoDb().orders, "demo-customer");
+    expect(balance).toBeGreaterThan(0);
+    expect(await placeOrder({ form, lines, points: balance + 1 })).toEqual({
+      ok: false,
+      error: "points",
+    });
+    const plain = await placeOrder({ form, lines });
+    const used = await placeOrder({ form, lines, points: 100 });
+    expect(plain.ok && used.ok).toBe(true);
+    const [second, first] = readDemoDb().orders;
+    expect(second?.total).toBe((first?.total ?? 0) - 100);
+    expect(second?.pointsUsed).toBe(100);
+    expect(second?.pointsEarned).toBe(Math.floor((second?.total ?? 0) / 100));
+    expect(second?.payment?.amount).toBe(second?.total);
+    // 취소하면 쓴 적립금이 돌아오고 그 주문의 적립은 없어진다.
+    const after = pointsBalance(readDemoDb().orders, "demo-customer");
+    if (used.ok) demoActions.setOrderStatus(used.orderId, "cancelled");
+    expect(pointsBalance(readDemoDb().orders, "demo-customer")).toBe(
+      after + 100 - (second?.pointsEarned ?? 0),
+    );
   });
 
   test("승인되면 상품 목록 값으로 금액을 다시 계산해 이 손님의 주문으로 남긴다", async () => {

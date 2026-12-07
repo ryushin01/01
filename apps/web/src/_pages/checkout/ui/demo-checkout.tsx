@@ -1,6 +1,8 @@
 "use client";
 
+import { pointsBalance } from "@/entities/order";
 import { useRequiredUser } from "@/shared/auth";
+import { useDemoDb } from "@/shared/demo";
 import { LoadingStatus } from "@/shared/ui";
 import { CheckoutForm } from "./checkout-form";
 
@@ -9,6 +11,9 @@ import { CheckoutForm } from "./checkout-form";
  */
 export function DemoCheckout() {
   const { ready, user } = useRequiredUser("/checkout");
+  const demo = useDemoDb();
   if (!ready || !user) return <LoadingStatus />;
-  return <CheckoutForm defaultName={user.name} />;
+  return (
+    <CheckoutForm defaultName={user.name} pointsBalance={pointsBalance(demo.db.orders, user.id)} />
+  );
 }

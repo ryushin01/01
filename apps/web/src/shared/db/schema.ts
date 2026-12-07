@@ -80,6 +80,9 @@ export const orders = pgTable(
     postcode: text("postcode").notNull(),
     address: text("address").notNull(),
     memo: text("memo"),
+    // 쓴 쿠폰(없으면 null)과 그 할인 금액. discount 칸에는 쿠폰 할인도 들어 있다(상품 할인 = discount - couponDiscount).
+    couponCode: text("coupon_code"),
+    couponDiscount: integer("coupon_discount").notNull().default(0),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (table) => [

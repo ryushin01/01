@@ -3,7 +3,7 @@
  * 서버 DB 조회는 index.server.ts로 따로 낸다.
  */
 export { demoAdminData, demoOrderOf, demoOrdersOf } from "./api/browser-queries";
-export { dailyRevenue, kpis, revenueByCategory } from "./model/stats";
+export { couponUsage, dailyRevenue, kpis, revenueByCategory } from "./model/stats";
 export {
   ORDER_STATUSES,
   type OrderStatus,

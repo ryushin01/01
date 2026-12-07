@@ -126,6 +126,7 @@ export function CheckoutForm({ defaultName }: { defaultName: string }) {
       else if (result.error === "empty") setServerError(t("emptyCart"));
       else if (result.error === "stock") setServerError(t("outOfStock"));
       else if (result.error === "coupon") setServerError(t("coupon.errors.unknown"));
+      else if (result.error === "couponUsed") setServerError(t("coupon.errors.used"));
       else setServerError(t("errorSummary", { count: 1 }));
     });
   });

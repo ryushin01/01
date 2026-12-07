@@ -78,3 +78,17 @@ export function orderAmounts(
     },
   };
 }
+
+/**
+ * 이 손님이 이 쿠폰을 이미 썼는지 본다. 쿠폰은 손님마다 한 번만 쓸 수 있고, 취소한 주문에 쓴 쿠폰은 다시 쓸 수 있다.
+ * 데모 액션이 브라우저 데모 DB의 주문으로 부른다(서버 액션은 같은 조건을 SQL로 묻는다).
+ */
+export function couponUsedBy(
+  orders: ReadonlyArray<{ userId: string; status: string; couponCode?: string | null }>,
+  userId: string,
+  code: string,
+): boolean {
+  return orders.some(
+    (order) => order.userId === userId && order.couponCode === code && order.status !== "cancelled",
+  );
+}

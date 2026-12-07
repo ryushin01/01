@@ -342,6 +342,7 @@ export const en: Messages = {
       errors: {
         unknown: "This coupon code can't be used.",
         minimum: "Your items are below this coupon's minimum amount.",
+        used: "You have already used this coupon. Each coupon can be used once per person.",
       },
     },
     errors: {
@@ -501,6 +502,12 @@ export const en: Messages = {
     chartTable: "Chart data table",
     date: "Date",
     amount: "Amount",
+    couponUsage: {
+      title: "Coupon usage",
+      code: "Coupon",
+      count: "Uses",
+      discount: "Total discount",
+    },
     recentOrders: "Recent orders",
     customer: "Customer",
     status: "Status",

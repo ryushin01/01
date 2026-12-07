@@ -80,6 +80,21 @@ describe("정적 데모 주문(place-order.demo)", () => {
     expect(second?.payment?.amount).toBe(second?.total);
   });
 
+  test("쿠폰: 쓴 쿠폰을 주문에 남기고, 같은 손님이 다시 쓰면 거절한다(취소한 주문의 쿠폰은 다시 쓸 수 있다)", async () => {
+    demoActions.signIn("demo-customer");
+    const first = await placeOrder({ form, lines, coupon: "zero01" });
+    expect(first.ok).toBe(true);
+    expect(readDemoDb().orders[0]).toMatchObject({ couponCode: "ZERO01", couponDiscount: 10_000 });
+    expect(await placeOrder({ form, lines, coupon: "ZERO01" })).toEqual({
+      ok: false,
+      error: "couponUsed",
+    });
+    // 다른 쿠폰은 쓸 수 있다(이 장바구니는 WELCOME10 최소 금액 미달이라 쿠폰 없이 확인).
+    expect((await placeOrder({ form, lines })).ok).toBe(true);
+    if (first.ok) demoActions.setOrderStatus(first.orderId, "cancelled");
+    expect((await placeOrder({ form, lines, coupon: "ZERO01" })).ok).toBe(true);
+  });
+
   test("승인되면 상품 목록 값으로 금액을 다시 계산해 이 손님의 주문으로 남긴다", async () => {
     demoActions.signIn("demo-customer");
     const result = await placeOrder({ form, lines });

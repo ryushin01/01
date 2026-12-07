@@ -71,3 +71,23 @@ export function kpis(orders: readonly OrderForStats[]) {
     customers: new Set(valid.map((order) => order.userId)).size,
   };
 }
+
+/**
+ * 쿠폰별 사용 횟수와 할인 합계(취소한 주문 제외). 쿠폰을 안 쓴 주문은 건너뛰고, 할인이 큰 쿠폰부터 돌려준다.
+ */
+export function couponUsage(
+  orders: readonly { status: string; couponCode?: string | null; couponDiscount?: number }[],
+) {
+  const usage = new Map<string, { count: number; discount: number }>();
+  for (const order of orders) {
+    if (order.status === "cancelled" || !order.couponCode) continue;
+    const row = usage.get(order.couponCode) ?? { count: 0, discount: 0 };
+    usage.set(order.couponCode, {
+      count: row.count + 1,
+      discount: row.discount + (order.couponDiscount ?? 0),
+    });
+  }
+  return [...usage.entries()]
+    .map(([code, row]) => ({ code, ...row }))
+    .sort((a, b) => b.discount - a.discount);
+}

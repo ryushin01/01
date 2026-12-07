@@ -2,6 +2,12 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.8.0 - 2026-12-08
+
+### 추가
+
+- 화면 전환을 두 곳 더 이음(상품 그림과 같은 `<ViewTransition name share default="none">` 방식): 메인의 카테고리 카드 제목 → 카테고리 화면 제목(h1), 이벤트 화면의 행성 목록 제목 → 할인 목록 배너 제목(h1). 전환 이름은 `categoryTitleTransitionName`·`dealTitleTransitionName`. 지원하지 않는 브라우저와 "동작 줄이기"에서는 바로 바뀜. 빌드한 화면에서 두 짝이 실제로 잡히는 것을 확인함(화면 밖 요소는 React가 잇지 않음)
+
 ## 1.7.0 - 2026-12-08
 
 ### 추가

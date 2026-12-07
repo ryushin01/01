@@ -6,8 +6,13 @@ import type { Metadata } from "next";
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Suspense } from "react";
-import { CATEGORIES, categorySummary, parseCategory } from "@/entities/product";
+import { Suspense, ViewTransition } from "react";
+import {
+  CATEGORIES,
+  categorySummary,
+  dealTitleTransitionName,
+  parseCategory,
+} from "@/entities/product";
 import { isDemo } from "@/shared/config";
 import { PLANET_LOOKS } from "@/shared/lib/three";
 import { pageMetadata } from "@/shared/seo";
@@ -91,16 +96,23 @@ export async function EventDealsPage({ params, searchParams }: Props) {
               <Text fontFamily="mono" fontSize="xs" letterSpacing="0.3em" color="#8fe39a">
                 {t("bannerEyebrow", { planet: planet.toUpperCase() })}
               </Text>
-              <Heading
-                as="h1"
-                id="deal-banner"
-                fontSize={{ base: "3xl", md: "5xl" }}
-                fontWeight="800"
-                textTransform="uppercase"
-                letterSpacing="0.03em"
+              {/* 화면 전환: 이벤트 화면의 행성 목록 제목에서 이어지는 자리 */}
+              <ViewTransition
+                name={dealTitleTransitionName(category)}
+                share="deal-title"
+                default="none"
               >
-                {t("bannerTitle", { category: name, max: summary.maxDiscount })}
-              </Heading>
+                <Heading
+                  as="h1"
+                  id="deal-banner"
+                  fontSize={{ base: "3xl", md: "5xl" }}
+                  fontWeight="800"
+                  textTransform="uppercase"
+                  letterSpacing="0.03em"
+                >
+                  {t("bannerTitle", { category: name, max: summary.maxDiscount })}
+                </Heading>
+              </ViewTransition>
               <Text color="#c8bfb1">{t("bannerBody", { planet })}</Text>
               <Link asChild color="#ffb37f" fontSize="sm" textDecoration="underline">
                 <NextLink href="/event">{t("allPlanets")}</NextLink>

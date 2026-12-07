@@ -5,8 +5,14 @@ import { Box, Heading, Stack, Text } from "@chakra-ui/react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Suspense } from "react";
-import { CATEGORIES, parseCategory, parseSort, productsIn } from "@/entities/product";
+import { Suspense, ViewTransition } from "react";
+import {
+  CATEGORIES,
+  categoryTitleTransitionName,
+  parseCategory,
+  parseSort,
+  productsIn,
+} from "@/entities/product";
 import { isDemo } from "@/shared/config";
 import { pageMetadata } from "@/shared/seo";
 import { parsePriceRange, parseStyle } from "../model/filter";
@@ -55,9 +61,16 @@ export async function CategoryPage({ params, searchParams }: Props) {
         <Text fontSize="xs" letterSpacing="0.2em" color="accent.fg" textTransform="uppercase">
           {tc(`${category}.planet`)}
         </Text>
-        <Heading as="h1" size="3xl" fontWeight="600">
-          {tc(`${category}.name`)}
-        </Heading>
+        {/* 화면 전환: 메인의 카테고리 카드 제목에서 이어지는 자리(같은 전환 이름) */}
+        <ViewTransition
+          name={categoryTitleTransitionName(category)}
+          share="category-title"
+          default="none"
+        >
+          <Heading as="h1" size="3xl" fontWeight="600">
+            {tc(`${category}.name`)}
+          </Heading>
+        </ViewTransition>
         <Text color="fg.muted">
           {tc(`${category}.blurb`)} · {t("count", { count })}
         </Text>

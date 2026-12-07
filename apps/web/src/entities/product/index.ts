@@ -6,6 +6,8 @@ export {
   CATEGORIES,
   type Category,
   categorySummary,
+  categoryTitleTransitionName,
+  dealTitleTransitionName,
   findProduct,
   formatKrw,
   PRODUCTS,

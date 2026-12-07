@@ -5,7 +5,13 @@ import { Box, Heading, Link, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import type { Metadata } from "next";
 import NextLink from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { CATEGORIES, categorySummary, productsIn } from "@/entities/product";
+import { ViewTransition } from "react";
+import {
+  CATEGORIES,
+  categorySummary,
+  dealTitleTransitionName,
+  productsIn,
+} from "@/entities/product";
 import { pageMetadata } from "@/shared/seo";
 import { EventPlanets } from "./event-planets";
 
@@ -74,12 +80,19 @@ export async function EventPage() {
                   >
                     {tc(`${planet.category}.planet`)}
                   </Text>
-                  <Box fontWeight="700">
-                    {t("bannerTitle", {
-                      category: tc(`${planet.category}.name`),
-                      max: planet.maxDiscount,
-                    })}
-                  </Box>
+                  {/* 화면 전환: 이 제목이 할인 목록 배너의 제목(h1)으로 이어진다. */}
+                  <ViewTransition
+                    name={dealTitleTransitionName(planet.category)}
+                    share="deal-title"
+                    default="none"
+                  >
+                    <Box fontWeight="700">
+                      {t("bannerTitle", {
+                        category: tc(`${planet.category}.name`),
+                        max: planet.maxDiscount,
+                      })}
+                    </Box>
+                  </ViewTransition>
                   <Text fontSize="sm" color="fg.muted">
                     {t("stats.items")} {planet.dealCount}
                   </Text>

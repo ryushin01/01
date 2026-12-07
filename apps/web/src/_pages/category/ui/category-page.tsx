@@ -9,13 +9,14 @@ import { Suspense } from "react";
 import { CATEGORIES, parseCategory, parseSort, productsIn } from "@/entities/product";
 import { isDemo } from "@/shared/config";
 import { pageMetadata } from "@/shared/seo";
+import { parsePriceRange, parseStyle } from "../model/filter";
 import { CategoryListing } from "./category-listing";
 import { SearchCategoryListing } from "./search-category-listing";
 
 // Next 16에서는 params·searchParams가 Promise다. `await`로 꺼내 쓴다.
 interface Props {
   params: Promise<{ category: string }>;
-  searchParams: Promise<{ sort?: string }>;
+  searchParams: Promise<{ sort?: string; price?: string; style?: string }>;
 }
 
 // 정적 데모는 여섯 카테고리 화면을 빌드 때 미리 만든다. 서버 모드는 요청 때 그리므로 두지 않는다
@@ -46,6 +47,8 @@ export async function CategoryPage({ params, searchParams }: Props) {
   const t = await getTranslations("category");
   const tc = await getTranslations("categories");
   const count = productsIn(category).length;
+  // 정적 데모에서는 서버가 주소의 물음표 뒷부분을 읽을 수 없다(빌드 때 한 번만 그리므로). 서버 모드에서만 읽는다.
+  const query = isDemo ? null : await searchParams;
   return (
     <Stack maxW="7xl" mx="auto" px={{ base: "4", md: "8" }} py="10" gap="6">
       <Box>
@@ -66,8 +69,13 @@ export async function CategoryPage({ params, searchParams }: Props) {
           <SearchCategoryListing category={category} />
         </Suspense>
       ) : (
-        // 서버 모드: 서버가 searchParams를 읽어 정렬한 결과를 바로 그린다.
-        <CategoryListing category={category} sort={parseSort((await searchParams).sort)} />
+        // 서버 모드: 서버가 searchParams를 읽어 정렬하고 거른 결과를 바로 그린다.
+        <CategoryListing
+          category={category}
+          sort={parseSort(query?.sort)}
+          price={parsePriceRange(query?.price)}
+          style={parseStyle(query?.style)}
+        />
       )}
     </Stack>
   );

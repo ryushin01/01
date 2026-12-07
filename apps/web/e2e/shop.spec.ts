@@ -73,6 +73,47 @@ test("쇼핑몰 지도: 착륙 지점을 고르면 그 구역 상품이 보인�
   await expect(page.getByRole("heading", { level: 1, name: "넥타이" })).toBeVisible();
 });
 
+test("상품 찾기: 가격대·스타일로 거르고, 찜하고, 검색하고, 최근 본 상품이 남는다", async ({
+  page,
+}) => {
+  const errors = collectPageErrors(page);
+  // 거르기: 가격대 링크를 누르면 주소에 조건이 붙고 개수 안내가 바뀐다.
+  await page.goto("/shop/category/rings");
+  await page
+    .getByRole("navigation", { name: "가격대" })
+    .getByRole("link", { name: "10만 원 미만" })
+    .click();
+  await expect(page).toHaveURL(/price=under-100k/);
+  await expect(page.getByRole("status").filter({ hasText: /개 상품$/ })).toBeVisible();
+
+  // 찜: 첫 카드의 하트를 누르면 눌린 상태가 되고, 찜 목록 화면에 나온다.
+  const wish = page.getByRole("button", { name: /찜하기$/ }).first();
+  await wish.click();
+  await expect(wish).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("link", { name: "찜한 상품" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "찜한 상품" })).toBeVisible();
+  await expect(page.getByText("찜한 상품 1개")).toBeVisible();
+
+  // 검색: 머리글의 검색으로 가서 낱말을 넣으면 결과 수를 알려 준다.
+  await page.getByRole("link", { name: "상품 검색" }).click();
+  const box = page.getByRole("searchbox", { name: "검색어" });
+  await box.fill("navy suit");
+  await box.press("Enter");
+  await expect(page).toHaveURL(/q=navy/);
+  await expect(page.getByText(/검색 결과 \d+개/)).toBeVisible();
+
+  // 최근 본 상품: 상품 둘을 차례로 열면 두 번째 상품 화면에 첫 상품이 보인다.
+  await page.goto("/shop/products/meridian-navy-suit");
+  // 기록은 화면이 붙은 뒤(하이드레이션 뒤)에 남으므로, 저장소에 남을 때까지 기다렸다가 다음 상품으로 간다.
+  await expect
+    .poll(() => page.evaluate(() => window.localStorage.getItem("01-recent")))
+    .toContain("meridian-navy-suit");
+  await page.goto("/shop/products/orbit-01-black");
+  const recent = page.getByRole("region", { name: "최근 본 상품" });
+  await expect(recent.getByRole("link")).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
 test("구매 흐름: 담기 → 데모 손님 로그인 → 시험 결제 → 주문 상세", async ({ page }) => {
   const errors = collectPageErrors(page);
   await page.goto("/shop/products/orbit-01-black");

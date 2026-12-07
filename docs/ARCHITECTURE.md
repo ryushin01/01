@@ -27,7 +27,7 @@ packages/catalog: 상품 48개·가격·추천(웹과 실시간 서버가 같은
   - 세션·DB를 읽던 서버 컴포넌트(주문·주문 상세·결제·관리·로그인)는 `isDemo`(빌드 때 박힘)로 갈라 데모에서는 같은 화면 컴포넌트(`*-view.tsx`)를 브라우저 데이터로 그리는 클라이언트 컴포넌트(`demo-*.tsx`)를 냅니다. `?sort=`·`?page=`는 데모에서 `useSearchParams`로 읽습니다.
   - 언어는 서버 모드가 쿠키로, 데모는 빌드마다 하나로 정하고(`DEMO_LOCALE`) 영어판을 `/en`(basePath)에 따로 내보냅니다.
   - `src/shared/config/build-modes.test.ts`가 서버 액션마다 `.demo` 짝이 있는지, 라우트 핸들러가 `route.server.ts`인지, 두 모드의 `next.config.ts` 값을 검사합니다.
-- **클라이언트 상태**: Valtio 스토어 둘입니다. 장바구니(`entities/cart/model/store.ts`)와 공개 데모의 브라우저 데모 DB(`shared/demo/store.ts`, `01-demo-db`·`01-demo-session`, zod로 검증, 없거나 깨지면 시드). 서버에서는 값을 바꾸지 않고 마운트 뒤에만 저장값(`01-cart`)을 읽어 hydration 경고를 피합니다. 서버 상태는 따로 캐시 라이브러리 없이 서버 컴포넌트가 직접 조회합니다.
+- **클라이언트 상태**: Valtio 스토어입니다. 장바구니(`entities/cart/model/store.ts`), 찜·최근 본 상품(`features/wishlist`·`features/recently-viewed`, 키 `01-wishlist`·`01-recent`)과 공개 데모의 브라우저 데모 DB(`shared/demo/store.ts`, `01-demo-db`·`01-demo-session`, zod로 검증, 없거나 깨지면 시드). 서버에서는 값을 바꾸지 않고 마운트 뒤에만 저장값(`01-cart`)을 읽어 hydration 경고를 피합니다. 서버 상태는 따로 캐시 라이브러리 없이 서버 컴포넌트가 직접 조회합니다.
 - **입력 검증**: 폼·URL·저장소·소켓 메시지는 zod로 검증합니다. 브라우저에 실리는 스키마는 번들을 줄이려고 `zod/mini`(메서드 체인 대신 `check(…)`에 검사 함수를 넘기는 문법)로 씁니다. 금액은 서버가 상품 목록으로 다시 계산합니다.
 - **3D 화면은 "캔버스 + 겹친 HTML"**: 쇼핑몰 행성·지형 지도·이벤트 행성의 three.js 캔버스는 장식으로 숨기고(`aria-hidden`), 누르는 것(착륙 지점, 행성)은 그 위에 겹쳐 놓은 진짜 `<button>`·`<a>`입니다. 그리기 루프가 프레임마다 3D 좌표를 화면 좌표로 바꿔 요소를 옮기므로(`shared/lib/three`의 `toCanvasPoint`) 키보드·스크린 리더로도 같은 기능을 씁니다. 캔버스 크기 맞추기와 GPU 자원 해제도 같은 폴더의 `fitToCanvas`·`disposeStage`가 맡습니다.
 - **이펙트 쓰는 방식**: 오래 도는 코드(그리기 루프, 스크롤 연출)가 최신 값을 읽을 때는 `useEffectEvent`, 요소가 있는 동안만 필요한 일은 ref 콜백의 정리 함수, 브라우저 조건은 `useSyncExternalStore`(`useMediaQuery`)를 씁니다([ADR-003](adr/003-react-19-effect-patterns.md)).

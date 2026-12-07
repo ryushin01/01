@@ -1,6 +1,7 @@
-import { Box, Flex, HStack } from "@chakra-ui/react";
+import { Box, Flex, HStack, IconButton } from "@chakra-ui/react";
 import NextLink from "next/link";
 import { getTranslations } from "next-intl/server";
+import { LuHeart, LuSearch } from "react-icons/lu";
 import { LocaleSwitch, ThemeToggle } from "@/features/preferences";
 import type { SessionUser } from "@/shared/auth";
 import { Logo } from "@/shared/ui";
@@ -76,6 +77,17 @@ export async function SiteHeader({ user }: { user: SessionUser | null }) {
           </HStack>
         </Box>
         <HStack gap="1" ml="auto">
+          {/* 검색·찜 목록으로 가는 아이콘 링크. 글자가 없으므로 aria-label이 링크 이름이다. */}
+          <IconButton asChild variant="ghost" size="sm">
+            <NextLink href="/shop/search" aria-label={t("nav.search")}>
+              <LuSearch aria-hidden="true" />
+            </NextLink>
+          </IconButton>
+          <IconButton asChild variant="ghost" size="sm">
+            <NextLink href="/shop/wishlist" aria-label={t("nav.wishlist")}>
+              <LuHeart aria-hidden="true" />
+            </NextLink>
+          </IconButton>
           <AccountActions user={user} />
           <LocaleSwitch />
           <ThemeToggle />

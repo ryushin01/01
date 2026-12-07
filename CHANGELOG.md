@@ -2,6 +2,14 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.6.1 - 2026-12-08
+
+### 변경
+
+- 소스 256개 파일에 줄별 설명 주석을 달고 기존 주석을 같은 눈높이로 다시 씀(코드는 그대로). 신입 프론트엔드 개발자가 읽을 수 있게 파일 머리말에 "이 파일이 무엇이고 왜 있는지"를, 줄마다 "왜 그렇게 하는지"(접근성·성능·보안·겪었던 함정)와 문법(zod, 구별된 유니온, 타입 가드, `useEffectEvent`, ref 콜백, `useSyncExternalStore`, Server Action, three.js·셰이더 기초)을 적음
+  - 범위: 웹 `src/` 전체(화면·기능·엔티티·공용, CSS 모듈 3개 포함), 패키지 둘, 실시간 서버, 단위 테스트·E2E, 스크립트, 도구 설정. 빌드·배포 설정(`next.config.ts`, `scripts/build.ts`, 워크플로)은 건드리지 않음
+  - 확인: 256개 파일 모두 주석을 뺀 변환 결과가 이전과 같음. 빌드한 정적 자산(`out/_next/static`)은 청크 하나만 다름: 상담 화면이 Socket.IO·MQTT 라이브러리를 나중에 받는 데 쓰는 조각(320바이트)이 따로 떨어짐. Turbopack이 청크를 나눌 때 주석을 포함한 원본 크기를 보기 때문이며(`_pages/consult/model`의 두 파일), 실행되는 코드는 같고 클라이언트 JS 합계는 660.84 → 660.92 kB(예산 665 kB)
+
 ## 1.6.0 - 2026-12-08
 
 ### 추가

@@ -1,9 +1,14 @@
 "use client";
 
+/**
+ * 메인 히어로의 상담 창(장식). 손님과 봇이 대화하는 장면이 저절로 흘러가고, 창을 끌어 옮기거나 크기를 바꿀 수 있다.
+ * 실제 상담은 /consult에 있다. 이 창은 보조기기에는 숨긴다.
+ */
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "@/shared/lib";
 import styles from "./hero-chat.module.css";
 
+// 대화 장면 하나(번역 파일에서 온다): 질문 → 답 → 질문 → 답 + 첨부 파일 카드
 export interface ChatScenario {
   user1: string;
   ai1: string;
@@ -13,6 +18,7 @@ export interface ChatScenario {
   artifactDetail: string;
 }
 
+// 화면 문구(서버 컴포넌트가 번역해서 넘긴다)
 interface Props {
   scenarios: ChatScenario[];
   tab: string;
@@ -21,18 +27,25 @@ interface Props {
   label: string;
 }
 
+// 대화창에 보이는 줄: 손님 말 / 봇의 답(파일 카드가 붙을 수 있다) / "입력 중" 점 셋. role로 갈리는 구별된 유니온이다.
 type Message =
   | { id: number; role: "user"; text: string }
   | { id: number; role: "ai"; text: string; file?: { name: string; detail: string } }
   | { id: number; role: "dots" };
 
+// 장면을 순서대로 보여 줄 단계(아직 id가 없는 줄)
 type Step = { role: "user"; text: string } | { role: "dots" } | Extract<Message, { role: "ai" }>;
 
+// 단계마다 기다리는 시간(ms). 마지막 값은 한 장면이 끝난 뒤 머무는 시간
+// 창 크기의 최소 너비·높이와 최대 한 변(px)
 const DELAYS = [800, 1500, 1800, 2500, 1200, 1800, 4000];
 const MIN_W = 280;
 const MIN_H = 300;
 const MAX = 700;
 
+/**
+ * 장면 하나를 여섯 단계(질문 · 점 · 답 · 질문 · 점 · 답)로 편다.
+ */
 function stepsOf(scenario: ChatScenario): Step[] {
   const finalAi: Extract<Message, { role: "ai" }> = { id: 0, role: "ai", text: scenario.ai2 };
   if (scenario.artifactName) {
@@ -48,12 +61,15 @@ function stepsOf(scenario: ChatScenario): Step[] {
   ];
 }
 
-/** 단어를 두 개씩 이어 붙여 타자 치듯 보여 준다. */
+/**
+ * 글을 단어 두 개씩 이어 붙이며 타자 치듯 보여 준다. instant면 처음부터 전부 보인다.
+ */
 function Typed({ text, instant, onDone }: { text: string; instant: boolean; onDone?: () => void }) {
   const words = text.split(" ");
   const [count, setCount] = useState(instant ? words.length : 0);
-  // 부모가 렌더마다 새 함수를 넘겨도 이펙트가 다시 돌지 않도록 "끝났다" 알림은 Effect Event로 부른다.
+  // 부모가 렌더마다 새 함수를 넘겨도 아래 이펙트가 다시 돌지 않도록 "끝났다" 알림은 Effect Event로 부른다.
   const notifyDone = useEffectEvent(() => onDone?.());
+  // count가 바뀔 때마다 다음 두 단어를 30ms 뒤에 예약한다. 다 보였으면 끝났다고 알린다.
   useEffect(() => {
     if (count >= words.length) {
       notifyDone();
@@ -65,6 +81,9 @@ function Typed({ text, instant, onDone }: { text: string; instant: boolean; onDo
   return <>{words.slice(0, count).join(" ")}</>;
 }
 
+/**
+ * 봇의 말풍선. 글이 다 나온 뒤에 첨부 파일 카드가 나타난다.
+ */
 function AiMessage({
   message,
   instant,
@@ -100,6 +119,9 @@ function AiMessage({
   );
 }
 
+/**
+ * 대화 장면을 단계대로 흘려보낸다. 한 장면이 끝나면 지우고 다음 장면으로 넘어가 끝없이 돈다.
+ */
 function Conversation({
   scenarios,
   placeholder,
@@ -109,14 +131,16 @@ function Conversation({
   placeholder: string;
   reduced: boolean;
 }) {
+  // shown: 지금 보이는 줄, step: 다음에 보일 단계, index: 몇 번째 장면인지
   const [shown, setShown] = useState<Message[]>([]);
   const [step, setStep] = useState(0);
   const [index, setIndex] = useState(0);
   const nextId = useRef(0);
   const scenario = scenarios[reduced ? 0 : index] ?? scenarios[0];
-  // 장면이 바뀔 때만 단계를 다시 만든다. 렌더마다 새 배열이면 아래 이펙트가 매번 타이머를 다시 건다.
+  // 장면이 바뀔 때만 단계를 다시 만든다(useMemo). 렌더마다 새 배열이면 아래 이펙트가 매번 타이머를 다시 건다.
   const steps = useMemo(() => (scenario ? stepsOf(scenario) : []), [scenario]);
 
+  // step이 바뀔 때마다 다음 단계를 예약한다: 줄 추가 → (다 보였으면) 잠깐 머묾 → 지우고 다음 장면.
   useEffect(() => {
     if (reduced || steps.length === 0) return;
     if (step > steps.length) {
@@ -146,7 +170,7 @@ function Conversation({
     return () => clearTimeout(timer);
   }, [step, steps, reduced, scenarios.length]);
 
-  // 동작 줄이기: 한 장면을 완성된 상태로만 보여 준다.
+  // 동작 줄이기: 흘려보내지 않고 첫 장면을 완성된 상태로만 보여 준다.
   const list: Message[] = reduced
     ? steps.flatMap((item, id): Message[] => (item.role === "dots" ? [] : [{ ...item, id }]))
     : shown;
@@ -195,6 +219,9 @@ function Conversation({
   );
 }
 
+/**
+ * 머리줄의 도움말("끌어서 옮기기" / "모서리로 크기 바꾸기")을 3.5초마다 번갈아 보여 준다.
+ */
 function RotatingHint({ hints }: { hints: string[] }) {
   const [index, setIndex] = useState(0);
   const [visible, setVisible] = useState(true);
@@ -218,11 +245,16 @@ function RotatingHint({ hints }: { hints: string[] }) {
   );
 }
 
+// 크기 조절 손잡이의 방향: 네 변과 네 모서리
 type Dir = "t" | "r" | "b" | "l" | "tl" | "tr" | "bl" | "br";
 const DIRS: readonly string[] = ["t", "r", "b", "l", "tl", "tr", "bl", "br"];
+/**
+ * 글자가 방향 값인지 확인하는 타입 가드(data-rz 속성에서 읽은 값을 좁힌다)
+ */
 function isDir(value: string | undefined): value is Dir {
   return value !== undefined && DIRS.includes(value);
 }
+// 손잡이 여덟 개와 각각의 CSS 클래스
 const HANDLES: { dir: Dir; className: string }[] = [
   { dir: "t", className: styles.rzT ?? "" },
   { dir: "r", className: styles.rzR ?? "" },
@@ -234,6 +266,7 @@ const HANDLES: { dir: Dir; className: string }[] = [
   { dir: "br", className: styles.rzBr ?? "" },
 ];
 
+// 값을 min~max 사이로 가둔다.
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
 /**
@@ -356,13 +389,17 @@ function makeMovable(element: HTMLDivElement): () => void {
   return () => listeners.abort();
 }
 
-/** 히어로 왼쪽 아래의 상담 창. 끌어서 옮기고 모서리로 크기를 바꿀 수 있다(장식이라 보조기기에는 숨긴다). */
+/**
+ * 히어로 왼쪽 아래의 상담 창. 끌기·크기 조절은 ref 콜백(makeMovable)이, 대화는 Conversation이 맡는다.
+ */
 export function HeroChat({ scenarios, tab, hints, placeholder }: Props) {
   const reduced = useReducedMotion();
 
   return (
+    // aria-hidden: 장식이라 스크린 리더가 건너뛴다. data-hero="chat": 메인 연출이 등장 애니메이션을 붙일 표시
     <div className={styles.chat} aria-hidden="true" role="presentation" data-hero="chat">
       <div ref={makeMovable} className={styles.inner}>
+        {/* 창의 머리줄(신호등 단추 셋, 탭 이름, 도움말). data-chrome이 "여기를 잡으면 끌기"라는 표시다. */}
         <div className={styles.chrome} data-chrome="">
           <div className={styles.traffic}>
             <span className={`${styles.tl} ${styles.tlClose}`} />
@@ -375,6 +412,7 @@ export function HeroChat({ scenarios, tab, hints, placeholder }: Props) {
         <div className={styles.body}>
           <Conversation scenarios={scenarios} placeholder={placeholder} reduced={reduced} />
         </div>
+        {/* 크기 조절 손잡이 여덟 개(변 넷 + 모서리 넷) */}
         {HANDLES.map(({ dir, className }) => (
           <div key={dir} className={`${styles.rz} ${className}`} data-rz={dir} />
         ))}

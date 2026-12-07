@@ -1,3 +1,6 @@
+/**
+ * 장바구니 계산 테스트(순수 함수): 담기·수량·저장값 검사·합계와 배송비.
+ */
 import { expect, test } from "bun:test";
 import { addLine, cartTotals, parseCart, setQuantity } from "./cart";
 

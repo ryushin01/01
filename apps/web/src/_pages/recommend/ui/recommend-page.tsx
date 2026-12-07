@@ -1,3 +1,6 @@
+/**
+ * 스타일 추천 화면(`/recommend`). 설문과 결과는 브라우저에서 바로 계산하므로 클라이언트 컴포넌트(StyleQuiz)다.
+ */
 import { Heading, Stack, Text } from "@chakra-ui/react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";

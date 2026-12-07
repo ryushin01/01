@@ -1,5 +1,11 @@
 "use server";
 
+/**
+ * 주문을 만드는 Server Action(서버 모드). 정적 데모 빌드는 place-order.demo.ts를 고른다.
+ * 원칙 둘:
+ * 1) 브라우저가 보낸 금액은 믿지 않는다. 받는 것은 "어떤 상품을 몇 개"뿐이고 금액은 서버가 상품 목록으로 다시 계산한다.
+ * 2) 결제가 승인된 뒤에만 주문을 남긴다. 주문·품목·결제는 한 트랜잭션으로 묶어 일부만 저장되는 일이 없게 한다.
+ */
 import { findProduct, salePrice } from "@01/catalog";
 import { cartTotals } from "@/entities/cart";
 import { currentUser } from "@/shared/auth/index.server";
@@ -7,16 +13,19 @@ import { getDb, schema } from "@/shared/db";
 import { mockGateway } from "../model/payment";
 import { digitsOnly, newOrderId, type PlaceOrderResult, placeOrderSchema } from "../model/schema";
 
-/** 주문 만들기: 금액은 서버에서 상품 목록으로 다시 계산하고, 시험 결제 승인 뒤에만 주문을 남긴다. */
 export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
+  // 1) 로그인 확인
   const user = await currentUser();
   if (!user) return { ok: false, error: "auth" };
+  // 2) 입력 검사(폼 값 + 장바구니 줄). 화면에서 이미 검사했어도 서버에서 한 번 더 한다.
   const parsed = placeOrderSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid" };
   const { form, lines } = parsed.data;
+  // 3) 금액 재계산. 장바구니가 비었으면(모르는 상품뿐이면) 거절
   const totals = cartTotals(lines);
   if (totals.count === 0) return { ok: false, error: "empty" };
 
+  // 4) 시험 결제. 실제 대행사를 붙이면 mockGateway 자리만 바뀐다.
   const orderId = newOrderId();
   const charge = await mockGateway.charge({
     orderId,
@@ -25,6 +34,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     cardNumber: form.cardNumber,
   });
   const db = await getDb();
+  // 거절된 결제도 기록으로 남긴다(주문은 없으므로 orderId는 null). 카드 번호는 끝 네 자리만.
   if (charge.status === "declined") {
     await db.insert(schema.payments).values({
       id: `pay-${orderId}`,
@@ -41,6 +51,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     return { ok: false, error: "declined" };
   }
 
+  // 5) 승인: 주문 → 품목 → 결제를 한 트랜잭션으로 저장. 중간에 실패하면 모두 되돌려진다.
   await db.transaction(async (tx) => {
     await tx.insert(schema.orders).values({
       id: orderId,
@@ -57,6 +68,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
       memo: form.memo || null,
     });
     await tx.insert(schema.orderItems).values(
+      // flatMap으로 "없는 상품은 빈 배열(건너뜀), 있으면 한 줄"을 한 번에 처리한다. 품목에는 지금의 이름·가격을 함께 적는다.
       lines.flatMap((line) => {
         const product = findProduct(line.slug);
         if (!product) return [];

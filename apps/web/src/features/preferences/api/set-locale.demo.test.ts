@@ -1,3 +1,6 @@
+/**
+ * 정적 데모의 언어 바꾸기 테스트: 같은 화면의 다른 언어판 주소(/shop ↔ /en/shop)를 만드는지.
+ */
 import { expect, test } from "bun:test";
 import { localePath } from "./set-locale.demo";
 

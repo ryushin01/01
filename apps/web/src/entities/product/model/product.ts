@@ -1,3 +1,6 @@
+/**
+ * 상품 모델. @01/catalog의 것을 다시 내보내고(화면이 패키지 이름을 몰라도 되게), 웹 전용 도우미를 더한다.
+ */
 import {
   CATEGORIES,
   type Category,
@@ -31,11 +34,16 @@ export function productImageTransitionName(slug: string): string {
   return `product-image-${slug}`;
 }
 
+// 목록 정렬 방식: 인기순(목록에 적힌 순서) · 낮은 가격순 · 높은 가격순 · 할인율순
 export type ProductSort = "popular" | "price-asc" | "price-desc" | "discount";
 
+/**
+ * 상품을 정렬한 새 배열을 돌려준다. sort는 원본을 바꾸므로 먼저 복사한다(`[...products]`).
+ */
 export function sortProducts(products: readonly Product[], sort: ProductSort): Product[] {
   const list = [...products];
   switch (sort) {
+    // 가격 비교는 정가가 아니라 할인가로 한다(손님이 실제로 내는 돈).
     case "price-asc":
       return list.sort((a, b) => salePrice(a) - salePrice(b));
     case "price-desc":
@@ -47,18 +55,26 @@ export function sortProducts(products: readonly Product[], sort: ProductSort): P
   }
 }
 
+/**
+ * 주소의 `?sort=` 값을 정렬 방식으로 바꾼다. 모르는 값이면 인기순.
+ */
 export function parseSort(value: string | undefined): ProductSort {
   return value === "price-asc" || value === "price-desc" || value === "discount"
     ? value
     : "popular";
 }
 
+/**
+ * 주소의 카테고리 글자를 검사한다. 여섯 카테고리가 아니면 null(화면이 404를 띄운다).
+ */
 export function parseCategory(value: string): Category | null {
   const parsed = categorySchema.safeParse(value);
   return parsed.success ? parsed.data : null;
 }
 
-/** 카테고리별 할인 요약(이벤트 행성 HUD, 쇼핑몰 지도) */
+/**
+ * 카테고리별 할인 요약(이벤트 행성의 수치, 쇼핑몰 첫 화면): 상품 수, 할인 상품 수, 최대 할인율
+ */
 export function categorySummary(category: Category) {
   const items = productsIn(category);
   const deals = items.filter((item) => item.discountRate > 0);
@@ -66,6 +82,7 @@ export function categorySummary(category: Category) {
     category,
     count: items.length,
     dealCount: deals.length,
+    // Math.max(0, …)의 0은 할인 상품이 하나도 없을 때를 위한 값이다(빈 목록의 max는 -Infinity).
     maxDiscount: Math.max(0, ...deals.map((item) => item.discountRate)),
   };
 }

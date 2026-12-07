@@ -1,3 +1,6 @@
+/**
+ * 사이트 기준 주소와 로그인 허용 출처를 환경 변수에서 정하는 규칙의 테스트.
+ */
 import { expect, test } from "bun:test";
 import { baseUrlFrom, trustedOriginsFrom } from "./origins";
 

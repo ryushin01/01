@@ -1,3 +1,6 @@
+/**
+ * 상담 화면(`/consult`). 제목과 소개는 서버 컴포넌트가 그리고, 대화창은 클라이언트 컴포넌트(ConsultPanel)다.
+ */
 import { Heading, Stack, Text } from "@chakra-ui/react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -25,6 +28,7 @@ export async function ConsultPage() {
         {t("title")}
       </Heading>
       <Text color="fg.muted">{t("intro")}</Text>
+      {/* 실시간 서버 주소(환경 변수)를 넘긴다. 둘 다 null이면(공개 데모) 처음부터 브라우저 안 상담 봇이다. */}
       <ConsultPanel socketUrl={realtimeUrl} mqttUrl={mqttUrl} />
     </Stack>
   );

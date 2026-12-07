@@ -14,6 +14,7 @@ import { chromium } from "@playwright/test";
 const root = path.resolve(import.meta.dir, "../..");
 const source = path.join(import.meta.dir, "logo-original.jpg");
 
+// 좌표 [x, y]
 type Point = [number, number];
 
 // ── 1. 원본 화소 읽기(브라우저 캔버스로 JPEG 해독) ─────────────────────
@@ -81,6 +82,9 @@ function blurred(
 }
 
 // ── 2. 마칭 스퀘어 ───────────────────────────────────────────────
+/**
+ * 마칭 스퀘어: 화소 격자를 2×2 칸씩 보며 경계(문턱값을 넘는 곳과 아닌 곳 사이)를 선분으로 잇고, 선분을 이어 닫힌 윤곽으로 만든다.
+ */
 function contours(field: (x: number, y: number) => number, threshold: number): Point[][] {
   const value = (x: number, y: number) => field(x, y);
   const segments: Array<[Point, Point]> = [];
@@ -160,6 +164,9 @@ function contours(field: (x: number, y: number) => number, threshold: number): P
 }
 
 // ── 3. 점 줄이기(Ramer–Douglas–Peucker) ─────────────────────────────
+/**
+ * 점 줄이기(Ramer–Douglas–Peucker): 직선에서 epsilon보다 덜 벗어난 점을 빼 윤곽을 단순하게 한다.
+ */
 function simplify(points: Point[], epsilon: number): Point[] {
   if (points.length < 3) return points;
   const [ax, ay] = points[0] ?? [0, 0];
@@ -199,6 +206,9 @@ function simplifyLoop(loop: Point[], epsilon: number): Point[] {
   return [...first.slice(0, -1), ...second.slice(0, -1)];
 }
 
+/**
+ * 윤곽들을 SVG path 글자로 바꾼다. 너무 작은 조각(minArea 미만)은 잡티로 보고 버린다.
+ */
 function toPath(loops: Point[][], minArea: number, epsilon = 0.3): string {
   const area = (loop: Point[]) =>
     Math.abs(
@@ -258,6 +268,9 @@ console.log(`public/brand/logo.svg (${(svg.length / 1024).toFixed(1)} KB)`);
 // ── 4. SVG로 PNG 만들기 ─────────────────────────────────────────
 const svgData = `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 
+/**
+ * SVG를 정해진 크기의 PNG로 그린다(바탕색·여백 지정).
+ */
 async function renderPng(
   pixelSize: number,
   padding: number,

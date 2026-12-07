@@ -1,3 +1,6 @@
+/**
+ * 이벤트 화면(`/event`): 행성 지도(3D 연출) + 3D 없이도 쓸 수 있는 행성 목록.
+ */
 import { Box, Heading, Link, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import type { Metadata } from "next";
 import NextLink from "next/link";
@@ -22,8 +25,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export async function EventPage() {
   const t = await getTranslations("event");
   const tc = await getTranslations("categories");
+  // 행성(카테고리)마다 할인 요약과, 카드에 보일 대표 상품(할인율이 가장 큰 것)을 서버에서 계산해 넘긴다.
   const planets = CATEGORIES.map((category) => {
     const summary = categorySummary(category);
+    // sort는 원본을 바꾸므로 복사본(`[...배열]`)을 정렬한다. `[0]`은 없을 수도 있어 아래에서 `?.`로 다룬다.
     const cover = [...productsIn(category)].sort((a, b) => b.discountRate - a.discountRate)[0];
     return {
       category,
@@ -35,7 +40,7 @@ export async function EventPage() {
   return (
     <>
       <EventPlanets planets={planets} />
-      {/* 3D 없이도 쓸 수 있는 행성 목록 */}
+      {/* 3D 없이도 쓸 수 있는 행성 목록. 3D 지도는 장식이므로 같은 기능(카테고리 할인으로 가기)을 평범한 링크 목록으로도 늘 둔다. */}
       <Stack
         as="section"
         aria-labelledby="planet-list"

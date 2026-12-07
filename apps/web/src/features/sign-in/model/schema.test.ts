@@ -1,3 +1,6 @@
+/**
+ * 로그인 스키마 테스트: 돌아갈 주소(next)가 바깥 사이트면 막는지(열린 리디렉션 방지)와 로그인·가입 검사.
+ */
 import { expect, test } from "bun:test";
 import { loginSchema, safeNext, signupSchema } from "./schema";
 

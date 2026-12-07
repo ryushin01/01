@@ -1,27 +1,41 @@
+/**
+ * 장바구니의 순수 계산(저장소·React와 무관). 테스트하기 쉽고 서버의 결제 계산도 같은 함수를 쓴다.
+ * 장바구니에는 "어떤 상품을 몇 개"만 담고 가격은 담지 않는다. 가격은 늘 상품 목록에서 다시 읽는다.
+ */
 import { findProduct, salePrice } from "@01/catalog";
 import { z } from "zod";
 
+// 한 상품을 담을 수 있는 최대 수량, 무료 배송 기준 금액(원), 배송비(원)
 export const MAX_QUANTITY = 9;
 export const FREE_SHIPPING_FROM = 50000;
 export const SHIPPING_FEE = 3000;
 
+// 장바구니 한 줄: 상품 slug와 수량(1~9)
 export const cartLineSchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/),
   quantity: z.number().int().min(1).max(MAX_QUANTITY),
 });
 export type CartLine = z.infer<typeof cartLineSchema>;
+// 장바구니 전체. 줄 수를 50으로 제한해 저장값이 터무니없이 커지지 않게 한다.
 export const cartSchema = z.array(cartLineSchema).max(50);
 
-/** 저장소에서 읽은 값을 검증한다. 모르는 상품·깨진 값은 버린다. */
+/**
+ * 저장소에서 읽은 값을 검사한다. 형식이 틀리면 빈 장바구니, 지금은 없는 상품(이름이 바뀌었거나 지워진 것)은 뺀다.
+ */
 export function parseCart(raw: unknown): CartLine[] {
   const parsed = cartSchema.safeParse(raw);
   if (!parsed.success) return [];
   return parsed.data.filter((line) => findProduct(line.slug));
 }
 
+/**
+ * 상품을 담는다. 이미 있으면 수량을 더하고(최대 9), 없으면 새 줄을 붙인다.
+ * 받은 배열을 고치지 않고 새 배열을 돌려준다(불변). 그래야 "바뀌었다"는 것을 스토어·React가 알아챈다.
+ */
 export function addLine(lines: readonly CartLine[], slug: string, quantity = 1): CartLine[] {
   const existing = lines.find((line) => line.slug === slug);
   if (!existing) return [...lines, { slug, quantity: Math.min(quantity, MAX_QUANTITY) }];
+  // 그 줄만 수량을 바꾼 새 객체로 바꾸고 나머지 줄은 그대로 둔다. `{ ...line, quantity }`는 line을 복사하며 quantity만 덮어쓴다.
   return lines.map((line) =>
     line.slug === slug
       ? { ...line, quantity: Math.min(line.quantity + quantity, MAX_QUANTITY) }
@@ -29,6 +43,9 @@ export function addLine(lines: readonly CartLine[], slug: string, quantity = 1):
   );
 }
 
+/**
+ * 수량을 정한다. 0 이하면 그 줄을 지운다.
+ */
 export function setQuantity(
   lines: readonly CartLine[],
   slug: string,
@@ -40,6 +57,9 @@ export function setQuantity(
   );
 }
 
+/**
+ * 금액 요약: 정가 합계, 할인액, 배송비, 결제할 금액, 총 수량
+ */
 export interface CartTotals {
   subtotal: number;
   discount: number;
@@ -48,18 +68,22 @@ export interface CartTotals {
   count: number;
 }
 
-/** 금액은 늘 상품 목록에서 다시 계산한다(브라우저 값은 믿지 않는다). */
+/**
+ * 장바구니 금액을 계산한다. 금액은 늘 상품 목록에서 다시 계산한다(브라우저가 보낸 금액은 믿지 않는다).
+ */
 export function cartTotals(lines: readonly CartLine[]): CartTotals {
   let subtotal = 0;
   let discounted = 0;
   let count = 0;
   for (const line of lines) {
     const product = findProduct(line.slug);
+    // 목록에 없는 상품은 건너뛴다.
     if (!product) continue;
     subtotal += product.price * line.quantity;
     discounted += salePrice(product) * line.quantity;
     count += line.quantity;
   }
+  // 빈 장바구니는 배송비 0, 할인가 합계가 5만 원 이상이면 무료 배송
   const shippingFee = count === 0 || discounted >= FREE_SHIPPING_FROM ? 0 : SHIPPING_FEE;
   return {
     subtotal,

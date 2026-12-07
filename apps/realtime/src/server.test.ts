@@ -1,3 +1,7 @@
+/**
+ * 실시간 서버 통합 테스트. 실제로 서버를 빈 포트에 띄우고 Socket.IO·MQTT 클라이언트로 접속해 응답과 권한을 확인한다.
+ * (함수 하나만 보는 단위 테스트와 달리, 여러 부품이 함께 도는지 보는 테스트다.)
+ */
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import { type ChatMessage, mqttTopics, socketEvents } from "@01/consult";
 import mqtt from "mqtt";
@@ -7,6 +11,7 @@ import { type RealtimeServer, startRealtimeServer } from "./server";
 
 let server: RealtimeServer;
 
+// 모든 테스트 전에 서버를 한 번 띄운다. 포트 0은 "빈 포트를 골라 달라"는 뜻이라 다른 프로그램과 부딪히지 않는다.
 beforeAll(async () => {
   server = await startRealtimeServer({
     socketPort: 0,
@@ -17,6 +22,7 @@ beforeAll(async () => {
   });
 });
 
+// 모든 테스트가 끝나면 서버를 닫는다(닫지 않으면 테스트 프로세스가 끝나지 않는다).
 afterAll(async () => {
   await server.close();
 });

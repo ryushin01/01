@@ -1,3 +1,6 @@
+/**
+ * 데모 플래그 해석 테스트: 비었으면 데모, "0"이면 서버 모드.
+ */
 import { expect, test } from "bun:test";
 import { isDemoFlag } from "./env";
 

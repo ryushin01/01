@@ -1,9 +1,16 @@
+/**
+ * 상담 대화창 컴포넌트 테스트.
+ * Testing Library의 원칙: 구현(상태·클래스 이름)이 아니라 "사용자가 보는 것"을 검사한다.
+ * 요소는 역할과 이름으로 찾는다(getByRole("button", { name: "보내기" })). 스크린 리더가 찾는 방식과 같다.
+ * userEvent는 실제 사용자처럼 클릭·입력한다.
+ */
 import { afterEach, expect, test } from "bun:test";
 import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/shared/testing";
 import { ConsultPanel } from "./consult-panel";
 
+// 테스트가 끝날 때마다 그린 화면을 치운다.
 afterEach(cleanup);
 
 test("실시간 서버 주소가 없으면 브라우저 안 상담 봇이 답한다", async () => {

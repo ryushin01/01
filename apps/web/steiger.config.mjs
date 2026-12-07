@@ -1,3 +1,6 @@
+/**
+ * Steiger: Feature-Sliced Design 구조 규칙(층 순서, 공개 API로만 가져오기 등)을 검사하는 도구의 설정.
+ */
 import fsd from "@feature-sliced/steiger-plugin";
 import { defineConfig } from "steiger";
 

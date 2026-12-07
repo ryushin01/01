@@ -17,11 +17,15 @@ import {
   woolMap,
 } from "./materials";
 
+/**
+ * 만든 모형: three.js 물체 묶음과, 카메라가 맞춰 볼 범위
+ */
 export interface Model {
   group: THREE.Group;
   pose: "standing" | "flatlay";
 }
 
+// 렌더 값 가운데 한 종류만 골라내는 타입 도우미. 예: Spec<"rings">
 type Spec<K extends RenderSpec["kind"]> = Extract<RenderSpec, { kind: K }>;
 
 // ───────────────────────── 도우미 ─────────────────────────
@@ -48,6 +52,9 @@ function roundedPolygon(
   path.closePath();
 }
 
+/**
+ * 점들을 부드러운 곡선으로 이은 도형
+ */
 function smoothShape(points: Array<[number, number]>): THREE.Shape {
   const shape = new THREE.Shape();
   const curve = new THREE.SplineCurve(points.map(([x, y]) => new THREE.Vector2(x, y)));
@@ -56,14 +63,23 @@ function smoothShape(points: Array<[number, number]>): THREE.Shape {
   return shape;
 }
 
+/**
+ * 점들을 직선으로 이은 도형
+ */
 function polygonShape(points: Array<[number, number]>): THREE.Shape {
   return new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
 }
 
+/**
+ * 점들을 좌우로 뒤집는다(오른쪽 절반을 만들어 왼쪽에 다시 쓸 때).
+ */
 function mirrorX(points: Array<[number, number]>): Array<[number, number]> {
   return points.map(([x, y]) => [-x, y] as [number, number]).reverse();
 }
 
+/**
+ * 평면 도형을 두께만큼 밀어 올려 입체로 만든다(압출).
+ */
 function extrude(
   shape: THREE.Shape | THREE.Shape[],
   depth: number,
@@ -80,6 +96,9 @@ function extrude(
   });
 }
 
+/**
+ * 도형 + 재질 = 메시. 그림자를 드리우고 받게 한다.
+ */
 function mesh(geometry: THREE.BufferGeometry, material: THREE.Material): THREE.Mesh {
   const result = new THREE.Mesh(geometry, material);
   result.castShadow = true;
@@ -154,6 +173,9 @@ function lensOutline(
   }
 }
 
+/**
+ * 아세테이트 테의 재질(대모 무늬, 투명 아세테이트는 빛이 통과한다)
+ */
 function acetate(spec: Spec<"sunglasses">, seed: number): THREE.MeshPhysicalMaterial {
   const base = {
     color: spec.frame,
@@ -182,6 +204,9 @@ function acetate(spec: Spec<"sunglasses">, seed: number): THREE.MeshPhysicalMate
   return new THREE.MeshPhysicalMaterial(base);
 }
 
+/**
+ * 렌즈 재질(짙은 색 유리, 표면 반사)
+ */
 function lensMaterial(color: string): THREE.MeshPhysicalMaterial {
   const tone = new THREE.Color(color);
   const hsl = { h: 0, s: 0, l: 0 };
@@ -200,6 +225,9 @@ function lensMaterial(color: string): THREE.MeshPhysicalMaterial {
   });
 }
 
+/**
+ * 선글라스 모형: 렌즈 윤곽을 테 두께만큼 키운 윤곽에서 렌즈를 빼 테를 만들고, 렌즈·브리지·다리·금속 장식을 붙인다.
+ */
 function buildSunglasses(spec: Spec<"sunglasses">, seed: number): Model {
   const group = new THREE.Group();
   const isMetal = spec.thickness < 0.8;
@@ -346,6 +374,9 @@ function buildSunglasses(spec: Spec<"sunglasses">, seed: number): Model {
 
 // ───────────────────────── 슈트(플랫레이) ─────────────────────────
 
+/**
+ * 슈트 모형(평평하게 놓은 모습): 몸판·라펠·소매·단추·포켓을 원단 무늬 텍스처로 만든다.
+ */
 function buildSuit(spec: Spec<"suits">, seed: number): Model {
   const group = new THREE.Group();
   const map = woolMap(spec.cloth, spec.pattern, spec.patternColor, seed);
@@ -622,6 +653,9 @@ function buildSuit(spec: Spec<"suits">, seed: number): Model {
 
 // ───────────────────────── 넥타이(플랫레이) ─────────────────────────
 
+/**
+ * 넥타이 모형(평평하게 놓은 모습): 매듭과 대검·소검
+ */
 function buildTie(spec: Spec<"ties">, seed: number): Model {
   const group = new THREE.Group();
   const scale = spec.width / 8;
@@ -707,6 +741,7 @@ function buildTie(spec: Spec<"ties">, seed: number): Model {
 
 // ───────────────────────── 체인 공통 ─────────────────────────
 
+// 체인 고리의 종류
 type LinkStyle = "curb" | "cable" | "box" | "link";
 
 /** 곡선을 따라 고리를 놓는다. sizeAt(t)로 고리 크기를 바꿀 수 있다(그래듀에이티드). */
@@ -783,6 +818,9 @@ function chainAlong(
   return group;
 }
 
+/**
+ * 랍스터 잠금 고리
+ */
 function lobsterClasp(
   material: THREE.Material,
   at: THREE.Vector3,
@@ -803,6 +841,9 @@ function lobsterClasp(
   return group;
 }
 
+/**
+ * 반지름이 정해진 원 곡선
+ */
 function circleCurve(radius: number): THREE.Curve<THREE.Vector3> {
   const points = Array.from({ length: 64 }, (_, index) => {
     const angle = (index / 64) * Math.PI * 2;
@@ -813,6 +854,9 @@ function circleCurve(radius: number): THREE.Curve<THREE.Vector3> {
 
 // ───────────────────────── 팔찌 ─────────────────────────
 
+/**
+ * 팔찌 모형: 체인·커프·비드·뱅글
+ */
 function buildBracelet(spec: Spec<"bracelets">, seed: number): Model {
   const group = new THREE.Group();
   const material = metal(spec.metal);
@@ -866,6 +910,9 @@ function buildBracelet(spec: Spec<"bracelets">, seed: number): Model {
 
 // ───────────────────────── 반지 ─────────────────────────
 
+/**
+ * 반지의 띠(단면을 한 바퀴 돌려 만든 회전체). dome이 클수록 바깥이 둥글게 솟는다.
+ */
 function bandGeometry(inner: number, outer: number, width: number, dome = 0): THREE.LatheGeometry {
   const points: THREE.Vector2[] = [];
   const steps = 24;
@@ -886,6 +933,9 @@ function bandGeometry(inner: number, outer: number, width: number, dome = 0): TH
   return new THREE.LatheGeometry(points, 160);
 }
 
+/**
+ * 반지 모형: 밴드·시그넷·스톤·트위스트·스택
+ */
 function buildRing(spec: Spec<"rings">, seed: number): Model {
   const group = new THREE.Group();
   const ring = new THREE.Group();
@@ -971,6 +1021,9 @@ function buildRing(spec: Spec<"rings">, seed: number): Model {
 
 // ───────────────────────── 목걸이 ─────────────────────────
 
+/**
+ * 목걸이가 늘어진 곡선(양 끝이 위, 가운데가 아래)
+ */
 function necklaceCurve(): THREE.CatmullRomCurve3 {
   const points: Array<[number, number]> = [
     [0, -4.3],
@@ -991,6 +1044,9 @@ function necklaceCurve(): THREE.CatmullRomCurve3 {
   );
 }
 
+/**
+ * 목걸이 모형: 체인·바·진주·스네이크
+ */
 function buildNecklace(spec: Spec<"necklaces">, seed: number): Model {
   const group = new THREE.Group();
   const material = metal(spec.metal);
@@ -1062,6 +1118,9 @@ function buildNecklace(spec: Spec<"necklaces">, seed: number): Model {
   return { group, pose: "flatlay" };
 }
 
+/**
+ * 렌더 값의 종류(kind)에 맞는 모형을 만든다. switch가 모든 종류를 다뤄야 타입 검사를 통과한다.
+ */
 export function buildModel(spec: RenderSpec, seed: number): Model {
   switch (spec.kind) {
     case "sunglasses":

@@ -1,17 +1,25 @@
 "use client";
 
+/**
+ * 메인 화면의 연출 전부를 맡는 컴포넌트. 화면에는 아무것도 그리지 않고(null), 이미 그려진 요소를 찾아 움직임만 붙인다.
+ * 요소는 data-* 속성(data-hero, data-card …)으로 찾는다. 서버가 그린 HTML과 연출 코드를 느슨하게 잇는 방법이다.
+ */
 import Lenis from "lenis";
 import { useEffect } from "react";
 import { INTRO_DONE_EVENT } from "./court-zero-intro";
 import { clamp, EASE, play, setStyle, splitChars, splitLines } from "./motion-kit";
 
-/** 가로 스크롤 장식이 끝에서 멈추는 위치(px). LokAI 값을 그대로 쓴다. */
+// 가로 스크롤 장식 다섯 개가 끝에서 멈추는 위치(px). LokAI의 값을 그대로 쓴다.
 const HSCROLL_IMAGE_END = [-1750, -2500, -1400, -2250, -2000];
 
+/**
+ * querySelectorAll의 결과(NodeList)를 배열로 바꿔 준다(map·filter를 쓰려고).
+ */
 function all<T extends Element>(root: ParentNode, selector: string): T[] {
   return Array.from(root.querySelectorAll<T>(selector));
 }
 
+// "한 번만 켜는 연출" 하나: 조건(hit)이 맞으면 한 번 실행(run)하고 다시는 하지 않는다(done).
 interface Trigger {
   done: boolean;
   /** 화면에 들어왔는지 */
@@ -20,10 +28,9 @@ interface Trigger {
 }
 
 /**
- * 메인 화면의 연출 전부: 부드러운 스크롤(Lenis), 히어로 등장, 가로 스크롤, 겹쳐 쌓이는 카드,
- * 줄 단위 등장, 바닥글 드러내기. 화면은 서버가 그려 두고 여기서는 켜기만 한다.
- * 동작 줄이기에서는 스크롤에 묶인 가로 이동·카드 쌓기만 남기고 나머지 움직임은 건너뛴다.
- * 스크롤에 묶인 값은 스크롤 때마다 한 번에 계산하고, 한 번만 켜는 연출은 화면에 들어올 때 켠다.
+ * 연출 목록: 부드러운 스크롤(Lenis), 히어로 등장, 가로 스크롤, 겹쳐 쌓이는 카드, 줄 단위 등장, 바닥글 드러내기.
+ * - 스크롤에 묶인 값(scrubs)은 스크롤할 때마다 계산하고, 한 번만 켜는 연출(triggers)은 화면에 들어올 때 켠다.
+ * - 동작 줄이기에서는 스크롤에 묶인 가로 이동·카드 쌓기만 남기고 나머지 움직임은 건너뛴다.
  */
 export function HomeMotion() {
   useEffect(() => {
@@ -34,10 +41,12 @@ export function HomeMotion() {
     const html = document.documentElement;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mobile = window.innerWidth <= 1000;
+    // cleanups: 떠날 때 되돌릴 일, triggers: 한 번만 켜는 연출, scrubs: 스크롤마다 계산할 일, measures: 크기가 바뀌면 다시 잴 일
     const cleanups: (() => void)[] = [];
     const triggers: Trigger[] = [];
     const scrubs: (() => void)[] = [];
     const measures: (() => void)[] = [];
+    // cancelled: 화면을 떠난 뒤 늦게 끝난 비동기 일을 무시하려는 표시
     let cancelled = false;
     let heroPlayed = false;
     // 이 화면에서 건 리스너는 모두 이 신호에 묶는다. 떠날 때 abort() 한 번이면 전부 떼어진다.
@@ -45,7 +54,7 @@ export function HomeMotion() {
     const { signal } = listeners;
     cleanups.push(() => listeners.abort());
 
-    // ── 부드러운 스크롤 ──
+    // ── 부드러운 스크롤(Lenis). 동작 줄이기에서는 켜지 않는다 ──
     if (!reduced) {
       const lenis = new Lenis({
         autoRaf: true,
@@ -58,7 +67,7 @@ export function HomeMotion() {
       cleanups.push(() => lenis.destroy());
     }
 
-    /** 요소의 위쪽이 화면 높이의 fraction 안으로 들어왔을 때 한 번 켠다. */
+    // 요소의 위쪽이 화면 높이의 fraction 지점 안으로 들어오면 한 번 켜는 연출을 등록한다.
     const whenTop = (element: Element, fraction: number, run: () => void) => {
       triggers.push({
         done: false,
@@ -67,12 +76,13 @@ export function HomeMotion() {
       });
     };
 
-    // ── 바닥글: 페이지가 끝나면 뒤에서 드러나도록 페이지 아래 여백을 바닥글 높이만큼 둔다 ──
+    // ── 바닥글: 페이지가 끝나면 뒤에서 드러나도록, 페이지 아래 여백을 바닥글 높이만큼 둔다 ──
     measures.push(() => {
       if (footer) root.style.marginBottom = `${footer.offsetHeight}px`;
     });
 
-    // ── 히어로 ──
+    // ── 히어로: 제목 글자가 아래에서 올라오고, 장식·태그·설명·버튼·상담 창이 차례로 나타난다 ──
+    // 먼저 "등장 전" 상태(숨김)를 넣어 두고, 인트로가 끝났다는 신호가 오면 재생한다.
     const title = root.querySelector<HTMLElement>("[data-hero='title']");
     const icon = root.querySelector<HTMLElement>("[data-hero='icon']");
     const tags = all<HTMLElement>(root, "[data-hero='tag']");
@@ -95,8 +105,10 @@ export function HomeMotion() {
       }
       for (const tag of tags) setStyle(tag, { opacity: "0", transform: "translateX(20px)" });
     }
+    // 준비가 끝났음을 CSS에 알린다(이 속성이 붙기 전에는 CSS가 본문을 가려 깜빡임을 막는다).
     root.setAttribute("data-ready", "1");
 
+    // 히어로 등장 연출. 한 번만 재생한다.
     const startHero = () => {
       if (heroPlayed || reduced) return;
       heroPlayed = true;
@@ -136,7 +148,7 @@ export function HomeMotion() {
     };
     window.addEventListener(INTRO_DONE_EVENT, startHero, { signal });
 
-    // ── 가로 스크롤 ──
+    // ── 가로 스크롤: 세로로 스크롤하는 동안 화면이 고정되고 내용이 옆으로 지나간다 ──
     const hscroll = root.querySelector<HTMLElement>("[data-hscroll]");
     const scroller = root.querySelector<HTMLElement>("[data-hscroll-scroll]");
     const spacer = root.querySelector<HTMLElement>("[data-hscroll-spacer]");
@@ -171,6 +183,7 @@ export function HomeMotion() {
         const split = splitChars(bigTitle);
         cleanups.push(split.revert);
         const count = split.chars.length;
+        // 큰 제목의 글자들이 물결처럼 오르내린다(글자마다 시작 시각을 늦춰 끝없이 반복).
         split.chars.forEach((char, index) => {
           char.animate([{ transform: "translateY(0)" }, { transform: "translateY(12px)" }], {
             duration: 1500,
@@ -182,7 +195,7 @@ export function HomeMotion() {
         });
       }
 
-      // 세로 스크롤을 가로 이동으로 바꾼다(스페이서 5% 지점이 맨 위에 올 때 시작, 95% 지점이 맨 아래에 올 때 끝)
+      // 세로 스크롤을 가로 이동으로 바꾼다(스페이서의 5% 지점이 맨 위에 올 때 시작, 95% 지점이 맨 아래에 올 때 끝).
       const images = all<HTMLElement>(root, "[data-hscroll-img]");
       let distance = 0;
       measures.push(() => {
@@ -198,7 +211,7 @@ export function HomeMotion() {
         });
       });
 
-      // 마우스가 가까이 오면 장식이 살짝 밀려난다(부드럽게 따라감)
+      // 마우스가 가까이 오면 장식이 살짝 밀려난다(목표 위치로 6%씩 다가가 부드럽게 따라간다). 움직임이 멈추면 루프도 멈춘다.
       if (!reduced && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
         const current = images.map(() => ({ x: 0, y: 0 }));
         const target = images.map(() => ({ x: 0, y: 0 }));
@@ -239,7 +252,7 @@ export function HomeMotion() {
         cleanups.push(() => cancelAnimationFrame(frame));
       }
 
-      // 한 문장 강조 구역이 올라오면 고정된 가로 스크롤 장면을 숨긴다
+      // 한 문장 강조 구역이 올라오면 고정된 가로 스크롤 장면을 숨긴다.
       if (highlight) {
         scrubs.push(() => {
           const hidden = highlight.getBoundingClientRect().top <= window.innerHeight;
@@ -249,11 +262,12 @@ export function HomeMotion() {
       }
     }
 
-    // ── 겹쳐 쌓이는 카드(쌓기는 CSS sticky, 뒤 카드가 올라오는 만큼 작아지고 흐려진다) ──
+    // ── 겹쳐 쌓이는 카드: 쌓기는 CSS의 position: sticky가 하고, 여기서는 뒤 카드가 올라오는 만큼 앞 카드를 줄이고 흐린다 ──
     const cards = all<HTMLElement>(root, "[data-card]");
     cards.forEach((card, index) => {
       const next = cards[index + 1];
       if (next && !reduced) {
+        // 값이 그대로면 스타일을 다시 쓰지 않는다(스크롤마다 불필요한 그리기를 줄인다).
         let last = -1;
         scrubs.push(() => {
           const progress = clamp(
@@ -279,7 +293,7 @@ export function HomeMotion() {
     });
 
     if (!reduced) {
-      // ── 줄 단위 등장(글꼴이 준비된 뒤에 나눈다) ──
+      // ── 줄 단위 등장. 글꼴이 준비된 뒤에 나눠야 줄 바꿈 위치가 맞는다 ──
       const reveal = async () => {
         await document.fonts.ready;
         await new Promise((done) => setTimeout(done, 80));
@@ -366,7 +380,7 @@ export function HomeMotion() {
       }
     }
 
-    // ── 스크롤·크기 변화마다 계산 ──
+    // ── 스크롤할 때마다: 스크롤에 묶인 값을 계산하고, 조건이 맞은 연출을 한 번씩 켠다 ──
     function tick() {
       for (const scrub of scrubs) scrub();
       for (const trigger of triggers) {
@@ -376,6 +390,7 @@ export function HomeMotion() {
         }
       }
     }
+    // 크기가 바뀌면: 다시 재고 한 번 계산한다.
     function measure() {
       for (const run of measures) run();
       tick();
@@ -383,13 +398,15 @@ export function HomeMotion() {
     window.addEventListener("scroll", tick, { passive: true, signal });
     window.addEventListener("resize", measure, { signal });
     measure();
+    // 인트로가 이미 끝나 있으면(재방문 등) 바로 히어로 연출을 시작한다.
     if (html.getAttribute("data-intro") === "done") startHero();
 
-    // 글꼴이 자리 잡으면 가로 스크롤 길이를 다시 잰다
+    // 글꼴이 자리 잡으면 글자 폭이 달라지므로 가로 스크롤 길이를 다시 잰다.
     void document.fonts.ready.then(() => {
       if (!cancelled) measure();
     });
 
+    // 정리: 모아 둔 되돌리기를 모두 실행하고 붙였던 표시를 뗀다.
     return () => {
       cancelled = true;
       for (const cleanup of cleanups) cleanup();

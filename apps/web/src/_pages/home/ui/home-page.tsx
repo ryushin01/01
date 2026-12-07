@@ -1,3 +1,7 @@
+/**
+ * 메인 화면(`/`). 서버 컴포넌트가 내용을 전부 그려 두고(HTML만으로 읽을 수 있다),
+ * 움직임은 맨 아래의 클라이언트 컴포넌트들(HomeMotion 등)이 나중에 붙인다. 자바스크립트가 꺼져도 내용은 그대로 있다.
+ */
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -23,9 +27,9 @@ import { HomeCursor } from "./home-cursor";
 import { HomeLang } from "./home-lang";
 import { HomeMotion } from "./home-motion";
 
-/** 메인 "이번 주 추천" 세 점(가운데가 강조). 바뀐 이름·삭제는 건너뛴다. */
+// "이번 주 추천" 세 점(가운데가 강조). 목록에서 이름이 바뀌었거나 지워진 상품은 건너뛴다.
 const PICK_SLUGS = ["orbit-01-black", "meridian-navy-suit", "graduated-link-necklace"] as const;
-/** 가로 스크롤 장식(LokAI element-9·4·5·6·7) */
+// 가로 스크롤 장식 다섯 장(LokAI의 element-9·4·5·6·7)과 원본 크기
 const HSCROLL_IMAGES = [
   { element: 9, width: 484, height: 493 },
   { element: 4, width: 425, height: 356 },
@@ -34,6 +38,7 @@ const HSCROLL_IMAGES = [
   { element: 7, width: 146, height: 143 },
 ] as const;
 
+// 탭 제목·설명·공유 카드
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("intro");
   const tc = await getTranslations("common");
@@ -46,6 +51,7 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
+// 번역 파일에서 꺼낸 대화 장면·단계 목록의 모양. t.raw()는 타입을 모르는 값을 주므로 zod로 확인하고 쓴다.
 const scenariosSchema = z.array(
   z.object({
     user1: z.string(),
@@ -59,13 +65,15 @@ const scenariosSchema = z.array(
 
 const phasesSchema = z.array(z.object({ title: z.string(), items: z.array(z.string()) }));
 
+// 소개 구역의 수치 세 칸(번역 키 spec1~spec3)
 const SPECS = [1, 2, 3] as const;
 
 /**
- * 메인 `/`: 첫 방문에는 COURT ZERO 인트로가 위에 덮여 약 4초 뒤 사라지고(건너뛰기·동작 줄이기·재방문은 바로),
+ * 첫 방문에는 COURT ZERO 인트로가 위에 덮여 약 4초 뒤 사라지고(건너뛰기·동작 줄이기·재방문은 바로),
  * 그 아래에 LokAI 구성을 옮긴 메인이 있다. 메인은 서버가 전부 그려 두어 인트로 없이도 내용이 그대로 있다.
  */
 export async function HomePage() {
+  // 묶음별 번역 함수
   const locale = await getLocale();
   const t = await getTranslations("home");
   const ti = await getTranslations("intro");
@@ -73,9 +81,11 @@ export async function HomePage() {
   const tCat = await getTranslations("categories");
   const tStyles = await getTranslations("styles");
   const tNav = await getTranslations("common.nav");
+  // 배열·객체 모양의 문구는 t.raw로 꺼내 zod로 검사한다.
   const scenarios = scenariosSchema.parse(t.raw("hero.scenarios"));
   const phases = phasesSchema.parse(t.raw("hscroll.phases"));
 
+  // 추천 상품 셋(없는 것은 걸러 낸다)과 카테고리 카드 여섯 장(카테고리의 첫 상품 그림을 쓴다)
   const picks = PICK_SLUGS.map((slug) => findProduct(slug)).filter(
     (product) => product !== undefined,
   );
@@ -83,6 +93,7 @@ export async function HomePage() {
     const first = productsIn(category)[0];
     return first ? [{ category, slug: first.slug }] : [];
   });
+  // 바닥 메뉴: 모든 화면 축으로 가는 링크
   const footerLinks = [
     { href: "/shop", label: tNav("shop") },
     { href: "/event", label: tNav("event") },
@@ -93,11 +104,13 @@ export async function HomePage() {
 
   return (
     <>
-      {/* 인트로를 보여 줄지(첫 방문) 숨길지(재방문·동작 줄이기)를 첫 그림 전에 정한다 */}
+      {/* 인트로를 보여 줄지(첫 방문) 숨길지(재방문·동작 줄이기)를 첫 그림 전에 정하는 작은 스크립트 */}
       <script>{INTRO_BOOT_SCRIPT}</script>
+      {/* 자바스크립트가 꺼진 브라우저에서는 인트로를 아예 숨긴다(닫을 방법이 없으므로). */}
       <noscript>
         <style>{"[data-intro-overlay]{display:none!important}"}</style>
       </noscript>
+      {/* 검색 엔진용 구조화 데이터 */}
       <JsonLdScript
         data={websiteJsonLd({
           baseUrl: siteUrl(),
@@ -111,7 +124,9 @@ export async function HomePage() {
         skip={ti("skip")}
         about={ti("about")}
       />
+      {/* 본문 바로가기 */}
       <SkipLink label={tc("skipToContent")} />
+      {/* 메인 전용 메뉴(쇼핑몰 틀의 머리글과 다른 디자인) */}
       <header className={styles.nav}>
         <Link href="/" className={styles.navLogo} aria-label={tNav("home")}>
           01
@@ -130,7 +145,9 @@ export async function HomePage() {
         </nav>
       </header>
 
+      {/* 본문. data-home-page: 인트로가 inert를 걸고 메인 연출이 요소를 찾는 기준 */}
       <main id="main" tabIndex={-1} className={styles.page} data-home-page>
+        {/* ── 히어로: 큰 제목 "01", 태그 셋, 상담 창, 한 줄 소개와 버튼 ── */}
         <section className={styles.hero} data-hero-section>
           <GridHover />
           <div className={styles.heroGrid} data-hero-grid>
@@ -165,6 +182,7 @@ export async function HomePage() {
           </div>
         </section>
 
+        {/* ── 가로 스크롤 장면: 화면에 고정되고, 아래 스페이서의 높이만큼 스크롤하는 동안 옆으로 지나간다 ── */}
         <section className={styles.hscroll} data-hscroll>
           <div className={styles.hscrollContainer}>
             <div className={styles.hscrollScroll} data-hscroll-scroll>
@@ -208,9 +226,11 @@ export async function HomePage() {
             </div>
           </div>
         </section>
+        {/* 스페이서: 내용은 없고 스크롤할 거리만 만든다. */}
         <div className={styles.hscrollSpacer} data-hscroll-spacer />
 
         <div className={styles.afterScroll}>
+          {/* ── 소개 ── */}
           <section className={styles.section} id="about">
             <div className={styles.sectionColSm} />
             <div className={styles.sectionColLg}>
@@ -248,6 +268,7 @@ export async function HomePage() {
             </div>
           </section>
 
+          {/* ── 카테고리 카드 여섯 장(스크롤하면 겹쳐 쌓인다). 카드 제목이 카테고리로 가는 링크다. ── */}
           <div className={styles.cards}>
             {cards.map(({ category, slug }) => (
               <article key={category} className={styles.card} data-card>
@@ -276,6 +297,7 @@ export async function HomePage() {
             ))}
           </div>
 
+          {/* ── 한 문장 강조 ── */}
           <section className={styles.highlight} data-highlight>
             <div className={styles.highlightCopy}>
               <div data-reveal-copy>
@@ -288,6 +310,7 @@ export async function HomePage() {
             </div>
           </section>
 
+          {/* ── 이번 주 추천 세 점 ── */}
           <section className={styles.picks} id="picks">
             <div className={styles.picksHeader}>
               <div className={styles.revealStack} data-reveal-copy="children">
@@ -354,6 +377,7 @@ export async function HomePage() {
                         <span className={styles.specValue}>{t("picks.shippingValue")}</span>
                       </li>
                     </ul>
+                    {/* 버튼 글자는 셋 다 "자세히 보기"라서, 스크린 리더용으로 상품 이름을 덧붙인다. */}
                     <Link href={`/shop/products/${product.slug}`} className={styles.btn}>
                       {t("picks.cta")}
                       <span className={styles.srOnly}> · {pick(product.name, locale)}</span>
@@ -364,6 +388,7 @@ export async function HomePage() {
             </div>
           </section>
 
+          {/* ── 상담·추천으로 가는 링크 ── */}
           <section className={styles.contact} id="contact">
             <div className={styles.contactInner}>
               <div className={styles.contactInfo}>
@@ -388,6 +413,7 @@ export async function HomePage() {
         </div>
       </main>
 
+      {/* ── 바닥 메뉴와 출처 ── */}
       <footer className={styles.footer} data-footer>
         <nav aria-label={t("footer.menu")}>
           <ul className={styles.footerList}>
@@ -431,6 +457,7 @@ export async function HomePage() {
           </div>
         </div>
       </footer>
+      {/* 연출 담당(화면에 내용을 그리지 않는다) */}
       <HomeCursor />
       <HomeMotion />
     </>

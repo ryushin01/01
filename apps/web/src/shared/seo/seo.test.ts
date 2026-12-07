@@ -1,3 +1,6 @@
+/**
+ * 검색 엔진용 파일 테스트: sitemap·robots·manifest의 내용과 JSON-LD의 모양.
+ */
 import { expect, test } from "bun:test";
 import { PRODUCTS } from "@01/catalog";
 import { productJsonLd, serializeJsonLd, websiteJsonLd } from "./json-ld";

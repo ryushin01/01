@@ -1,12 +1,17 @@
 "use client";
 
+/**
+ * 메인 히어로의 격자 조각 효과: 마우스가 지나간 자리의 16px 조각이 이어 붙으며 잠깐 켜졌다 꺼진다.
+ */
 import styles from "./home.module.css";
 
+// 조각 한 변(px), 반응 반경(px), 한 번에 이어 켤 최대 조각 수, 켜져 있는 시간(ms)
 const BLOCK = 16;
 const RADIUS = 70;
 const CLUSTER = 14;
 const LIFETIME = 800;
 
+// 조각 하나: 요소, 가운데 좌표(px), 칸 좌표, 꺼질 시각(ms)
 interface Cell {
   element: HTMLDivElement;
   x: number;
@@ -22,10 +27,12 @@ interface Cell {
  * 요소가 있는 동안만 필요한 일이라 useRef + useEffect 대신 이 방식이 더 짧고, 컴포넌트 밖 함수라 다시 만들어지지 않는다.
  */
 function mountGrid(overlay: HTMLDivElement): (() => void) | undefined {
+  // 조각 판(overlay)의 부모가 히어로 구역이다. 마우스가 없는 기기(터치)에서는 아무것도 하지 않는다.
   const host = overlay.parentElement;
   if (!host) return;
   if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
+  // 히어로 크기만큼 조각을 깔아 둔다(행 → 열 순서).
   const cols = Math.ceil(host.offsetWidth / BLOCK);
   const rows = Math.ceil(host.offsetHeight / BLOCK);
   const cells: Cell[] = [];
@@ -62,6 +69,7 @@ function mountGrid(overlay: HTMLDivElement): (() => void) | undefined {
       ? undefined
       : cells[gridY * cols + gridX];
 
+  // 마우스가 움직일 때: 그 칸의 조각을 켜고, 이웃한 칸으로 몇 걸음 무작위로 이어 켠다(번개처럼 뻗는 모양).
   const onMove = (event: MouseEvent) => {
     const rect = host.getBoundingClientRect();
     const px = event.clientX - rect.left;
@@ -91,6 +99,7 @@ function mountGrid(overlay: HTMLDivElement): (() => void) | undefined {
     }
   };
 
+  // 프레임마다 켜진 조각만 훑어 시간이 지난 것을 끈다.
   let frame = requestAnimationFrame(function tick() {
     const now = Date.now();
     for (const cell of lit) {
@@ -102,6 +111,7 @@ function mountGrid(overlay: HTMLDivElement): (() => void) | undefined {
     frame = requestAnimationFrame(tick);
   });
   host.addEventListener("mousemove", onMove);
+  // 정리 함수(요소가 떼어질 때 React가 부른다): 리스너·루프를 멈추고 만든 조각을 지운다.
   return () => {
     host.removeEventListener("mousemove", onMove);
     cancelAnimationFrame(frame);
@@ -109,7 +119,9 @@ function mountGrid(overlay: HTMLDivElement): (() => void) | undefined {
   };
 }
 
-/** 히어로 위에서 마우스를 움직이면 16px 조각이 이어 붙으며 잠깐 켜진다. */
+/**
+ * 조각 판. 실제 일은 위의 ref 콜백(mountGrid)이 한다. 장식이라 보조기기에는 숨긴다.
+ */
 export function GridHover() {
   return <div ref={mountGrid} className={styles.gridHover} aria-hidden="true" />;
 }

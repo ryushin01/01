@@ -1,12 +1,13 @@
+/**
+ * 오프라인 E2E: 사이트 밖으로 나가는 요청을 모두 끊어도 모든 화면과 주요 흐름이 내용과 함께 뜨는지 확인한다.
+ * 글꼴·상품 이미지·셰이더·결제·상담 봇·데모 DB가 모두 저장소 안에 있어야 통과한다.
+ * 화면마다 보는 것: 내용(제목·문구) · 바깥 요청 0건 · 깨진 그림 0개 · 오류 화면이나 끝나지 않는 로딩 없음 · axe
+ * 배포본도 같은 검사를 돌릴 수 있다: E2E_BASE_URL=<주소> bunx playwright test --project=offline
+ */
 import { expect, type Page, test } from "@playwright/test";
 import { collectPageErrors, demoLogin, expectNoAxeViolations, skipIntro } from "./helpers";
 
-/**
- * 오프라인 검사: localhost(배포본 검사는 그 주소) 밖으로 나가는 요청을 모두 끊어도 모든 라우트·주요 상태가 내용과 함께 뜬다.
- * (글꼴·상품 이미지·지구 마스크·텍스처·결제·상담 봇·데모 DB가 모두 저장소 안에 있다)
- * 화면마다 확인: 내용(제목·문구) · 바깥 요청 0건 · 깨진 그림 0개 · 오류 화면·끝나지 않는 로딩 없음 · axe
- */
-// E2E_BASE_URL(배포본 검사)이면 그 주소만 "안쪽"으로 친다.
+// "안쪽"으로 치는 호스트. 평소에는 localhost, 배포본 검사(E2E_BASE_URL)면 그 주소만.
 const ALLOWED_HOSTS = new Set(
   [
     "localhost",
@@ -16,7 +17,9 @@ const ALLOWED_HOSTS = new Set(
 );
 const isLocal = (url: string) => ALLOWED_HOSTS.has(new URL(url).hostname);
 
-/** 바깥 요청을 끊고, 시도한 바깥 요청 주소를 모은다. */
+/**
+ * 바깥으로 나가는 요청을 끊고(route.abort), 시도한 주소를 배열에 모은다. 테스트 끝에 이 배열이 비어 있어야 한다.
+ */
 function blockExternal(page: Page): string[] {
   const external: string[] = [];
   page.on("request", (request) => {
@@ -32,7 +35,9 @@ test.beforeEach(async ({ context }) => {
   );
 });
 
-/** 내용이 다 뜬 상태인지: 오류 화면·로딩 표시가 없고, 깨진 그림이 없다. */
+/**
+ * 내용이 다 뜬 상태인지: 오류 화면·로딩 표시(aria-busy)가 없고, 깨진 그림(naturalWidth가 0)이 없다.
+ */
 async function expectSettled(page: Page) {
   await expect(page.getByText("문제가 생겼습니다. 잠시 뒤 다시 시도해 주세요.")).toHaveCount(0);
   await expect(page.locator("[aria-busy='true']")).toHaveCount(0, { timeout: 15_000 });
@@ -52,6 +57,7 @@ interface Screen {
   ignoreContrast?: boolean;
 }
 
+// 카테고리마다 열어 볼 상품 하나씩
 const CATEGORY_PRODUCTS = [
   ["sunglasses", "orbit-01-black", "오르빗 01 블랙"],
   ["suits", "meridian-navy-suit", "메리디안 네이비 슈트"],
@@ -61,6 +67,7 @@ const CATEGORY_PRODUCTS = [
   ["necklaces", "graduated-link-necklace", "그래듀에이티드 링크 목걸이"],
 ] as const;
 
+// 열어 볼 공개 화면과, 그 화면에 꼭 보여야 하는 글
 const PUBLIC_SCREENS: Screen[] = [
   { path: "/", text: "쇼핑몰 둘러보기" },
   { path: "/shop", text: "01 행성 지도" },

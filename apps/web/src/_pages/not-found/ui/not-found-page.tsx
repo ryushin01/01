@@ -2,6 +2,9 @@ import { Heading, Link, Stack, Text } from "@chakra-ui/react";
 import NextLink from "next/link";
 import { getTranslations } from "next-intl/server";
 
+/**
+ * 404 안내: 없는 주소입니다 + 쇼핑몰로 가는 링크. 페이지마다 <h1>이 하나씩 있어야 하므로 여기에도 제목을 둔다.
+ */
 export async function NotFoundPage() {
   const t = await getTranslations("common");
   return (

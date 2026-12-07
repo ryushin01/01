@@ -1,3 +1,7 @@
+/**
+ * 관리 화면의 본문 셋: 대시보드, 주문 표, 상품 표. 데이터는 props로 받는다.
+ * 서버 모드(서버 DB)와 정적 데모(브라우저 데모 DB)가 같은 컴포넌트를 쓰려고 "데이터를 읽는 일"과 "그리는 일"을 나눴다.
+ */
 import { Badge, Box, SimpleGrid, Table, Text } from "@chakra-ui/react";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -6,7 +10,8 @@ import { formatKrw, PRODUCTS, pick } from "@/entities/product";
 import { AdminCharts } from "./admin-charts";
 import { StatusSelect } from "./status-select";
 
-/** 관리 화면이 받는 데이터(서버 adminData·브라우저 demoAdminData가 같은 모양) */
+// 관리 화면이 받는 데이터. 서버의 adminData와 브라우저의 demoAdminData가 같은 모양을 준다.
+// ReadonlyArray: 이 컴포넌트가 배열을 바꾸지 않는다는 표시(데모 DB의 읽기 전용 사본도 그대로 넘길 수 있다).
 export interface AdminData {
   orders: ReadonlyArray<{
     id: string;
@@ -25,9 +30,13 @@ export interface AdminData {
   allItems: ReadonlyArray<{ productSlug: string; quantity: number }>;
 }
 
+/**
+ * 대시보드: 요약 카드 넷, 차트 둘, 최근 주문 8건
+ */
 export function DashboardView({ data, now }: { data: AdminData; now: Date }) {
   const t = useTranslations("admin");
   const locale = useLocale();
+  // 집계는 순수 함수(entities/order)가 한다. 여기서는 화면에 맞는 글자로만 바꾼다.
   const summary = kpis(data.orders);
   const cards = [
     { label: t("kpi.revenue"), value: formatKrw(summary.revenue, locale) },
@@ -37,6 +46,7 @@ export function DashboardView({ data, now }: { data: AdminData; now: Date }) {
   ];
   return (
     <>
+      {/* <dl>(설명 목록): "이름(dt) - 값(dd)" 짝을 뜻하는 HTML. 스크린 리더가 짝으로 읽어 준다. */}
       <SimpleGrid as="dl" columns={{ base: 2, md: 4 }} gap="4">
         {cards.map((card) => (
           <Box
@@ -56,6 +66,7 @@ export function DashboardView({ data, now }: { data: AdminData; now: Date }) {
           </Box>
         ))}
       </SimpleGrid>
+      {/* 차트는 브라우저에서만 그릴 수 있어 클라이언트 컴포넌트다. 계산한 숫자만 넘긴다. */}
       <AdminCharts
         data={{
           daily: dailyRevenue(data.orders, now, 14),
@@ -67,10 +78,14 @@ export function DashboardView({ data, now }: { data: AdminData; now: Date }) {
   );
 }
 
+/**
+ * 주문 표. 주문 번호는 상세로 가는 링크, 상태 칸은 바꿀 수 있는 선택 상자다.
+ */
 export function OrdersTable({ orders, caption }: { orders: AdminData["orders"]; caption: string }) {
   const t = useTranslations("admin");
   const to = useTranslations("orders");
   const locale = useLocale();
+  // 날짜·시각 표기(서울 기준, 화면 언어에 맞춰)
   const date = new Intl.DateTimeFormat(locale === "ko" ? "ko-KR" : "en-US", {
     dateStyle: "short",
     timeStyle: "short",
@@ -79,6 +94,7 @@ export function OrdersTable({ orders, caption }: { orders: AdminData["orders"]; 
   return (
     <Table.ScrollArea borderWidth="1px" rounded="lg">
       <Table.Root size="sm">
+        {/* <caption>: 표의 제목. 스크린 리더가 표에 들어갈 때 먼저 읽어 준다. */}
         <Table.Caption
           captionSide="top"
           textAlign="start"
@@ -120,10 +136,14 @@ export function OrdersTable({ orders, caption }: { orders: AdminData["orders"]; 
   );
 }
 
+/**
+ * 상품 표: 상품마다 가격·할인·재고와 지금까지 팔린 수량
+ */
 export function ProductsView({ data }: { data: AdminData }) {
   const t = useTranslations("admin.products");
   const tc = useTranslations("categories");
   const locale = useLocale();
+  // 상품 slug → 팔린 수량. 품목을 한 번 훑으며 더해 둔다.
   const sold = new Map<string, number>();
   for (const item of data.allItems)
     sold.set(item.productSlug, (sold.get(item.productSlug) ?? 0) + item.quantity);
@@ -166,7 +186,9 @@ export function ProductsView({ data }: { data: AdminData }) {
   );
 }
 
-/** 한 관리 화면의 본문(대시보드·주문·상품) */
+/**
+ * 구역 이름에 맞는 본문을 고른다.
+ */
 export function AdminSectionView({
   current,
   data,

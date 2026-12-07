@@ -1,3 +1,6 @@
+/**
+ * 상담 프로토콜 테스트: 세션 ID·메시지 검사와 MQTT 토픽에서 세션 ID 꺼내기.
+ */
 import { expect, test } from "bun:test";
 import { clientMessageSchema, mqttTopics, sessionIdFromInboundTopic } from "./protocol";
 

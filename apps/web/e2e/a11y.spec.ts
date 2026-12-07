@@ -1,6 +1,10 @@
+/**
+ * 접근성 E2E: 화면마다 axe 검사, 키보드 조작(본문 바로가기·초점 표시·Escape), 동작 줄이기, 오류 상태, 모바일 화면.
+ */
 import { expect, test } from "@playwright/test";
 import { demoLogin, expectNoAxeViolations, skipIntro } from "./helpers";
 
+// 로그인 없이 열 수 있는 화면들
 const PUBLIC_PAGES = [
   "/",
   "/shop",
@@ -15,6 +19,7 @@ const PUBLIC_PAGES = [
   "/signup",
 ];
 
+// 화면마다 테스트를 하나씩 만든다(목록에 주소를 더하면 테스트도 늘어난다).
 for (const path of PUBLIC_PAGES) {
   test(`axe: ${path}`, async ({ page }) => {
     await page.goto(path);
@@ -72,7 +77,7 @@ test("키보드: 인트로에서 Escape로 건너뛴다", async ({ page }) => {
 });
 
 test("axe: 오류 상태(로그인 실패·결제 빈 칸·추천 미선택)", async ({ page }) => {
-  // 하이드레이션 전에 누르면 폼이 기본 제출되므로 다 불러온 뒤 입력한다.
+  // 하이드레이션(React가 화면에 붙는 일) 전에 누르면 폼이 브라우저 기본 방식으로 제출되므로, 다 불러온 뒤에 입력한다.
   await page.goto("/login", { waitUntil: "networkidle" });
   await page.getByLabel("이메일").fill("nobody@zero-one.shop");
   await page.getByLabel("비밀번호").fill("wrong-password");
@@ -98,6 +103,7 @@ test("axe: 오류 상태(로그인 실패·결제 빈 칸·추천 미선택)", a
 });
 
 test.describe("모바일(390×844)", () => {
+  // 이 묶음의 테스트는 휴대전화 크기(390×844)와 터치 환경으로 돈다.
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
   test("지도가 세로 배치에서도 접히지 않는다", async ({ page }) => {

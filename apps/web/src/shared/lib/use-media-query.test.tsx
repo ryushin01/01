@@ -1,10 +1,15 @@
+/**
+ * useMediaQuery 훅 테스트: 조건이 바뀌면 다시 그리는지, 화면에서 빠지면 구독을 푸는지.
+ */
 import { afterEach, expect, test } from "bun:test";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { useMediaQuery } from "./use-media-query";
 
 const original = window.matchMedia;
 
-/** 조건이 맞는지를 바깥에서 바꿀 수 있는 가짜 matchMedia */
+/**
+ * 조건이 맞는지를 바깥에서 바꿀 수 있는 가짜 matchMedia. 등록된 리스너 수도 셀 수 있다.
+ */
 function fakeMatchMedia(initial: boolean) {
   let matches = initial;
   const listeners = new Set<() => void>();
@@ -29,6 +34,9 @@ function fakeMatchMedia(initial: boolean) {
   };
 }
 
+/**
+ * 훅의 값을 글자로 보여 주는 시험용 컴포넌트(훅은 컴포넌트 안에서만 부를 수 있다)
+ */
 function Probe() {
   return <p>{useMediaQuery("(min-width: 1001px)") ? "넓음" : "좁음"}</p>;
 }

@@ -1,9 +1,13 @@
+/**
+ * 정적 데모의 주문 만들기 테스트: 로그인 확인, 입력 검사, 금액 재계산, 승인 뒤에만 저장.
+ */
 import { beforeEach, describe, expect, test } from "bun:test";
 import { findProduct, salePrice } from "@01/catalog";
 import { demoActions, readDemoDb } from "@/shared/demo";
 import { DECLINE_CARD } from "../model/payment";
 import { placeOrder } from "./place-order.demo";
 
+// 올바른 주문서 값. 테스트마다 일부만 바꿔 쓴다(`{ ...form, cardNumber: … }`).
 const form = {
   recipient: "데모 손님",
   phone: "010-1234-5678",
@@ -17,6 +21,7 @@ const form = {
 };
 const lines = [{ slug: "plain-band-4mm", quantity: 2 }];
 
+// 테스트마다 데모 DB를 처음 상태로
 beforeEach(() => {
   window.localStorage.clear();
   demoActions.reset();

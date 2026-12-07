@@ -1,3 +1,6 @@
+/**
+ * 상담 봇 규칙 테스트: 의도 알아내기, 상품 고르기, 답 만들기.
+ */
 import { describe, expect, test } from "bun:test";
 import {
   type BotCatalogItem,
@@ -8,6 +11,7 @@ import {
   salePriceOf,
 } from "./bot";
 
+// 테스트용 작은 상품 목록(실제 48개 대신 필요한 것만)
 const catalog: BotCatalogItem[] = [
   {
     slug: "tie-a",
@@ -46,6 +50,7 @@ describe("detectIntent", () => {
     ["안녕하세요", "greeting"],
     ["ㅁㄴㅇㄹ", "fallback"],
   ];
+  // test.each: 같은 테스트를 여러 입력으로 돌린다. 이름의 %s 자리에 각 입력이 들어간다.
   test.each(cases)("%s → %s", (text, intent) => {
     expect(detectIntent(text)).toBe(intent);
   });

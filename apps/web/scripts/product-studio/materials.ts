@@ -4,6 +4,9 @@
 import type { Metal } from "@01/catalog";
 import * as THREE from "three";
 
+/**
+ * 씨앗이 같으면 늘 같은 값을 내는 난수(상품 그림을 다시 만들어도 무늬가 같게).
+ */
 export function seeded(seed: number): () => number {
   let state = seed >>> 0 || 1;
   return () => {
@@ -12,6 +15,9 @@ export function seeded(seed: number): () => number {
   };
 }
 
+/**
+ * 그림을 그릴 정사각 캔버스와 2D 그리기 도구
+ */
 function canvas(size: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const element = document.createElement("canvas");
   element.width = size;
@@ -21,6 +27,9 @@ function canvas(size: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   return [element, context];
 }
 
+/**
+ * 캔버스를 three.js 텍스처로 바꾼다(반복·색 공간 설정 포함).
+ */
 function toTexture(
   element: HTMLCanvasElement,
   repeat: number,
@@ -216,6 +225,9 @@ export function silkMap(
   return toTexture(element, 1, true);
 }
 
+/**
+ * 그레나딘(올이 굵게 짜인 넥타이 원단)의 요철
+ */
 export function grenadineBump(seed: number): THREE.CanvasTexture {
   const size = 512;
   const [element, context] = canvas(size);
@@ -276,6 +288,7 @@ export function ridgeBump(): THREE.CanvasTexture {
   return toTexture(element, 1, false);
 }
 
+// 금속 색(은·금·로즈골드·검정)
 const METAL_COLORS: Record<Metal, string> = {
   silver: "#dcdde0",
   gold: "#e6bd63",
@@ -283,6 +296,9 @@ const METAL_COLORS: Record<Metal, string> = {
   black: "#2a2a2e",
 };
 
+/**
+ * 금속 재질. roughness가 낮을수록 거울처럼 반사한다.
+ */
 export function metal(kind: Metal, roughness = 0.16): THREE.MeshPhysicalMaterial {
   return new THREE.MeshPhysicalMaterial({
     color: METAL_COLORS[kind],

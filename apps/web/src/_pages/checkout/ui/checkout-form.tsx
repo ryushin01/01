@@ -1,5 +1,9 @@
 "use client";
 
+/**
+ * 주문서 폼: 배송 정보 → 결제 수단 → 동의 → 결제 버튼.
+ * React Hook Form이 입력값·오류·제출 횟수를 관리하고, zod 스키마(checkoutFormSchema)가 규칙을 검사한다.
+ */
 import { Box, Button, chakra, Field, Fieldset, HStack, Input, Stack, Text } from "@chakra-ui/react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
@@ -12,6 +16,7 @@ import { formatKrw } from "@/entities/product";
 import { placeOrder } from "../api/place-order";
 import { type CheckoutForm as CheckoutValues, checkoutFormSchema } from "../model/schema";
 
+// 스키마가 오류 메시지 자리에 적어 둔 키. 번역 파일(checkout.errors.*)에 있는 키만 문구로 바꾼다.
 type ErrorKey =
   | "recipient"
   | "phone"
@@ -32,18 +37,27 @@ const ERROR_KEYS: readonly ErrorKey[] = [
   "agree",
 ];
 
+/**
+ * 글자가 오류 키 가운데 하나인지 확인하는 타입 가드. 통과하면 TypeScript가 `t(`errors.${key}`)`를 허락한다.
+ */
 function isErrorKey(value: string | undefined): value is ErrorKey {
   return ERROR_KEYS.some((key) => key === value);
 }
 
+/**
+ * defaultName: 받는 사람 칸에 미리 넣어 둘 이름(로그인한 사용자의 이름)
+ */
 export function CheckoutForm({ defaultName }: { defaultName: string }) {
   const t = useTranslations("checkout");
   const locale = useLocale();
   const router = useRouter();
+  // 장바구니와 금액(브라우저 저장소). 결제 버튼에 금액을 보여 주는 데 쓴다. 실제 결제 금액은 서버가 다시 계산한다.
   const lines = useCart();
   const totals = cartTotals(lines);
+  // 서버가 돌려준 오류(결제 거절 등)와 결제 진행 중 여부
   const [serverError, setServerError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  // register: 입력칸 연결 · handleSubmit: 검사 통과 시 실행 · watch: 값 지켜보기 · errors: 칸별 오류 · submitCount: 제출을 누른 횟수
   const {
     register,
     handleSubmit,
@@ -64,23 +78,29 @@ export function CheckoutForm({ defaultName }: { defaultName: string }) {
       agree: false,
     },
   });
+  // 결제 수단을 지켜본다. 카드일 때만 카드 칸을 보여 준다.
   const method = watch("method");
 
+  // 칸 이름으로 그 칸의 오류 문구를 얻는다.
   const message = (name: FieldPath<CheckoutValues>) => {
     const key = errors[name]?.message;
     return isErrorKey(key) ? t(`errors.${key}`) : undefined;
   };
+  // 오류가 난 칸의 수(위쪽 요약에 "입력 3곳을 확인해 주세요"로 보여 준다)
   const errorCount = Object.keys(errors).length;
 
+  // 제출: 검사를 통과하면 주문을 만든다(서버 모드는 Server Action, 데모는 브라우저 데모 DB. import는 같다).
   const onSubmit = handleSubmit((form) => {
     setServerError(null);
     startTransition(async () => {
       const result = await placeOrder({ form, lines });
+      // 성공: 장바구니를 비우고 주문 상세로. `?paid=1`은 "방금 결제했다"는 표시라 상세 화면이 완료 안내를 보여 준다.
       if (result.ok) {
         cartActions.clear();
         router.push(`/orders/${result.orderId}?paid=1`);
         return;
       }
+      // 실패: 로그인이 풀렸으면 로그인 화면으로, 그 밖에는 사유에 맞는 안내
       if (result.error === "auth") router.push("/login?next=/checkout");
       else if (result.error === "declined") setServerError(t("declined"));
       else if (result.error === "empty") setServerError(t("emptyCart"));
@@ -88,12 +108,15 @@ export function CheckoutForm({ defaultName }: { defaultName: string }) {
     });
   });
 
+  // 장바구니가 비었으면 폼 대신 안내만(결제 뒤 뒤로 가기로 돌아온 경우 등)
   if (totals.count === 0) {
     return <Text role="status">{t("emptyCart")}</Text>;
   }
 
   return (
+    // noValidate: 브라우저 기본 검사 말풍선 대신 우리 검사와 문구를 쓴다.
     <chakra.form onSubmit={onSubmit} noValidate display="grid" gap="8">
+      {/* 오류 요약: 제출을 한 번이라도 누른 뒤에만 보인다. role="alert"라 나타나면 바로 읽힌다. */}
       {submitCount > 0 && errorCount > 0 ? (
         <Box role="alert" borderWidth="1px" borderColor="danger" rounded="md" p="4" color="danger">
           {t("errorSummary", { count: errorCount })}
@@ -105,11 +128,13 @@ export function CheckoutForm({ defaultName }: { defaultName: string }) {
         </Box>
       ) : null}
 
+      {/* <fieldset>/<legend>: 관련 입력칸을 묶고 묶음의 이름을 준다("배송 정보"). 스크린 리더가 칸마다 묶음 이름을 함께 읽는다. */}
       <Fieldset.Root>
         <Fieldset.Legend fontSize="lg" fontWeight="700" mb="3">
           {t("shippingTitle")}
         </Fieldset.Legend>
         <Stack gap="4">
+          {/* Field.Root가 레이블 연결, aria-invalid, 오류 문구의 aria-describedby 연결을 맡는다. required는 필수 표시 */}
           <Field.Root invalid={Boolean(errors.recipient)} required>
             <Field.Label>{t("recipient")}</Field.Label>
             <Input autoComplete="name" {...register("recipient")} />
@@ -117,6 +142,7 @@ export function CheckoutForm({ defaultName }: { defaultName: string }) {
           </Field.Root>
           <Field.Root invalid={Boolean(errors.phone)} required>
             <Field.Label>{t("phone")}</Field.Label>
+            {/* type·inputMode: 모바일에서 알맞은 자판(전화번호·숫자)이 뜬다. autoComplete: 저장된 값을 채울 수 있게 칸의 뜻을 알린다. */}
             <Input type="tel" inputMode="tel" autoComplete="tel" {...register("phone")} />
             <Field.HelperText>{t("phoneHint")}</Field.HelperText>
             <Field.ErrorText>{message("phone")}</Field.ErrorText>
@@ -145,6 +171,7 @@ export function CheckoutForm({ defaultName }: { defaultName: string }) {
           {t("paymentTitle")}
         </Fieldset.Legend>
         <HStack gap="3" wrap="wrap">
+          {/* 결제 수단: 네이티브 라디오 버튼을 label로 감싼다. 글자를 눌러도 선택되고 방향키로 옮겨 다닐 수 있다. */}
           {PAYMENT_METHODS.map((value) => (
             <chakra.label
               key={value}
@@ -161,6 +188,7 @@ export function CheckoutForm({ defaultName }: { defaultName: string }) {
               <chakra.input
                 type="radio"
                 value={value}
+                // 같은 이름("method")으로 등록한 라디오 셋 가운데 고른 것의 value가 폼 값이 된다.
                 {...register("method")}
                 accentColor="var(--chakra-colors-accent-solid)"
                 w="4"
@@ -173,6 +201,7 @@ export function CheckoutForm({ defaultName }: { defaultName: string }) {
         <Text mt="3" fontSize="sm" color="fg.muted" id="test-card-hint">
           {t("testHint")}
         </Text>
+        {/* 카드일 때만 카드 칸을 그린다. 스키마도 카드일 때만 이 칸들을 검사한다. */}
         {method === "card" ? (
           <Stack gap="4" mt="4">
             <Field.Root invalid={Boolean(errors.cardNumber)} required>
@@ -201,6 +230,7 @@ export function CheckoutForm({ defaultName }: { defaultName: string }) {
         ) : null}
       </Fieldset.Root>
 
+      {/* 동의 체크박스는 Chakra Field가 아닌 네이티브 input이라 aria-invalid·aria-describedby를 직접 잇는다. */}
       <Field.Root invalid={Boolean(errors.agree)} required>
         <chakra.label display="flex" alignItems="center" gap="3" minH="11" cursor="pointer">
           <chakra.input
@@ -226,6 +256,7 @@ export function CheckoutForm({ defaultName }: { defaultName: string }) {
         size="xl"
         bg="accent.solid"
         color="accent.contrast"
+        // loading: 결제 중에는 버튼이 잠기고 "결제 중…" 문구가 보인다(두 번 눌러 두 번 결제되는 일을 막는다).
         loading={pending}
         loadingText={t("paying")}
         rounded="full"

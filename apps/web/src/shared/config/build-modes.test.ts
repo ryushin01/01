@@ -1,3 +1,10 @@
+/**
+ * 빌드 모드 규칙을 지키는지 저장소의 파일을 직접 읽어 검사하는 테스트.
+ * 정적 데모는 서버 액션·요청을 읽는 라우트가 있으면 빌드가 실패한다. 그래서
+ * 1) "use server" 파일마다 같은 이름·같은 내보내기의 .demo 짝이 있는지
+ * 2) 라우트 핸들러가 route.server.ts인지  3) next.config.ts가 모드별로 맞는 값을 내는지
+ * 를 확인한다. 새 서버 액션을 만들고 짝을 빠뜨리면 이 테스트가 먼저 알려 준다.
+ */
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -8,15 +15,20 @@ import { fileURLToPath } from "node:url";
  * ("Server Actions are not supported with static export"). 그래서 서버 액션마다 같은 이름의
  * 브라우저 구현(*.demo.ts)을 두고, 빌드가 그것을 먼저 고르게 한다(next.config.ts).
  */
+// src 폴더와 apps/web 폴더의 경로
 const SRC = fileURLToPath(new URL("../..", import.meta.url));
 const WEB = fileURLToPath(new URL("../../..", import.meta.url));
 
+/**
+ * src 아래의 모든 .ts·.tsx 파일
+ */
 function sourceFiles(): string[] {
   return readdirSync(SRC, { recursive: true, encoding: "utf8" }).filter(
     (file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file),
   );
 }
 
+// 파일 내용을 읽는 도우미와, 코드에서 내보낸 이름(export …)을 뽑는 도우미
 const read = (file: string) => readFileSync(`${SRC}/${file}`, "utf8");
 const exportedNames = (code: string) =>
   [...code.matchAll(/export (?:async )?(?:function|const) (\w+)/g)].map((match) => match[1]).sort();
@@ -45,6 +57,9 @@ test("요청을 읽는 라우트 핸들러는 route.server.ts(서버 모드에�
 });
 
 /** next.config.ts를 주어진 환경으로 따로 읽는다(설정은 읽을 때 환경 변수로 정해진다). */
+/**
+ * 환경 변수를 바꿔 가며 next.config.ts를 새로 불러온다(모드별 설정을 비교하려고).
+ */
 function configFor(env: Record<string, string>) {
   const script = `const { default: config } = await import("./next.config.ts");
 console.log(JSON.stringify({

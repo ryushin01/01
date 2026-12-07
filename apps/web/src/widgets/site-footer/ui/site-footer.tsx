@@ -2,6 +2,9 @@ import { Box, Stack, Text } from "@chakra-ui/react";
 import { getTranslations } from "next-intl/server";
 import { Logo } from "@/shared/ui";
 
+/**
+ * 바닥글: 로고, 한 줄 소개, 출처 고지(그림·글꼴·로고). 출처는 README와 같은 내용을 화면에도 둔다.
+ */
 export async function SiteFooter() {
   const t = await getTranslations("common");
   return (

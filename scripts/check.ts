@@ -17,9 +17,11 @@
 import { appendFileSync, existsSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 
+// 저장소 맨 위 폴더와 웹 앱 폴더. import.meta.dir은 이 파일이 있는 폴더다.
 const ROOT = resolve(import.meta.dir, "..");
 const WEB = resolve(ROOT, "apps/web");
 
+// 검사 단위가 되는 워크스페이스(패키지·앱)
 const WORKSPACES = ["packages/catalog", "packages/consult", "apps/realtime", "apps/web"] as const;
 type Workspace = (typeof WORKSPACES)[number];
 
@@ -41,6 +43,10 @@ const GLOBAL_FILES = [
   /^\.github\//,
 ];
 
+/**
+ * 명령을 실행하고 출력은 그대로 터미널에 흘려보낸다. 실패하면 어떤 명령이 실패했는지 알리고 같은 종료 코드로 끝낸다.
+ * (종료 코드가 0이 아니면 CI가 그 단계를 실패로 표시한다.)
+ */
 function run(command: string[], cwd = ROOT, env: Record<string, string> = {}): void {
   console.log(
     `\n▶ ${command.join(" ")}${cwd === ROOT ? "" : `  (${cwd.replace(`${ROOT}/`, "")})`}`,
@@ -57,6 +63,9 @@ function run(command: string[], cwd = ROOT, env: Record<string, string> = {}): v
   }
 }
 
+/**
+ * git 명령의 출력 줄들을 배열로 준다. 실패하면 빈 배열.
+ */
 function git(args: string[]): string[] {
   const result = Bun.spawnSync(["git", ...args], { cwd: ROOT, stdout: "pipe", stderr: "ignore" });
   if (result.exitCode !== 0) return [];
@@ -79,6 +88,9 @@ function affectedWorkspaces(changed: string[] | null): Workspace[] {
   return WORKSPACES.filter((workspace) => hit.has(workspace));
 }
 
+/**
+ * 기준(기본 origin/main)과 비교해 바뀐 파일 목록. 기준을 알 수 없으면 null(= 전부 검사).
+ */
 function changedFiles(): string[] | null {
   if (process.env.CHECK_ALL === "1") return null;
   const base = process.env.CHECK_BASE ?? "origin/main";
@@ -93,6 +105,7 @@ function changedFiles(): string[] | null {
   return [...files];
 }
 
+// 워크스페이스 폴더 → package.json의 이름(`bun run --filter <이름>`에 쓴다)
 const PACKAGE_NAMES: Record<Workspace, string> = {
   "packages/catalog": "@01/catalog",
   "packages/consult": "@01/consult",
@@ -100,6 +113,9 @@ const PACKAGE_NAMES: Record<Workspace, string> = {
   "apps/web": "@01/web",
 };
 
+/**
+ * static 단계: 린트 · 서식 · CSS 린트 · FSD 구조 · 타입 · 단위 테스트(커버리지 기준 포함)
+ */
 function staticStage(affected: Workspace[]) {
   run(["bunx", "biome", "lint", "."]);
   run(["bunx", "biome", "format", "."]);
@@ -112,6 +128,9 @@ function staticStage(affected: Workspace[]) {
   if (affected.length) run(["bun", "scripts/coverage.ts", ...affected]);
 }
 
+/**
+ * build 단계: 서버 모드가 그대로 빌드되는지 본 뒤 공개 데모(정적)를 빌드하고 번들 크기를 잰다.
+ */
 function buildStage() {
   run(["bun", "run", "build"], WEB, { NEXT_PUBLIC_DEMO: "0" });
   run(["bun", "run", "build"], WEB, { NEXT_PUBLIC_DEMO: "1" });
@@ -151,6 +170,7 @@ function lighthouseAssert() {
   run(["bunx", "lhci", "assert"], WEB);
 }
 
+// 명령줄의 첫 인자가 단계 이름(없으면 all), 나머지는 그 단계의 옵션
 const [stage = "all", ...rest] = process.argv.slice(2);
 const affected = affectedWorkspaces(changedFiles());
 const webAffected = affected.includes("apps/web");
@@ -164,6 +184,7 @@ console.log(
   `검사할 워크스페이스: ${affected.length ? affected.join(", ") : "(없음, 린트·서식만)"}`,
 );
 
+// 단계 이름에 따라 실행한다. 웹이 바뀌지 않았으면 빌드 뒤의 단계는 건너뛴다.
 switch (stage) {
   case "affected":
     console.log(JSON.stringify({ workspaces: affected, web: webAffected }));

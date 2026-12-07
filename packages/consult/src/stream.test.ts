@@ -1,6 +1,12 @@
+/**
+ * 답변 흘려보내기 테스트: 조각을 합치면 원문이 되는지, 중단 신호에 멈추는지.
+ */
 import { expect, test } from "bun:test";
 import { splitChunks, streamReply } from "./stream";
 
+/**
+ * 비동기로 하나씩 나오는 값을 배열로 모으는 도우미
+ */
 async function collect(iterable: AsyncIterable<string>): Promise<string[]> {
   const chunks: string[] = [];
   for await (const chunk of iterable) chunks.push(chunk);

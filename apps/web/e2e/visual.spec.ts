@@ -1,11 +1,12 @@
-import { expect, type Page, test } from "@playwright/test";
-
 /**
- * 시각 회귀: 주요 화면을 기준 이미지와 비교한다(데스크톱·모바일 프로젝트).
- * - 기준 이미지는 Linux CI(ubuntu-latest)에서 만든 것이라 Linux에서만 돈다(playwright.config.ts).
- * - 흔들림을 없애려고: 동작 줄이기, CSS 애니메이션 멈춤, WebGL 캔버스 가림, 글꼴 로드 대기, 시간·날짜 가림.
+ * 시각 회귀 E2E: 주요 화면을 찍어 기준 이미지(e2e/__screenshots__)와 픽셀 단위로 비교한다. 디자인이 의도치 않게 바뀌면 여기서 걸린다.
+ * - 기준 이미지는 Linux CI(ubuntu-latest)에서 만든 것이라 Linux에서만 돈다(글꼴 렌더링이 운영체제마다 다르다).
+ * - 흔들림을 없애려고: 동작 줄이기, CSS 애니메이션 멈춤, 3D 캔버스 가림, 글꼴 로드 대기, 시각 가림.
  * - 데모 관리 화면은 시드가 "지난 30일" 기준이라 날마다 바뀌므로 넣지 않는다.
  */
+import { expect, type Page, test } from "@playwright/test";
+
+// 찍을 화면 목록(이름이 기준 이미지 파일 이름이 된다)
 const SCREENS = [
   { name: "home", path: "/" },
   { name: "shop", path: "/shop" },
@@ -22,6 +23,9 @@ const SCREENS = [
 
 test.use({ reducedMotion: "reduce" });
 
+/**
+ * 글꼴과 (지연 로딩이 아닌) 그림이 모두 뜰 때까지 기다린다. 덜 뜬 상태로 찍으면 매번 다른 그림이 나온다.
+ */
 async function settle(page: Page) {
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await page.evaluate(() =>

@@ -1,6 +1,10 @@
+/**
+ * 선글라스 그리기 로직 테스트. 진짜 캔버스 대신 "어떤 그리기 명령이 불렸는지 적어 두는 가짜 펜"을 넘겨 확인한다.
+ */
 import { expect, test } from "bun:test";
 import { drawGlasses, type GlassesSpec, lensSize, type Pen, placeGlasses } from "./glasses";
 
+// 테스트용 선글라스 값
 const spec: GlassesSpec = {
   kind: "sunglasses",
   shape: "square",
@@ -12,6 +16,9 @@ const spec: GlassesSpec = {
 };
 
 /** 호출한 그리기 명령 이름만 모으는 가짜 캔버스 */
+/**
+ * 가짜 펜: 불린 메서드 이름을 차례로 기록한다. Pen 타입(필요한 메서드만 모은 타입) 덕분에 캔버스 전체를 흉내 낼 필요가 없다.
+ */
 function recordingPen() {
   const calls: string[] = [];
   const note = (name: string) => () => {

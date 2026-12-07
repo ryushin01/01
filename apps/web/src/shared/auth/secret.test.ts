@@ -1,6 +1,10 @@
+/**
+ * 세션 서명 비밀값 규칙 테스트: 환경 변수 → 데모 공용 키 → 운영이면 오류 → 개발용 임시 키.
+ */
 import { describe, expect, test } from "bun:test";
 import { resolveAuthSecret } from "./secret";
 
+// 기본 조건. 테스트마다 일부만 바꾼다.
 const base = { envSecret: undefined, demo: false, production: false, building: false };
 
 describe("resolveAuthSecret", () => {

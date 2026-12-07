@@ -1,9 +1,15 @@
+/**
+ * 행성 재질(셰이더). 사진(텍스처) 없이 수식으로 대륙·띠·크레이터 느낌을 그린다(절차적 생성).
+ *
+ * 셰이더는 GPU에서 도는 작은 프로그램(GLSL 언어)이다.
+ * - 정점 셰이더(vertex): 꼭짓점마다 "화면 어디에 놓일지" 계산한다.
+ * - 프래그먼트 셰이더(fragment): 픽셀마다 "무슨 색일지" 계산한다.
+ * - uniform: 자바스크립트가 넘겨 주는 값(색·씨앗·빛 방향)  - varying: 정점 셰이더가 프래그먼트 셰이더로 넘기는 값
+ */
 import * as THREE from "three";
 
-/**
- * 절차적 행성 셰이더. 외부 텍스처 없이 잡음으로 대륙·띠·크레이터 느낌을 만든다.
- * palette: [깊은 색, 중간 색, 밝은 색], bands: 0이면 암석형, 1이면 가스형(가로 띠)
- */
+// 행성 하나의 모습. palette: [깊은 색, 중간 색, 밝은 색], bands: 0이면 암석형·1이면 가스형(가로 띠),
+// seed: 무늬 씨앗(값이 다르면 무늬가 다르다), atmosphere: 가장자리에 비치는 대기 색
 export interface PlanetLook {
   palette: [string, string, string];
   bands: number;
@@ -11,6 +17,8 @@ export interface PlanetLook {
   atmosphere: string;
 }
 
+// 정점 셰이더: 법선(면이 바라보는 방향)과 위치를 프래그먼트 셰이더로 넘기고, 꼭짓점의 화면 위치를 정한다.
+// (/* glsl */ 표시는 편집기가 이 글자를 GLSL로 색칠하게 하는 표시일 뿐이다.)
 const vertexShader = /* glsl */ `
   varying vec3 vNormal;
   varying vec3 vPosition;
@@ -23,6 +31,8 @@ const vertexShader = /* glsl */ `
   }
 `;
 
+// 프래그먼트 셰이더: hash3(가짜 난수) → noise(부드러운 잡음) → fbm(잡음을 다섯 겹 쌓아 자연스러운 얼룩)으로 무늬를 만들고,
+// 높이에 따라 세 색을 섞은 뒤, 빛 방향으로 밝기를, 가장자리에 대기 색을 더한다. uHighlight는 마우스를 올렸을 때 대기를 더 밝힌다.
 const fragmentShader = /* glsl */ `
   uniform vec3 uDeep;
   uniform vec3 uMid;
@@ -79,6 +89,9 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
+/**
+ * 행성 모습으로 셰이더 재질을 만든다. uniforms의 값은 만든 뒤에도 바꿀 수 있다(예: uHighlight).
+ */
 export function createPlanetMaterial(look: PlanetLook): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     vertexShader,
@@ -96,7 +109,8 @@ export function createPlanetMaterial(look: PlanetLook): THREE.ShaderMaterial {
   });
 }
 
-/** 카테고리별 행성 모습 */
+// 카테고리별 행성 모습(이벤트 지도)과 쇼핑몰 첫 화면의 행성 01(home).
+// `satisfies`로 모양만 검사해 `PLANET_LOOKS.home`처럼 키 이름이 타입에 남는다.
 export const PLANET_LOOKS = {
   sunglasses: {
     palette: ["#0b0c10", "#2c3038", "#9aa3b5"],

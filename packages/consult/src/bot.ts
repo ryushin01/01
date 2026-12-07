@@ -1,6 +1,10 @@
+/**
+ * 상담 봇의 응답 규칙. 키워드로 "무엇을 묻는지"(의도)를 알아내고 정해 둔 답이나 추천 상품을 돌려준다.
+ * AI 모델이 아니라 규칙이므로 네트워크 없이 브라우저에서도 똑같이 돈다(오프라인 요건).
+ */
 import type { ConsultLocale, ProductCard } from "./protocol";
 
-/** 챗봇이 상품을 고를 때 쓰는 최소 정보. 웹 앱의 상품 엔티티에서 만들어 넘긴다. */
+// 봇이 상품을 고를 때 쓰는 최소 정보. 상품 전체(Product)에 기대지 않아 이 패키지가 catalog 패키지를 몰라도 된다.
 export interface BotCatalogItem {
   slug: string;
   name: { ko: string; en: string };
@@ -10,6 +14,9 @@ export interface BotCatalogItem {
   discountRate: number;
 }
 
+/**
+ * 봇의 답 한 번: 의도, 글, 이어서 물을 질문, 추천 상품
+ */
 export interface BotReply {
   intent: BotIntent;
   text: string;
@@ -17,6 +24,9 @@ export interface BotReply {
   products: ProductCard[];
 }
 
+/**
+ * 봇이 알아듣는 의도. 유니온 타입이라 오타를 내면 컴파일에서 걸린다.
+ */
 export type BotIntent =
   | "greeting"
   | "shipping"
@@ -29,9 +39,10 @@ export type BotIntent =
   | "agent"
   | "fallback";
 
+// 한국어·영어 글 한 쌍. Record<키, 값>은 "이 키들을 모두 가진 객체"다.
 type Localized = Record<ConsultLocale, string>;
 
-/** 카테고리 키워드(한국어·영어). 순서대로 먼저 맞는 것을 쓴다. */
+// 카테고리 키워드(한국어·영어). 위에서부터 먼저 맞는 것을 쓴다.
 const CATEGORY_KEYWORDS: ReadonlyArray<{ category: string; words: readonly string[] }> = [
   { category: "sunglasses", words: ["선글라스", "안경", "선글", "sunglass", "glasses", "eyewear"] },
   {
@@ -44,6 +55,7 @@ const CATEGORY_KEYWORDS: ReadonlyArray<{ category: string; words: readonly strin
   { category: "necklaces", words: ["목걸이", "체인", "펜던트", "necklace", "chain", "pendant"] },
 ];
 
+// 자리(상황) 키워드
 const OCCASION_KEYWORDS: ReadonlyArray<{ occasion: string; words: readonly string[] }> = [
   { occasion: "wedding", words: ["결혼", "웨딩", "하객", "wedding"] },
   {
@@ -54,6 +66,7 @@ const OCCASION_KEYWORDS: ReadonlyArray<{ occasion: string; words: readonly strin
   { occasion: "daily", words: ["데일리", "평소", "일상", "여행", "daily", "casual", "travel"] },
 ];
 
+// 의도 키워드. 순서가 곧 우선순위다: "상담원 연결"이 맨 위라 다른 낱말과 함께 와도 상담원 연결로 본다.
 const INTENT_KEYWORDS: ReadonlyArray<{ intent: BotIntent; words: readonly string[] }> = [
   { intent: "agent", words: ["상담원", "사람", "직원", "연결", "agent", "human", "person"] },
   {
@@ -75,11 +88,13 @@ const INTENT_KEYWORDS: ReadonlyArray<{ intent: BotIntent; words: readonly string
   { intent: "greeting", words: ["안녕", "하이", "hello", "hi", "hey"] },
 ];
 
+// 대화창 아래에 보이는 "자주 묻는 질문" 버튼
 const SUGGESTIONS: Record<ConsultLocale, string[]> = {
   ko: ["결혼식 하객 룩 추천", "배송은 얼마나 걸려요?", "정장 사이즈 고르는 법", "이벤트 할인 보기"],
   en: ["Wedding guest look", "How long is shipping?", "Suit size guide", "Show event deals"],
 };
 
+// 의도별 정해진 답. 추천(recommend)은 상품을 골라야 해서 여기서 뺀다(Exclude).
 const TEXT: Record<Exclude<BotIntent, "recommend">, Localized> = {
   greeting: {
     ko: "안녕하세요, 01 상담 봇입니다. 상품 추천, 배송, 교환·반품, 사이즈를 도와 드릴게요.",
@@ -119,25 +134,38 @@ const TEXT: Record<Exclude<BotIntent, "recommend">, Localized> = {
   },
 };
 
+// 추천 상품 앞에 붙는 한 줄
 const RECOMMEND_TEXT: Localized = {
   ko: "이런 상품은 어떠세요?",
   en: "How about these?",
 };
 
+/**
+ * 글에 낱말 중 하나라도 들어 있는지
+ */
 function includesAny(text: string, words: readonly string[]): boolean {
   return words.some((word) => text.includes(word));
 }
 
+/**
+ * 글에서 카테고리를 찾는다. 영어는 대소문자를 가리지 않게 소문자로 바꿔 비교한다.
+ */
 export function detectCategory(text: string): string | null {
   const lower = text.toLowerCase();
   return CATEGORY_KEYWORDS.find((entry) => includesAny(lower, entry.words))?.category ?? null;
 }
 
+/**
+ * 글에서 자리(상황)를 찾는다.
+ */
 export function detectOccasion(text: string): string | null {
   const lower = text.toLowerCase();
   return OCCASION_KEYWORDS.find((entry) => includesAny(lower, entry.words))?.occasion ?? null;
 }
 
+/**
+ * 글의 의도를 정한다. 아무 키워드도 없으면 fallback("잘 이해하지 못했어요").
+ */
 export function detectIntent(text: string): BotIntent {
   const lower = text.toLowerCase();
   const matched = INTENT_KEYWORDS.find((entry) => includesAny(lower, entry.words));
@@ -147,11 +175,16 @@ export function detectIntent(text: string): BotIntent {
   return "fallback";
 }
 
+/**
+ * 할인가(100원 단위로 내림). catalog의 salePrice와 같은 식이지만, 이 패키지가 catalog에 기대지 않도록 따로 둔다.
+ */
 export function salePriceOf(item: Pick<BotCatalogItem, "price" | "discountRate">): number {
-  // 할인가는 100원 단위로 내린다.
   return Math.floor((item.price * (100 - item.discountRate)) / 100 / 100) * 100;
 }
 
+/**
+ * 상품 정보를 대화창에 보낼 요약(이름은 그 언어로)으로 바꾼다.
+ */
 function toCard(item: BotCatalogItem, locale: ConsultLocale): ProductCard {
   return {
     slug: item.slug,
@@ -161,18 +194,22 @@ function toCard(item: BotCatalogItem, locale: ConsultLocale): ProductCard {
   };
 }
 
-/** 카테고리·상황에 맞는 상품을 할인율이 큰 순서로 최대 3개 고른다. */
+/**
+ * 카테고리·자리에 맞는 상품을 점수순으로 최대 3개 고른다.
+ */
 export function pickProducts(
   catalog: readonly BotCatalogItem[],
   options: { category: string | null; occasion: string | null },
   limit = 3,
 ): BotCatalogItem[] {
   const scored = catalog.map((item) => {
+    // 기본 점수는 할인율(0~0.7), 카테고리가 맞으면 +10, 자리가 맞으면 +5
     let score = item.discountRate / 100;
     if (options.category && item.category === options.category) score += 10;
     if (options.occasion && item.occasions.includes(options.occasion)) score += 5;
     return { item, score };
   });
+  // 카테고리를 말했으면 그 카테고리만 남긴다(넥타이를 물었는데 반지를 권하지 않게).
   const filtered = scored.filter(({ item }) =>
     options.category ? item.category === options.category : true,
   );
@@ -182,7 +219,9 @@ export function pickProducts(
     .map(({ item }) => item);
 }
 
-/** 손님 메시지에 대한 챗봇 응답을 만든다. 서버(Socket.IO·MQTT)와 브라우저 데모가 같은 함수를 쓴다. */
+/**
+ * 손님 메시지에 대한 봇의 답을 만든다. 서버(Socket.IO·MQTT)와 브라우저 안 봇이 같은 함수를 쓴다.
+ */
 export function replyTo(
   text: string,
   locale: ConsultLocale,
@@ -191,12 +230,14 @@ export function replyTo(
   const intent = detectIntent(text);
   const suggestions = SUGGESTIONS[locale];
 
+  // 추천·이벤트는 상품을 골라 함께 보낸다. 이벤트는 할인율이 가장 큰 3개.
   if (intent === "recommend" || intent === "event") {
     const category = detectCategory(text);
     const occasion = detectOccasion(text);
     const picks =
       intent === "event"
-        ? [...catalog].sort((a, b) => b.discountRate - a.discountRate).slice(0, 3)
+        ? // sort는 원본 배열을 바꾸므로 `[...catalog]`로 복사한 뒤 정렬한다(받은 배열은 readonly다).
+          [...catalog].sort((a, b) => b.discountRate - a.discountRate).slice(0, 3)
         : pickProducts(catalog, { category, occasion });
     return {
       intent,
@@ -206,9 +247,13 @@ export function replyTo(
     };
   }
 
+  // 그 밖의 의도는 정해 둔 답만 보낸다.
   return { intent, text: TEXT[intent][locale], suggestions, products: [] };
 }
 
+/**
+ * 그 언어의 "자주 묻는 질문" 목록(대화가 비어 있을 때 화면이 쓴다)
+ */
 export function suggestionsFor(locale: ConsultLocale): string[] {
   return SUGGESTIONS[locale];
 }

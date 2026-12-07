@@ -1,14 +1,14 @@
+/**
+ * 정적 데모용 주문 만들기(빌드가 place-order.ts 대신 고른다).
+ * 서버 버전과 같은 순서를 지킨다: 로그인 확인 → 입력 검사 → 상품 목록으로 금액 재계산 → 시험 결제 → 승인 뒤에만 주문 저장.
+ * 주문은 이 브라우저의 데모 DB(localStorage)에만 남는다. 같은 이름·같은 결과 모양이라 주문서 화면은 차이를 모른다.
+ */
 import { findProduct, salePrice } from "@01/catalog";
 import { cartTotals } from "@/entities/cart";
 import { demoActions, demoSessionUser } from "@/shared/demo";
 import { mockGateway } from "../model/payment";
 import { newOrderId, type PlaceOrderResult, placeOrderSchema } from "../model/schema";
 
-/**
- * 정적 데모용 주문 만들기(빌드가 place-order.ts 대신 고른다). 서버 판과 같은 순서로
- * 로그인 확인 → 입력 검증 → 상품 목록으로 금액 다시 계산 → 시험 결제 승인 뒤에만 주문을 남긴다.
- * 주문은 이 브라우저의 데모 DB에만 남는다.
- */
 export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   const user = demoSessionUser();
   if (!user) return { ok: false, error: "auth" };
@@ -25,6 +25,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     method: form.method,
     cardNumber: form.cardNumber,
   });
+  // 데모는 거절 기록을 남기지 않는다(관리 화면이 승인된 주문만 보여 준다).
   if (charge.status === "declined") return { ok: false, error: "declined" };
 
   demoActions.addOrder({

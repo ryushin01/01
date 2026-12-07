@@ -7,12 +7,15 @@ import { useState, useTransition } from "react";
 import { demoSignIn } from "../api/demo-sign-in";
 import { safeNext } from "../model/schema";
 
-/** "데모로 둘러보기" 입장 버튼(데모 모드에서만 보인다) */
+/**
+ * "손님으로 둘러보기"·"관리자로 둘러보기" 입장 버튼(데모 모드에서만 보인다). 가입 없이 데모 계정으로 들어간다.
+ */
 export function DemoLogin({ next }: { next?: string }) {
   const t = useTranslations("auth");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
+  // 입장: 데모 로그인 → 관리자는 관리 화면으로, 손님은 돌아갈 주소로
   const enter = (role: "customer" | "admin") =>
     startTransition(async () => {
       const result = await demoSignIn(role);
@@ -51,6 +54,7 @@ export function DemoLogin({ next }: { next?: string }) {
           {t("demoAdmin")}
         </Button>
       </Stack>
+      {/* 실패 안내가 들어올 자리. role="status" 상자를 미리 그려 둬야 나중에 생긴 글을 스크린 리더가 읽는다. */}
       <Box role="status" mt="2">
         {failed ? <Text color="danger">{t("errors.failed")}</Text> : null}
       </Box>

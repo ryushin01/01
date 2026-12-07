@@ -1,3 +1,6 @@
+/**
+ * 선글라스 가상 착용 테스트. 카메라와 얼굴 인식기를 가짜로 바꿔 버튼 흐름(켜기 · 끄기 · 권한 거부 · 오류)을 본다.
+ */
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -17,14 +20,19 @@ const spec: GlassesSpec = {
 };
 
 /** 테스트 환경은 트랙을 만들 수 없어, 카메라를 멈출 때 부르는 getTracks 호출로 확인한다 */
+// mock: 불린 횟수와 인자를 기록하는 가짜 함수. "카메라를 멈췄는지"를 확인하는 데 쓴다.
 const stopTrack = mock((): MediaStreamTrack[] => []);
 class FakeStream extends MediaStream {
   override getTracks() {
     return stopTrack();
   }
 }
+// 얼굴을 찾지 못하는 가짜 인식기(TryOn의 load prop으로 넘긴다)
 const detector: FaceDetector = { findEyes: async () => null };
 
+/**
+ * navigator.mediaDevices.getUserMedia를 가짜로 바꾼다(성공하는 카메라 또는 권한 거부).
+ */
 function setCamera(getUserMedia: () => Promise<MediaStream>) {
   Object.defineProperty(navigator, "mediaDevices", {
     configurable: true,

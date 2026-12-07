@@ -5,6 +5,7 @@ import { Badge, Box, Heading, HStack, Stack, Text } from "@chakra-ui/react";
 import { useLocale, useTranslations } from "next-intl";
 import type { OrderStatus, PaymentMethod } from "@/entities/order";
 import { findProduct, formatKrw, pick } from "@/entities/product";
+import { OrderActions } from "./order-actions";
 
 /**
  * 이 화면이 필요로 하는 주문의 모양. 서버 DB 행과 데모 DB 행 모두 이 모양을 채운다(구조가 맞으면 통과하는 것이 TypeScript의 방식이다).
@@ -109,6 +110,8 @@ export function OrderDetailView({ order, paid }: { order: OrderDetail; paid: boo
       <Text>
         {t("shippingTo")}: {order.recipient} · {order.postcode} {order.address}
       </Text>
+      {/* 지금 상태에서 손님이 할 수 있는 변경(취소·교환 반품 신청) */}
+      <OrderActions orderId={order.id} status={order.status} />
     </Stack>
   );
 }

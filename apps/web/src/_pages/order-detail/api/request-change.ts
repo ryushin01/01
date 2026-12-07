@@ -1,0 +1,37 @@
+"use server";
+
+/**
+ * 손님의 주문 취소·교환 반품 신청(서버 모드). 공개 데모는 같은 이름의 request-change.demo.ts를 쓴다.
+ * 순서: 로그인 확인 → 입력 확인 → "내 주문인지" 확인 → 지금 상태에서 할 수 있는 변경인지 확인 → 상태 바꾸기.
+ * 화면은 할 수 없는 버튼을 숨기지만, 요청은 화면을 거치지 않고도 올 수 있으므로 여기서 다시 확인한다.
+ */
+import { and, eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { getOrderOf } from "@/entities/order/index.server";
+import { currentUser } from "@/shared/auth/index.server";
+import { getDb, schema } from "@/shared/db";
+import { allowedChange, CHANGED_STATUS, parseChange } from "../model/change";
+
+export async function requestOrderChange(
+  orderId: unknown,
+  change: unknown,
+): Promise<{ ok: boolean }> {
+  const user = await currentUser();
+  if (!user) return { ok: false };
+  const action = parseChange(change);
+  if (typeof orderId !== "string" || orderId.length > 64 || !action) return { ok: false };
+  // 관리자라도 여기서는 자기 주문만 바꾼다(남의 주문은 관리 화면에서).
+  const order = await getOrderOf(user.id, orderId);
+  if (!order || allowedChange(order.status) !== action) return { ok: false };
+  const db = await getDb();
+  // 상태 조건을 함께 걸어, 그 사이 관리자가 상태를 바꿨다면 아무것도 바꾸지 않는다.
+  await db
+    .update(schema.orders)
+    .set({ status: CHANGED_STATUS[action] })
+    .where(and(eq(schema.orders.id, orderId), eq(schema.orders.status, order.status)));
+  // 이 주문을 보여 주는 화면들이 새 상태로 다시 그려지게 한다.
+  revalidatePath(`/orders/${orderId}`);
+  revalidatePath("/orders");
+  revalidatePath("/admin");
+  return { ok: true };
+}

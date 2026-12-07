@@ -22,7 +22,9 @@ export default [
   {
     name: "클라이언트 JS 전체(brotli, 가상 착용 조각 제외)",
     path: [`${DIR}/**/*.js`, ...tryOn.map((name) => `!${DIR}/${name}`)],
-    limit: "665 kB",
+    // 1.9.0에서 665 → 680 kB(사용자 결정). 검색·찜·주문 취소·관리 기능을 더하며 앱 코드에서 줄일 곳을 먼저 짜낸 뒤 올렸다.
+    // 이 수치에는 옛 브라우저만 받는 Next.js의 noModule 폴리필(약 35 kB)도 들어 있다.
+    limit: "680 kB",
   },
   {
     name: "선글라스 가상 착용(TensorFlow.js·BlazeFace 조각, 버튼을 누른 뒤에만)",

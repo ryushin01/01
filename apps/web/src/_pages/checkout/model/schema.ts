@@ -1,8 +1,14 @@
+/**
+ * 주문서의 검사 규칙과 주문 번호 만들기. 화면(React Hook Form)과 서버(Server Action)가 같은 스키마를 쓴다.
+ */
 import { z } from "zod";
 import { cartLineSchema } from "@/entities/cart";
 import { paymentMethodSchema } from "@/entities/order";
 
-/** 유효기간 MM/YY가 이번 달이거나 그 뒤인지 */
+/**
+ * 카드 유효기간 "MM/YY"가 이번 달이거나 그 뒤인지.
+ * 정규식의 괄호 둘이 월(01~12)과 연도 두 자리를 꺼낸다. getMonth()는 0부터 세므로 1을 더한다.
+ */
 export function isFutureExpiry(value: string, now: Date = new Date()): boolean {
   const match = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(value);
   if (!match) return false;
@@ -11,24 +17,26 @@ export function isFutureExpiry(value: string, now: Date = new Date()): boolean {
   return year > now.getFullYear() || (year === now.getFullYear() && month >= now.getMonth() + 1);
 }
 
+/**
+ * 숫자만 남긴다. "4242 4242-4242 4242" → "4242424242424242"(`\D`는 숫자가 아닌 글자)
+ */
 export function digitsOnly(value: string): string {
   return value.replace(/\D/g, "");
 }
 
-/**
- * 주문서. 오류 메시지는 화면 문구 키(checkout.errors.*)다.
- * 카드 결제일 때만 카드 칸을 검사한다.
- */
+// 주문서. 오류 메시지 자리의 글자는 화면 문구 키(checkout.errors.*)다.
 export const checkoutFormSchema = z
   .object({
     recipient: z.string().trim().min(2, "recipient").max(30, "recipient"),
     phone: z
       .string()
       .trim()
+      // 휴대전화 번호: 010·011·016~019로 시작, 하이픈은 있어도 없어도 된다.
       .regex(/^01[016789]-?\d{3,4}-?\d{4}$/, "phone"),
     postcode: z
       .string()
       .trim()
+      // 우편번호 다섯 자리
       .regex(/^\d{5}$/, "postcode"),
     address: z.string().trim().min(5, "address").max(120, "address"),
     memo: z.string().trim().max(100).optional(),
@@ -36,8 +44,10 @@ export const checkoutFormSchema = z
     cardNumber: z.string().optional(),
     cardExpiry: z.string().optional(),
     cardCvc: z.string().optional(),
+    // 동의 체크: true여야 통과한다. refine은 "이 조건을 만족해야 한다"는 맞춤 검사다.
     agree: z.boolean().refine((value) => value, "agree"),
   })
+  // superRefine: 여러 칸을 함께 보는 검사. 카드 결제일 때만 카드 칸 셋을 검사하고, 오류를 해당 칸(path)에 붙인다.
   .superRefine((value, context) => {
     if (value.method !== "card") return;
     if (digitsOnly(value.cardNumber ?? "").length !== 16) {
@@ -52,17 +62,21 @@ export const checkoutFormSchema = z
   });
 export type CheckoutForm = z.infer<typeof checkoutFormSchema>;
 
+// 주문 요청 전체: 주문서 + 장바구니 줄(1~50줄)
 export const placeOrderSchema = z.object({
   form: checkoutFormSchema,
   lines: z.array(cartLineSchema).min(1).max(50),
 });
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
 
+// 주문 결과: 성공이면 주문 번호, 실패면 사유(로그인 필요 · 입력 오류 · 빈 장바구니 · 결제 거절)
 export type PlaceOrderResult =
   | { ok: true; orderId: string }
   | { ok: false; error: "auth" | "invalid" | "empty" | "declined" };
 
-/** 주문 번호: ord-YYMMDD-임의 8자 */
+/**
+ * 주문 번호: ord-YYMMDD-임의 8자. toISOString()의 "2026-12-08…"에서 "26-12-08"을 잘라 하이픈을 뗀다.
+ */
 export function newOrderId(now: Date = new Date()): string {
   const date = now.toISOString().slice(2, 10).replace(/-/g, "");
   return `ord-${date}-${crypto.randomUUID().slice(0, 8)}`;

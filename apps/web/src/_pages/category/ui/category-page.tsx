@@ -1,3 +1,6 @@
+/**
+ * 카테고리 화면(`/shop/category/<카테고리>`).
+ */
 import { Box, Heading, Stack, Text } from "@chakra-ui/react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -9,17 +12,20 @@ import { pageMetadata } from "@/shared/seo";
 import { CategoryListing } from "./category-listing";
 import { SearchCategoryListing } from "./search-category-listing";
 
+// Next 16에서는 params·searchParams가 Promise다. `await`로 꺼내 쓴다.
 interface Props {
   params: Promise<{ category: string }>;
   searchParams: Promise<{ sort?: string }>;
 }
 
-/** 정적 데모는 카테고리 화면을 모두 미리 만든다(서버 모드는 요청 때 그려 두지 않는다, product-page 참고). */
+// 정적 데모는 여섯 카테고리 화면을 빌드 때 미리 만든다. 서버 모드는 요청 때 그리므로 두지 않는다
+// (있으면 미리 만든 화면으로 여겨 요청 때 쿠키를 읽는 순간 500이 난다. product-page 참고).
 export const generateStaticParams = isDemo
   ? (): Array<{ category: string }> => CATEGORIES.map((category) => ({ category }))
   : undefined;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  // 주소의 값이 여섯 카테고리가 아니면 빈 메타데이터(화면 쪽에서 404를 띄운다)
   const category = parseCategory((await params).category);
   if (!category) return {};
   const t = await getTranslations("categories");
@@ -35,6 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export async function CategoryPage({ params, searchParams }: Props) {
   const category = parseCategory((await params).category);
+  // notFound()는 예외를 던져 404 화면으로 넘긴다. 그래서 이 줄 뒤에서는 category가 null이 아니라고 TypeScript가 안다.
   if (!category) notFound();
   const t = await getTranslations("category");
   const tc = await getTranslations("categories");
@@ -53,11 +60,13 @@ export async function CategoryPage({ params, searchParams }: Props) {
         </Text>
       </Box>
       {isDemo ? (
-        // 정적 데모: ?sort=를 브라우저에서 읽는다. 미리 만든 HTML은 기본 정렬(인기순)이다.
+        // 정적 데모: 미리 만든 HTML은 기본 정렬(인기순)이고, 브라우저에서 ?sort=를 읽어 다시 정렬한다.
+        // useSearchParams를 쓰는 컴포넌트는 Suspense로 감싸야 정적 내보내기가 된다. fallback이 미리 만든 HTML에 들어간다.
         <Suspense fallback={<CategoryListing category={category} sort="popular" />}>
           <SearchCategoryListing category={category} />
         </Suspense>
       ) : (
+        // 서버 모드: 서버가 searchParams를 읽어 정렬한 결과를 바로 그린다.
         <CategoryListing category={category} sort={parseSort((await searchParams).sort)} />
       )}
     </Stack>

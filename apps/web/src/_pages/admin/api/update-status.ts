@@ -7,13 +7,16 @@
  */
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import * as z from "zod/mini";
 import { orderStatusSchema } from "@/entities/order";
 import { currentUser } from "@/shared/auth/index.server";
 import { getDb, schema } from "@/shared/db";
 
 // 입력 모양: 주문 번호(1~64자)와 허용된 상태 값
-const inputSchema = z.object({ orderId: z.string().min(1).max(64), status: orderStatusSchema });
+const inputSchema = z.object({
+  orderId: z.string().check(z.minLength(1), z.maxLength(64)),
+  status: orderStatusSchema,
+});
 
 export async function updateOrderStatus(input: unknown): Promise<{ ok: boolean }> {
   // 1) 권한: 관리자가 아니면 거절

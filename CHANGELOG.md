@@ -2,6 +2,13 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.6.3 - 2026-12-08
+
+### 변경
+
+- 의존성 묶음 갱신(Dependabot #31과 같은 변경): next 16.5.0, next-intl 4.16.3, recharts 3.11.3, better-auth 1.7.29, @electric-sql/pglite 0.6.1, @hookform/resolvers 7.0.10, mqtt 5.17.0, ws 8.23.1, @biomejs/biome 2.6.10, @playwright/test 1.65.2, @axe-core/playwright 4.14.1, @next/bundle-analyzer 16.5.0, @testing-library/user-event 14.6.14, @types/node 26.6.11, @types/react 19.3.3
+- 검사 스키마를 `zod`에서 같은 패키지의 가벼운 진입점 `zod/mini`로 옮김(웹 `src`와 `packages/catalog`·`packages/consult` 14개 파일). 의존성 갱신만으로 클라이언트 JS가 665.37 kB가 되어 예산(665 kB)을 넘었고, `zod/mini`로 옮겨 656.56 kB로 줄임(갱신 전 660.94 kB). 검사 규칙과 오류 문구 키는 그대로이고 문법만 바뀜: `z.string().min(2)` → `z.string().check(z.minLength(2))`, `.optional()` → `z.optional(…)`, `.extend()` → `z.extend(…)`, `.superRefine()` → `.check((context) => …)`. 실시간 서버의 환경 변수 스키마와 E2E는 브라우저에 실리지 않아 `zod` 그대로
+
 ## 1.6.2 - 2026-12-08
 
 ### 수정

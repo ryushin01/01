@@ -3,16 +3,16 @@
  * 이름이 NEXT_PUBLIC_으로 시작하는 값은 빌드할 때 자바스크립트 안에 글자 그대로 박혀 누구나 볼 수 있다.
  * 그래서 비밀값(키·비밀번호)은 절대 이 접두사로 두지 않는다. 서버 전용 값은 server-env.ts에 있다.
  */
-import { z } from "zod";
+import * as z from "zod/mini";
 
 const publicSchema = z.object({
   // 데모 모드. 비워 두면 켜진다(.env 없이 받아서 실행해도 모든 화면이 시드와 함께 뜨게). "0"일 때만 끈다.
   // 켜지면: 서버 없는 정적 내보내기, 브라우저 데모 DB + 시드, 데모 입장 버튼, 데모 안내.
-  NEXT_PUBLIC_DEMO: z.enum(["0", "1"]).optional(),
+  NEXT_PUBLIC_DEMO: z.optional(z.enum(["0", "1"])),
   // Socket.IO 서버 주소(예: http://localhost:4001). 없으면 브라우저 안 상담 봇을 쓴다.
-  NEXT_PUBLIC_REALTIME_URL: z.url().optional(),
+  NEXT_PUBLIC_REALTIME_URL: z.optional(z.url()),
   // MQTT over WebSocket 주소(예: ws://localhost:4002). 없으면 MQTT 경로를 끈다.
-  NEXT_PUBLIC_MQTT_URL: z.url().optional(),
+  NEXT_PUBLIC_MQTT_URL: z.optional(z.url()),
 });
 
 // Next.js는 `process.env.NEXT_PUBLIC_X`라고 "글자 그대로" 쓴 곳만 빌드 때 값으로 바꿔 준다.

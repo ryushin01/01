@@ -51,7 +51,7 @@
 
 - 커밋 전에 Husky + lint-staged가 바뀐 파일에 Biome(`biome check --write`)와 Stylelint(CSS)를 돌립니다.
 - Biome(`biome.json`): 너비 100, 큰따옴표, 세미콜론, trailing comma all, import 정리. `emotion-registry.tsx`(Emotion이 만든 CSS)와 `shared/seo/json-ld-script.tsx`(이스케이프한 JSON-LD)만 `noDangerouslySetInnerHtml`을 끕니다.
-- TypeScript strict(`noUncheckedIndexedAccess` 포함). `any`·`as` 단언·`@ts-ignore`를 피하고, 외부 입력(폼·URL·저장소·소켓 메시지)은 zod로 검증합니다.
+- TypeScript strict(`noUncheckedIndexedAccess` 포함). `any`·`as` 단언·`@ts-ignore`를 피하고, 외부 입력(폼·URL·저장소·소켓 메시지)은 zod로 검증합니다(브라우저에 실리는 코드는 `zod/mini`: `z.string().check(z.minLength(2))`, `z.optional(…)`).
 - 접근성(WCAG 2.2·KWCAG 2.2): 네이티브 요소, 대비 4.5:1, `:focus-visible`, 조작 크기 24px 이상(주요 버튼 44px), 입력칸 레이블과 `aria-invalid`·`aria-describedby`, 오류 요약 `role="alert"`, 바뀌는 안내 `role="status"`, 본문 바로가기, 페이지별 `<title>`. 3D 캔버스는 장식으로 숨기고 같은 기능을 버튼·링크·목록으로 둡니다. "동작 줄이기"를 존중합니다.
 - 화면 문구는 `shared/i18n/messages/ko.ts`(기준)와 `en.ts`에 함께 넣습니다.
 - 주석: 소스에는 신입 프론트엔드 개발자가 읽을 수 있는 설명 주석이 있습니다(파일 머리말 + 줄 위에 "왜"). 코드를 고치면 그 줄의 주석도 함께 고칩니다. JSX 자식 자리는 `{/* */}`, 속성 줄과 `return (` 바로 아래는 `//`(`docs/development.md` "주석").

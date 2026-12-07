@@ -34,6 +34,7 @@ export function pointsBalance(
   }>,
   userId: string,
 ): number {
+  // 취소한 주문을 빼면 쓴 적립금은 돌아오고 그 주문의 적립은 사라진다.
   return orders
     .filter((order) => order.userId === userId && order.status !== "cancelled")
     .reduce((sum, order) => sum + (order.pointsEarned ?? 0) - (order.pointsUsed ?? 0), 0);

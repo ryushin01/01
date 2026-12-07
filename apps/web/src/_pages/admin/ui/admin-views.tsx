@@ -100,6 +100,7 @@ function CouponUsage({ orders }: { orders: AdminData["orders"] }) {
   const t = useTranslations("admin");
   const locale = useLocale();
   const rows = couponUsage(orders);
+  // 쓴 쿠폰이 없으면 빈 표 대신 아무것도 그리지 않는다.
   if (rows.length === 0) return null;
   return (
     <Table.Root>

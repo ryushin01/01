@@ -30,6 +30,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   if (points > maxUsablePoints(pointsBalance(readDemoDb().orders, user.id), totals.total)) {
     return { ok: false, error: "points" };
   }
+  // 이후 결제·저장에는 적립금을 뺀 금액을 쓴다.
   const payTotal = totals.total - points;
   // 재고보다 많이 담았으면 결제를 시도하기 전에 막는다(화면의 품절 표시는 믿지 않는다).
   // 관리자가 고친 재고(이 브라우저의 데모 DB)가 있으면 그 값으로 본다.

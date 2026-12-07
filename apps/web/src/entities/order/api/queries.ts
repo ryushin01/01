@@ -88,6 +88,7 @@ export async function adminData(now: Date = new Date(), days = 30) {
  */
 export async function pointsBalanceOf(userId: string) {
   const db = await getDb();
+  // 이 손님의 주문만 읽어 같은 계산 함수로 잔액을 구한다.
   const rows = await db.select().from(schema.orders).where(eq(schema.orders.userId, userId));
   return pointsBalance(rows, userId);
 }

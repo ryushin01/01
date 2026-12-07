@@ -73,6 +73,7 @@ export function CheckoutForm({
   const [pointsInput, setPointsInput] = useState(0);
   const maxPoints = maxUsablePoints(pointsBalance, totals.total);
   const pointsUsed = Math.min(pointsInput, maxPoints);
+  // 화면에 보이는 결제 금액(서버도 같은 값으로 다시 계산한다).
   const payTotal = totals.total - pointsUsed;
 
   // "적용" 버튼(또는 쿠폰 칸에서 Enter): 지금 장바구니로 쿠폰을 확인해 보고, 되면 적용한다.
@@ -345,6 +346,7 @@ export function CheckoutForm({
               disabled={maxPoints === 0}
               value={pointsUsed === 0 ? "" : String(pointsUsed)}
               onChange={(event) => {
+                // 소수·음수·빈 칸은 0으로 보고, 한도 안으로 맞추는 일은 렌더에서 한다.
                 const next = Math.floor(Number(event.target.value));
                 setPointsInput(Number.isFinite(next) && next > 0 ? next : 0);
               }}

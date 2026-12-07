@@ -1,3 +1,8 @@
+/**
+ * 공개 데모의 시드 데이터(같은 시드면 항상 같은 값).
+ * - 쿠폰: 관리 화면의 쿠폰 집계가 비지 않게 손님 주문 몇 건에 ZERO01(상품 5만 원 이상 1만 원)을 붙인다. 난수를 쓰지 않아 다른 값은 그대로이고, 데모 손님(앞 3건)은 쿠폰을 직접 써 볼 수 있게 비워 둔다.
+ * - 적립금: 결제 금액의 1%를 적립한다(entities/order의 earnedPoints와 같은 규칙. shared는 위 층을 가져올 수 없어 여기서 직접 계산한다).
+ */
 import { PRODUCTS, salePrice } from "@01/catalog";
 import { DEMO_ACCOUNTS } from "../config/env";
 import type { DemoDb, DemoOrder, DemoUser } from "./schema";
@@ -87,8 +92,6 @@ export function buildDemoSeed(now: Date = new Date()): DemoDb {
       });
     }
     const shippingFee = discounted >= 50000 ? 0 : 3000;
-    // 관리 화면의 쿠폰 집계가 비지 않게 손님 주문 몇 건에 ZERO01(상품 5만 원 이상 1만 원)을 붙인다.
-    // 난수를 쓰지 않아 다른 시드 값은 그대로다. 데모 손님(앞 3건)은 쿠폰을 직접 써 볼 수 있게 비워 둔다.
     const couponDiscount = index >= 3 && index % 6 === 0 && discounted >= 50000 ? 10000 : 0;
     const total = discounted + shippingFee - couponDiscount;
     const status =
@@ -109,7 +112,6 @@ export function buildDemoSeed(now: Date = new Date()): DemoDb {
       memo: null,
       couponCode: couponDiscount > 0 ? "ZERO01" : null,
       couponDiscount,
-      // 결제 금액의 1% 적립(entities/order의 earnedPoints와 같은 규칙. shared는 위 층을 가져올 수 없어 여기서 직접 계산한다).
       pointsUsed: 0,
       pointsEarned: Math.floor(total / 100),
       createdAt: createdAt.toISOString(),

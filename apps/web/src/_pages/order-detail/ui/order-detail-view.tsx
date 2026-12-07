@@ -90,6 +90,7 @@ export function OrderDetailView({ order, paid }: { order: OrderDetail; paid: boo
         <Text as="dd" textAlign="end">
           {formatKrw(order.subtotal, locale)}
         </Text>
+        {/* discount에는 쿠폰 할인도 들어 있어 쿠폰 할인을 뺀 상품 할인만 먼저 보인다. */}
         <dt>{tcart("discount")}</dt>
         <Text as="dd" textAlign="end">
           −{formatKrw(order.discount - (order.couponDiscount ?? 0), locale)}

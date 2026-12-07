@@ -48,11 +48,13 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   }
   // 적립금: 이 손님의 잔액(취소하지 않은 주문의 적립 - 사용)과 최소 결제 금액 안에서만 쓴다.
   if (points > 0) {
+    // 이 손님의 모든 주문으로 잔액을 계산한다(작은 데이터라 단순하게).
     const mine = await db.select().from(schema.orders).where(eq(schema.orders.userId, user.id));
     if (points > maxUsablePoints(pointsBalance(mine, user.id), totals.total)) {
       return { ok: false, error: "points" };
     }
   }
+  // 이후 결제·저장에는 적립금을 뺀 금액을 쓴다.
   const payTotal = totals.total - points;
   // 재고보다 많이 담았으면 결제를 시도하기 전에 막는다(화면의 품절 표시는 믿지 않는다).
   // 관리자가 고친 재고(DB)가 있으면 그 값으로 본다.

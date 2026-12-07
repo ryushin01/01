@@ -80,6 +80,7 @@ export function couponUsage(
 ) {
   const usage = new Map<string, { count: number; discount: number }>();
   for (const order of orders) {
+    // 취소한 주문과 쿠폰 없는 주문은 세지 않는다.
     if (order.status === "cancelled" || !order.couponCode) continue;
     const row = usage.get(order.couponCode) ?? { count: 0, discount: 0 };
     usage.set(order.couponCode, {
@@ -87,6 +88,7 @@ export function couponUsage(
       discount: row.discount + (order.couponDiscount ?? 0),
     });
   }
+  // 할인 합계가 큰 쿠폰이 위로 오게 정렬한다.
   return [...usage.entries()]
     .map(([code, row]) => ({ code, ...row }))
     .sort((a, b) => b.discount - a.discount);

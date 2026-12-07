@@ -1,4 +1,7 @@
-/* 히어로의 끌고 크기를 바꿀 수 있는 상담 창(장식). 값은 LokAI 히어로 채팅 창을 따른다. */
+/*
+ * 메인 히어로의 상담 창(장식) 스타일. 끌어서 옮기고 크기를 바꿀 수 있다. 값은 LokAI 히어로 채팅 창을 따른다.
+ * 위치·크기는 hero-chat.tsx가 transform·width·height를 직접 바꾼다.
+ */
 .chat {
   position: absolute;
   top: calc(100% - 3rem - 460px);
@@ -11,6 +14,7 @@
   --blue: #3b82f6;
 }
 
+/* 창 본체 */
 .inner {
   width: 440px;
   height: 460px;
@@ -27,6 +31,7 @@
   user-select: none;
 }
 
+/* 머리줄: 여기를 잡고 끈다(cursor: grab → 누르는 동안 grabbing). */
 .chrome {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -43,6 +48,7 @@
   cursor: grabbing;
 }
 
+/* 신호등 단추 셋(닫기·최소화·최대화 모양만 낸 장식) */
 .traffic {
   display: flex;
   gap: 6px;
@@ -77,6 +83,7 @@
   white-space: nowrap;
 }
 
+/* 번갈아 나오는 도움말. .hintFading이 붙으면 흐려졌다가 글이 바뀐다. */
 .hint {
   font-family: var(--font-chakra), var(--font-goorm), sans-serif;
   font-size: 11px;
@@ -96,6 +103,7 @@
   min-height: 0;
 }
 
+/* 크기 조절 손잡이 여덟 개: 변 넷(.rzT·B·L·R)과 모서리 넷(.rzTl·Tr·Bl·Br). 눈에는 안 보이고 마우스 커서 모양만 바뀐다. */
 .rz {
   position: absolute;
 }
@@ -165,7 +173,7 @@
   cursor: nwse-resize;
 }
 
-/* 대화 본문 */
+/* ── 대화 본문 ── */
 .face {
   display: flex;
   flex-direction: column;
@@ -183,6 +191,7 @@
   font-size: clamp(9px, 3cqi, 15px);
 }
 
+/* 말풍선 목록. 한 장면이 끝나면 .msgsFading으로 흐려진 뒤 비워진다. */
 .msgs {
   flex: 1 1 0;
   display: flex;
@@ -197,6 +206,7 @@
   transition: filter 0.6s ease;
 }
 
+/* 말풍선: 손님(오른쪽) · 봇(왼쪽) · 입력 중 점 셋 */
 .msg {
   font-size: 1em;
   line-height: 1.5;
@@ -244,6 +254,7 @@
   animation-delay: 0.3s;
 }
 
+/* 말풍선이 나타나는 움직임과 점이 통통 튀는 움직임 */
 @keyframes msgIn {
   0% {
     filter: opacity(0);
@@ -270,6 +281,7 @@
   }
 }
 
+/* 봇의 답에 붙는 첨부 파일 카드 */
 .artifactWrap {
   margin-top: 0.5em;
   animation: msgIn 0.3s ease-out;
@@ -329,6 +341,7 @@
   stroke-linejoin: round;
 }
 
+/* 아래의 입력칸 모양(장식. 실제로 입력되지 않는다) */
 .inputWrap {
   flex-shrink: 0;
   display: flex;
@@ -376,6 +389,7 @@
   stroke-linejoin: round;
 }
 
+/* 화면 너비에 따라 창 크기를 줄인다. */
 @media (width <= 1536px) {
   .chat {
     top: calc(100% - 3rem - 320px);
@@ -393,6 +407,7 @@
   }
 }
 
+/* 동작 줄이기: 말풍선·점의 움직임을 끈다. */
 @media (prefers-reduced-motion: reduce) {
   .msg,
   .artifactWrap {

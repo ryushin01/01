@@ -42,7 +42,13 @@ bun run deploy   # = BETTER_AUTH_URL=https://01-shop-ryushin01.pages.dev bun run
 - `wrangler pages deployment list --project-name 01-shop-ryushin01`에서 병합 커밋의 배포가 운영(`main`)인지.
 - `curl -sI https://01-shop-ryushin01.pages.dev/`가 200이고 `content-security-policy`·`permissions-policy: camera=(self), ...` 헤더가 붙는지, 화면이 뜨는지.
 - 배포본 검사: `E2E_BASE_URL=https://01-shop-ryushin01.pages.dev bunx playwright test --project=offline`(그 주소 밖 요청을 끊고 모든 화면 축을 엽니다).
-- 릴리스: 태그·GitHub 릴리스 `vX.Y.Z`(대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG의 해당 절).
+- 배포가 끝난 직후 1~2분은 엣지에 새 판이 퍼지는 중일 수 있습니다. 배포본 검사가 한 번 실패하면 조금 뒤 다시 돌립니다.
+- 릴리스: 태그·GitHub 릴리스 `vX.Y.Z`(제목도 같음, 대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG의 해당 절). 그 뒤 버전 백업(`bash ~/Documents/Archive/Backup/backup.sh`)을 돌립니다.
+- 화면이 바뀌었으면 README 스크린샷을 다시 찍습니다(`bun run --filter @01/web screenshots`, [development.md](docs/development.md)).
+
+## 되돌리기
+
+Cloudflare 대시보드에서 직전 배포로 롤백하거나 직전 릴리스 태그를 받아 `bun run deploy`를 돌립니다. 절차는 [docs/RUNBOOK.md](docs/RUNBOOK.md)의 "롤백"에 있습니다. Vercel로 되돌릴 수 있는 마지막 서버 판은 v1.4.0입니다(v1.5.0부터 공개 데모가 정적 사이트).
 
 ## 제한
 

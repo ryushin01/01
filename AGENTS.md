@@ -1,6 +1,6 @@
 # 01 — 에이전트 작업 안내
 
-이 저장소의 규칙입니다. 자세한 내용은 `README.md`, `docs/development.md`(개발), `docs/ARCHITECTURE.md`·`API.md`·`INTEGRATION.md`·`DESIGN_SYSTEM.md`, `DEPLOYMENT.md`·`docs/RUNBOOK.md`(배포·운영), `docs/references.md`, `CHANGELOG.md`에 있습니다. `next dev`가 넣던 영어 안내 블록은 `apps/web/next.config.ts`의 `agentRules: false`로 꺼 두었습니다. Next.js 16은 학습 데이터와 API가 다를 수 있으니 코드를 쓰기 전에 `apps/web/node_modules/next/dist/docs/`의 안내를 읽고 지원 중단 안내를 따릅니다.
+이 저장소의 규칙입니다. 자세한 내용은 `README.md`, `docs/development.md`(개발), `docs/ARCHITECTURE.md`·`sequence-diagrams.md`·`API.md`·`INTEGRATION.md`·`DESIGN_SYSTEM.md`, `docs/adr/`(기술 결정), `DEPLOYMENT.md`·`docs/RUNBOOK.md`(배포·운영), `ROADMAP.md`, `SECURITY.md`, `docs/references.md`, `CHANGELOG.md`에 있습니다. `next dev`가 넣던 영어 안내 블록은 `apps/web/next.config.ts`의 `agentRules: false`로 꺼 두었습니다. Next.js 16은 학습 데이터와 API가 다를 수 있으니 코드를 쓰기 전에 `apps/web/node_modules/next/dist/docs/`의 안내를 읽고 지원 중단 안내를 따릅니다.
 
 ## 1. 프로젝트 개요
 
@@ -11,7 +11,7 @@
 
 ## 2. 기술 스택과 구조
 
-- Bun 1.4 workspaces: `apps/web`(Next.js 16, React 19, Chakra UI 3, React Hook Form, Valtio, Recharts, next-intl, next-themes, react-icons, three.js, TensorFlow.js(BlazeFace, 선글라스 가상 착용), Better Auth, PGlite + Drizzle), `apps/realtime`(Socket.IO + Aedes MQTT 브로커), `packages/catalog`(상품·가격·추천), `packages/consult`(상담 스키마·봇 규칙). TypeScript 7.
+- Bun 1.4 workspaces: `apps/web`(Next.js 16, React 19.3, Chakra UI 3, React Hook Form, Valtio, Recharts, next-intl, next-themes, react-icons, three.js, TensorFlow.js(BlazeFace, 선글라스 가상 착용), Better Auth, PGlite + Drizzle), `apps/realtime`(Socket.IO + Aedes MQTT 브로커), `packages/catalog`(상품·가격·추천), `packages/consult`(상담 스키마·봇 규칙). TypeScript 7.
 - 클라이언트 상태는 Valtio입니다. 장바구니(`entities/cart/model/store.ts`)와 공개 데모의 브라우저 데모 DB(`shared/demo/store.ts`, 키 `01-demo-db`·`01-demo-session`)가 `proxy` 스토어이고 `useCart()`·`useDemoDb()`(`useSnapshot`)로 읽습니다. 저장 키 `01-cart`·형식을 유지하며, 서버에서는 값을 바꾸지 않고 마운트 뒤에만 저장값을 읽습니다. 새 상태도 클라이언트 전용으로만 둡니다.
 - 웹은 Feature-Sliced Design입니다. 층 순서 `_app → _pages → widgets → features → entities → shared`, 슬라이스 밖에서는 공개 API(`index.ts`, 서버 전용은 `index.server.ts`)로만 가져옵니다. Steiger가 검사합니다.
 - `src/app/`의 라우트 파일은 `_pages`를 다시 내보내기만 합니다. 한 화면에서만 쓰는 UI·Server Action·모델은 그 페이지 슬라이스에 두고, 두 곳 이상에서 쓰면 `widgets`·`features`로 올립니다.
@@ -19,6 +19,9 @@
 - 데모/서버 분기: 공개 데모(`NEXT_PUBLIC_DEMO`가 비었거나 `1`)는 정적 내보내기(`out/`)라 서버 액션·요청을 읽는 라우트를 쓸 수 없습니다. 서버 액션(`"use server"`)이나 서버에 기대는 클라이언트 모듈을 새로 만들면 같은 이름·같은 내보내기의 `*.demo.ts`(브라우저 데모 DB)를 옆에 두고(데모 빌드가 먼저 고름, `turbopack.resolveExtensions`), 요청을 읽는 라우트 핸들러는 `route.server.ts`로 둡니다(서버 모드에서만 라우트). 세션·DB를 읽는 화면은 `isDemo`로 갈라 같은 화면 컴포넌트를 브라우저 데이터로 그립니다. `src/shared/config/build-modes.test.ts`가 검사합니다. 동적 라우트는 데모에서만 `generateStaticParams`를 둡니다(서버 모드에 두면 요청 때 쿠키를 읽어 500).
 - DB 스키마(`apps/web/src/shared/db/schema.ts`)를 바꾸면 `bun run --filter @01/web db:generate`로 `drizzle/`과 `migrations.gen.ts`를 함께 만들어 커밋합니다.
 - Chakra 테마(`shared/ui/theme.ts`)는 서버 컴포넌트에서 가져오지 않습니다(`createSystem`이 클라이언트 참조라 서버에서 실패). 스타일은 `EmotionRegistry`가 `<head>`로 보냅니다.
+- 이펙트는 React 19.3 방식으로 씁니다(`docs/adr/003-react-19-effect-patterns.md`): 이펙트·그리기 루프 안에서 최신 값을 읽을 때는 `useEffectEvent`, 요소가 있는 동안만 필요한 일은 ref 콜백의 정리 함수, 미디어 쿼리는 `shared/lib`의 `useMediaQuery`·`useReducedMotion`, 리스너 묶음은 `AbortController`. 렌더 중에 ref 값을 바꾸지 않습니다.
+- three.js 화면(쇼핑몰 행성·지형 지도·이벤트 행성)은 `shared/lib/three`의 `fitToCanvas`·`toCanvasPoint`·`disposeStage`를 씁니다. 캔버스는 장식이고 조작 요소는 그 위에 겹친 HTML입니다.
+- 화면 전환: 상품 카드(`ProductCard`)와 상세 그림(`ProductImage`)이 같은 `<ViewTransition name>`(`productImageTransitionName`)을 씁니다. 한 화면에 같은 상품 카드가 두 번 나올 수 있으면 한쪽에 `morph={false}`를 줍니다.
 
 ## 3. 설치·개발 명령
 
@@ -51,6 +54,7 @@
 - TypeScript strict(`noUncheckedIndexedAccess` 포함). `any`·`as` 단언·`@ts-ignore`를 피하고, 외부 입력(폼·URL·저장소·소켓 메시지)은 zod로 검증합니다.
 - 접근성(WCAG 2.2·KWCAG 2.2): 네이티브 요소, 대비 4.5:1, `:focus-visible`, 조작 크기 24px 이상(주요 버튼 44px), 입력칸 레이블과 `aria-invalid`·`aria-describedby`, 오류 요약 `role="alert"`, 바뀌는 안내 `role="status"`, 본문 바로가기, 페이지별 `<title>`. 3D 캔버스는 장식으로 숨기고 같은 기능을 버튼·링크·목록으로 둡니다. "동작 줄이기"를 존중합니다.
 - 화면 문구는 `shared/i18n/messages/ko.ts`(기준)와 `en.ts`에 함께 넣습니다.
+- 주석: 소스에는 신입 프론트엔드 개발자가 읽을 수 있는 설명 주석이 있습니다(파일 머리말 + 줄 위에 "왜"). 코드를 고치면 그 줄의 주석도 함께 고칩니다. JSX 자식 자리는 `{/* */}`, 속성 줄과 `return (` 바로 아래는 `//`(`docs/development.md` "주석").
 
 ## 6. Git·PR
 
@@ -66,6 +70,7 @@
 - 공개 데모는 서버가 없어 상담은 브라우저 안 상담 봇입니다. 실시간 서버를 따로 띄우면 두 `NEXT_PUBLIC_*` 주소만 넣으면 됩니다.
 - 배포 뒤 운영 주소가 200이고 보안 헤더가 붙는지, `E2E_BASE_URL=https://01-shop-ryushin01.pages.dev bunx playwright test --project=offline`이 통과하는지 확인합니다.
 - 릴리스: 병합 뒤 태그·GitHub 릴리스 `vX.Y.Z`(제목도 같음), 대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG의 해당 절. 그 뒤 `bash ~/Documents/Archive/Backup/backup.sh`, 보관함 `01 v1.0.0 고도화 계획.md`에 진행 기록, 소개가 바뀌면 프로필 `ryushin01/ryushin01` README 표 갱신.
+- 화면이 바뀌면 README 스크린샷(`docs/images/`)을 다시 찍습니다: `bun run build` → `bun run --filter @01/web preview --port 3920` → `bun run --filter @01/web screenshots`. 흐름이 바뀌면 `docs/sequence-diagrams.md`도 고칩니다.
 
 ## 8. 보안·주의사항
 

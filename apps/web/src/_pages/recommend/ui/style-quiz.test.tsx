@@ -23,3 +23,11 @@ test("자리·스타일을 고르지 않으면 오류를, 고르면 추천을 �
     expect(screen.getByRole("heading", { name: /추천 결과 \d+개/ })).toBeDefined(),
   );
 });
+
+test("처음부터 기본 예산(30만 원 이하)이 골라져 보인다", () => {
+  // 고치기 전에는 기본 예산이 추천에는 쓰이는데 어느 라디오도 골라져 보이지 않았다(기본값이 숫자라 라디오 값(글자)과 맞지 않음).
+  renderWithProviders(<StyleQuiz />);
+  const budget = screen.getByRole("radio", { name: /300,000 이하/ });
+  if (!(budget instanceof HTMLInputElement)) throw new Error("예산 라디오가 없다");
+  expect(budget.checked).toBe(true);
+});

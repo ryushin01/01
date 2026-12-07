@@ -1,6 +1,6 @@
 {
   "name": "@01/web",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,6 +15,7 @@
     "db:generate": "drizzle-kit generate && bun scripts/embed-migrations.ts",
     "products:render": "bun scripts/product-studio/render.ts",
     "brand": "bun scripts/brand/make-brand.ts",
+    "screenshots": "bun scripts/screenshots.ts",
     "preview": "bun scripts/serve-static.ts",
     "deploy": "BETTER_AUTH_URL=https://01-shop-ryushin01.pages.dev bun run build && bunx wrangler@4.161.0 pages deploy out --project-name 01-shop-ryushin01 --branch main --commit-dirty=true"
   },

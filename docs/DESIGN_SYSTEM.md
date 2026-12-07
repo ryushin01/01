@@ -12,14 +12,22 @@
 
 ## 공용 컴포넌트(`shared/ui`)
 
-`UiProvider`(Chakra + 테마 + Emotion), `ThemeScope`(경로별 테마 범위), `Logo`, `HudFrame`(꺾쇠 HUD 틀), `SkipLink`(본문 바로가기). 한 화면에서만 쓰는 UI는 그 페이지 슬라이스에 둡니다.
+`UiProvider`(Chakra + 테마 + Emotion), `ThemeScope`(경로별 테마 범위), `Logo`, `HudFrame`(꺾쇠 HUD 틀), `SkipLink`(본문 바로가기), `LoadingStatus`(브라우저에서 데이터를 읽는 동안의 안내). 상품 카드·가격표·상품 그림은 `entities/product`에 있습니다. 한 화면에서만 쓰는 UI는 그 페이지 슬라이스에 둡니다.
+
+## 움직임
+
+- 메인(`_pages/home`)의 등장·스크롤 연출은 Web Animations(`motion-kit.ts`)와 CSS로 직접 구현합니다. 감속 곡선은 `EASE`(power1~4, sine) 다섯 가지입니다.
+- 3D(쇼핑몰 행성·지형 지도·이벤트 행성)는 three.js이고, 캔버스 위의 조작 요소는 HTML입니다.
+- 화면 전환은 상품 카드 → 상세의 그림 하나에만 씁니다(`<ViewTransition name>`). 같은 전환 이름이 한 화면에 두 번 나오면 브라우저가 전환을 건너뛰므로, 같은 상품이 두 번 나올 수 있는 곳은 `ProductCard`의 `morph={false}`로 끕니다.
+- "동작 줄이기"에서는 CSS 전환·애니메이션(전역 `_motionReduce`), 화면 전환(`::view-transition-*`), 3D 회전, 인트로, 타자 연출을 끄거나 완성된 모습으로 보여 줍니다. 스크롤에 묶인 가로 이동과 카드 쌓기는 남깁니다(스크롤한 만큼만 움직임).
 
 ## 접근성 기준(WCAG 2.2·KWCAG 2.2)
 
 - 네이티브 요소(`<button type="button">`, `<a href>`)를 먼저 쓰고, 텍스트 대비 4.5:1 이상을 axe(어두운·밝은 화면)로 검사합니다.
 - `*:focus-visible`에 2px 외곽선(`focusRing`)을 둡니다. 조작 크기는 24px 이상, 주요 버튼은 44px.
 - 입력칸은 레이블과 `aria-invalid`·`aria-describedby`를 연결하고 오류 요약은 `role="alert"`, 바뀌는 안내는 `role="status"`입니다.
-- "동작 줄이기"를 켜면 CSS 전환·애니메이션과 3D·인트로 연출을 멈추거나 건너뜁니다(전역 `_motionReduce` 규칙).
+- "동작 줄이기"를 켜면 CSS 전환·애니메이션과 3D·인트로 연출을 멈추거나 건너뜁니다(위 "움직임").
+- 마우스를 올리면 뜨는 내용(이벤트 행성의 정보 카드)은 초점으로도 뜨고 `Escape`로 닫힙니다.
 - 3D 캔버스는 장식으로 숨기고 같은 기능을 버튼·링크·목록으로 둡니다.
 
 ## 비동기 UI 상태

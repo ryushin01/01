@@ -51,7 +51,8 @@ export function StyleQuiz() {
     formState: { errors },
   } = useForm<QuizInput, unknown, QuizValues>({
     resolver: zodResolver(quizSchema),
-    defaultValues: { styles: [], categories: [], budget: 300000 },
+    // 라디오의 값은 글자라 기본 예산도 글자로 준다(숫자로 주면 값은 쓰이지만 어느 라디오도 골라져 보이지 않는다).
+    defaultValues: { styles: [], categories: [], budget: "300000" },
   });
 
   // 검사를 통과하면 추천을 계산해 결과에 넣는다.

@@ -19,7 +19,9 @@ const EXIT_MS = 950;
 // React가 뜨기 전에 먼저 도는 아주 작은 스크립트(문자열). 첫 방문인지·동작 줄이기인지를 <html data-intro>에 적는다.
 // CSS가 이 속성을 보고 인트로를 보일지 정하므로, 재방문 때 인트로가 잠깐 보였다 사라지는 깜빡임이 없다.
 // 저장소를 못 쓰는 환경(try가 실패)에서는 인트로를 건너뛴다.
-export const INTRO_BOOT_SCRIPT = `(function(){try{var d=document.documentElement;var seen=sessionStorage.getItem("${INTRO_STORAGE_KEY}");var rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches;d.setAttribute("data-intro",seen||rm?"done":"play");}catch(e){document.documentElement.setAttribute("data-intro","done");}})();`;
+// Escape도 여기서 먼저 받는다: 인트로는 서버가 그린 HTML로 바로 보이지만 React의 키보드 리스너는 하이드레이션 뒤에야 걸린다.
+// 그 사이에 누른 Escape가 무시되지 않도록 data-intro를 done으로 바꿔 두면, CSS가 인트로를 숨기고 React는 붙은 뒤 "이미 끝남"으로 처리한다.
+export const INTRO_BOOT_SCRIPT = `(function(){try{var d=document.documentElement;var seen=sessionStorage.getItem("${INTRO_STORAGE_KEY}");var rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches;d.setAttribute("data-intro",seen||rm?"done":"play");document.addEventListener("keydown",function(e){if(e.key==="Escape"&&d.getAttribute("data-intro")==="play"){d.setAttribute("data-intro","done");try{sessionStorage.setItem("${INTRO_STORAGE_KEY}","1");}catch(_){}}});}catch(e){document.documentElement.setAttribute("data-intro","done");}})();`;
 
 // 화면 문구(서버 컴포넌트가 번역해서 넘긴다)
 interface Props {

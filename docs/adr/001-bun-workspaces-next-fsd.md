@@ -30,3 +30,8 @@ Bun 1.4 workspaces(`apps/web`, `apps/realtime`, `packages/catalog`, `packages/co
 - 상시 연결 서버(Socket.IO·MQTT)는 서버리스에 올릴 수 없어 공개 데모의 상담은 브라우저 안 상담 봇이 대신합니다.
 - PGlite의 WASM·데이터 파일 때문에 `next.config.ts`에서 `serverExternalPackages`로 번들에서 뺍니다.
 - 운영처럼 쓰려면 `NEXT_PUBLIC_DEMO=0`과 `BETTER_AUTH_SECRET`이 필요합니다.
+
+## 이후 변경
+
+- 2026-12-06: 공개 데모는 Vercel 서버리스에서 서버 없는 정적 사이트(Cloudflare Pages)로 옮겼습니다([ADR-002](002-static-demo-cloudflare-pages.md)). 위 "결과와 주의"의 첫 두 항목(서버리스 인스턴스, 서버 메모리 시드)은 그때까지의 설명이고, 지금 데모의 계정·주문은 브라우저 데모 DB에 있습니다. 서버 모드(`NEXT_PUBLIC_DEMO=0`)의 PGlite + Drizzle 결정은 그대로입니다.
+- 2026-12-08: 이펙트를 쓰는 방식을 [ADR-003](003-react-19-effect-patterns.md)으로 정했습니다.

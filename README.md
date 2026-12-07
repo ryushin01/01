@@ -1,7 +1,7 @@
 # 01 (제로원) - 궤도 위의 패션 편집숍
 
 [![CI](https://github.com/ryushin01/01/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/01/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.6.1-e0692a)
+![version](https://img.shields.io/badge/version-1.6.2-e0692a)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 ![Bun](https://img.shields.io/badge/Bun-1.4-f9f1e1?logo=bun&logoColor=black)
 
@@ -9,7 +9,7 @@
 
 **[데모 바로 보기](https://01-shop-ryushin01.pages.dev/)** · 로그인 화면에서 **손님으로 둘러보기** 또는 **관리자로 둘러보기**를 누르면 가입 없이 들어갑니다. 공개 데모는 서버 없이 정적으로 내보낸 사이트(Cloudflare Pages)이고, 계정·로그인·주문은 이 브라우저(localStorage)에만 남습니다(새로 고쳐도 유지, 위 안내 띠의 "데모 데이터 초기화"로 처음 상태). 영어판은 `/en` 아래에 있습니다.
 
-> **프로젝트 상태:** 실제 서비스 런칭을 가정해 다듬은 **v1.0.0 포트폴리오 프로젝트**입니다. 상품·주문·계정은 모두 가상이며, 결제는 실제 키 없이 시험 모드로만 동작합니다. 실존 브랜드의 상표·제품명·제품 사진은 쓰지 않았고, 상품 이미지는 직접 모델링한 3D 렌더입니다.
+> **프로젝트 상태:** 실제 서비스 런칭을 가정해 다듬은 **포트폴리오 프로젝트**입니다(지금 버전은 위 배지와 [CHANGELOG.md](CHANGELOG.md)). 상품·주문·계정은 모두 가상이며, 결제는 실제 키 없이 시험 모드로만 동작합니다. 실존 브랜드의 상표·제품명·제품 사진은 쓰지 않았고, 상품 이미지는 직접 모델링한 3D 렌더입니다.
 
 ## 목차
 
@@ -37,17 +37,19 @@
 | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | ![어느 행성이 당신을 부르나요 제목 아래 큰 파란 원반 행성](docs/images/event-intro.png) | ![점선 궤도로 이어진 여섯 행성과 조준선, 왼쪽 위 풀색 점선 리더 수치, 오른쪽 위 큰 02/06 번호, 테일러리온 행성에 올려 뜬 사진·소개 정보 카드](docs/images/event-map.png) |
 
-| 카테고리 할인 목록                                                                                      | 상품 상세                                                                                |
-| ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| ![위에 넥타이 최대 40% 할인 배너, 가운데 할인 상품 카드, 아래 페이지 이동](docs/images/event-deals.png) | ![아이보리 캣아이 선글라스 3D 렌더와 가격, 소재, 장바구니 담기](docs/images/product.png) |
+| 카테고리 할인 목록                                                                                      | 상품 상세                                                                                                  |
+| ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| ![위에 넥타이 최대 40% 할인 배너, 가운데 할인 상품 카드, 아래 페이지 이동](docs/images/event-deals.png) | ![아이보리 캣아이 선글라스 3D 렌더와 가격, 소재, 장바구니 담기, 카메라로 써 보기](docs/images/product.png) |
 
 | 결제                                                                             | 실시간 상담                                                                               |
 | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | ![배송 정보와 결제 수단, 시험 카드 안내가 있는 주문서](docs/images/checkout.png) | ![상담 봇이 결혼식 하객 넥타이를 추천하고 상품 링크를 보여 준다](docs/images/consult.png) |
 
-| 관리 대시보드                                                                                                             |
-| ------------------------------------------------------------------------------------------------------------------------- |
-| ![30일 매출·주문·평균 주문 금액·구매 고객 카드와 일별 매출 선 그래프, 카테고리별 매출 막대 그래프](docs/images/admin.png) |
+| 스타일 추천                                                                                                           | 관리 대시보드                                                                                                             |
+| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| ![예산과 카테고리를 고르는 설문 아래에 추천 결과 8개(목걸이·넥타이·반지 카드와 추천 이유)](docs/images/recommend.png) | ![30일 매출·주문·평균 주문 금액·구매 고객 카드와 일별 매출 선 그래프, 카테고리별 매출 막대 그래프](docs/images/admin.png) |
+
+스크린샷은 `bun run --filter @01/web screenshots`로 다시 찍습니다([docs/development.md](docs/development.md)).
 
 ## 데모 둘러보기
 
@@ -62,7 +64,7 @@
 | 관리      | `/admin`               | `/login`에서 **관리자로 둘러보기**                                                                      |
 
 - 시험 결제: 승인 `4242 4242 4242 4242`, 거절 `4000 0000 0000 0002`, 유효기간은 미래 날짜, CVC는 아무 세 자리. 계좌이체·간편결제는 늘 승인됩니다.
-- 데이터 초기화: 데모는 서버 메모리의 PGlite에 시드(가상 손님 10명, 지난 30일 주문 72건)를 넣고 시작합니다. 서버가 다시 시작되면 처음 상태로 돌아갑니다(화면 위 데모 안내에 적혀 있음).
+- 데모 데이터: 처음 열면 이 브라우저에 시드(데모 계정 2개, 가상 손님 10명, 지난 30일 주문 72건)를 저장합니다. 새로 고쳐도 남고, 화면 위 안내 띠의 **데모 데이터 초기화**를 누르면 처음 상태로 돌아갑니다.
 
 **되는 것**
 
@@ -70,6 +72,8 @@
 - 데모 계정 로그인과 이메일 가입·로그인, 관리자만 보이는 대시보드(Recharts)·주문 상태 변경·상품 판매량. 공개 데모는 브라우저 데모 DB로, 서버 모드(`NEXT_PUBLIC_DEMO=0`)는 Better Auth + PGlite로 같은 화면이 동작합니다.
 - 실시간 상담: 로컬에서 `apps/realtime`을 켜면 Socket.IO 또는 MQTT(Aedes 브로커)로, 공개 데모에서는 브라우저 안 상담 봇으로 같은 규칙의 답을 받습니다.
 - 스타일 추천(자리·스타일·예산·함께 매치), 상품 상세의 "함께 하면 좋은 상품"
+- 선글라스 가상 착용: 선글라스 상품의 **카메라 켜고 써 보기**를 누르면 얼굴의 두 눈 위치를 찾아 그 상품의 선글라스를 씌워 보여 줍니다(영상은 브라우저 안에서만 처리)
+- 상품 카드를 누르면 상품 그림이 상세 화면의 자리로 커지며 이어집니다(화면 전환을 지원하는 브라우저)
 - 한국어·영어 전환(next-intl), 어두운·밝은 화면(next-themes), "동작 줄이기" 설정 존중
 
 **안 되는 것(데모의 한계)**
@@ -92,16 +96,16 @@
 
 ## 기술 스택
 
-| 영역            | 사용                                                                                                                                                         |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 런타임·모노레포 | Bun 1.4, Bun workspaces(`apps/web`, `apps/realtime`, `packages/catalog`, `packages/consult`)                                                                 |
-| 웹              | Next.js 16(App Router), React 19, TypeScript 7, Chakra UI 3, React Hook Form + Zod, Valtio, Recharts, next-intl, next-themes, react-icons                    |
-| 3D              | three.js(절차적 행성 셰이더, 지형 지도, 상품 렌더 스튜디오)                                                                                                  |
-| AI              | TensorFlow.js + BlazeFace(선글라스 가상 착용, 브라우저 안 얼굴 인식)                                                                                         |
-| 인증·DB         | 공개 데모: 브라우저 데모 DB(Valtio + localStorage). 서버 모드: Better Auth(이메일·비밀번호), PGlite + Drizzle ORM                                            |
-| 실시간          | Socket.IO, Aedes(MQTT 브로커), MQTT.js(브라우저 MQTT over WebSocket)                                                                                         |
-| 품질            | Biome(린트·서식, 접근성 규칙), Stylelint(CSS), Husky + lint-staged(커밋 전 검사), Steiger(FSD 구조), Bun test + Testing Library(happy-dom), Playwright + axe |
-| 글꼴            | 쇼핑몰 Chakra Petch(영문)·구름 산스(한글), 관리 Albert Sans(영문)·Wanted Sans(한글), Oxanium(이벤트 HUD)                                                     |
+| 영역            | 사용                                                                                                                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 런타임·모노레포 | Bun 1.4, Bun workspaces(`apps/web`, `apps/realtime`, `packages/catalog`, `packages/consult`)                                                                                             |
+| 웹              | Next.js 16(App Router), React 19.3(`<ViewTransition>`, `useEffectEvent`), TypeScript 7, Chakra UI 3, React Hook Form + Zod, Valtio, Recharts, next-intl, next-themes, react-icons, Lenis |
+| 3D              | three.js(절차적 행성 셰이더, 지형 지도, 상품 렌더 스튜디오)                                                                                                                              |
+| AI              | TensorFlow.js + BlazeFace(선글라스 가상 착용, 브라우저 안 얼굴 인식)                                                                                                                     |
+| 인증·DB         | 공개 데모: 브라우저 데모 DB(Valtio + localStorage). 서버 모드: Better Auth(이메일·비밀번호), PGlite + Drizzle ORM                                                                        |
+| 실시간          | Socket.IO, Aedes(MQTT 브로커), MQTT.js(브라우저 MQTT over WebSocket)                                                                                                                     |
+| 품질            | Biome(린트·서식, 접근성 규칙), Stylelint(CSS), Husky + lint-staged(커밋 전 검사), Steiger(FSD 구조), Bun test + Testing Library(happy-dom), Playwright + axe                             |
+| 글꼴            | 쇼핑몰 Chakra Petch(영문)·구름 산스(한글), 관리 Albert Sans(영문)·Wanted Sans(한글), Oxanium(이벤트 HUD)                                                                                 |
 
 ## 실행 방법
 
@@ -137,6 +141,7 @@ NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 | `bun run coverage`                         | 커버리지 표와 기준 확인                                   |
 | `bun run load:realtime`                    | 실시간 서버 부하 측정(로컬 전용, autocannon)              |
 | `bun run --filter @01/web products:render` | 상품 이미지 48장 다시 렌더                                |
+| `bun run --filter @01/web screenshots`     | README 스크린샷(`docs/images/`) 다시 찍기                 |
 
 ## 품질 검사
 
@@ -152,20 +157,23 @@ NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 
 ## 문서
 
-| 문서                                                                | 내용                                  |
-| ------------------------------------------------------------------- | ------------------------------------- |
-| [docs/development.md](docs/development.md)                          | 개발 안내(구조·데이터·인증·검사 도구) |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)                        | 구성과 설계 원칙                      |
-| [docs/API.md](docs/API.md)                                          | Server Action·Route Handler           |
-| [docs/INTEGRATION.md](docs/INTEGRATION.md)                          | 인증·실시간 상담 연동                 |
-| [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)                      | 토큰·공용 UI·접근성 기준              |
-| [DEPLOYMENT.md](DEPLOYMENT.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md) | 배포·운영                             |
-| [docs/adr/](docs/adr/001-bun-workspaces-next-fsd.md)                | 기술 결정 기록                        |
-| [ROADMAP.md](ROADMAP.md) · [SECURITY.md](SECURITY.md)               | 로드맵·보안 정책                      |
+| 문서                                                                    | 내용                                                  |
+| ----------------------------------------------------------------------- | ----------------------------------------------------- |
+| [docs/development.md](docs/development.md)                              | 개발 안내(구조·데이터·인증·검사 도구)                 |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)                            | 구성과 설계 원칙                                      |
+| [docs/sequence-diagrams.md](docs/sequence-diagrams.md)                  | 인트로·주문·상담·가상 착용·화면 전환·배포의 흐름 그림 |
+| [docs/API.md](docs/API.md)                                              | Server Action·Route Handler                           |
+| [docs/INTEGRATION.md](docs/INTEGRATION.md)                              | 인증·실시간 상담 연동                                 |
+| [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)                          | 토큰·공용 UI·접근성 기준                              |
+| [DEPLOYMENT.md](DEPLOYMENT.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md)     | 배포·운영                                             |
+| [docs/adr/](docs/adr/001-bun-workspaces-next-fsd.md)                    | 기술 결정 기록                                        |
+| [ROADMAP.md](ROADMAP.md) · [SECURITY.md](SECURITY.md)                   | 로드맵·보안 정책                                      |
+| [CHANGELOG.md](CHANGELOG.md) · [docs/references.md](docs/references.md) | 버전 기록 · 디자인 레퍼런스와 상품 조사               |
+| [AGENTS.md](AGENTS.md)                                                  | 에이전트·기여자를 위한 작업 규칙                      |
 
 ## 디자인 레퍼런스
 
-화면 구성·연출·인터랙션·색감은 아래 사이트를 사용 허락을 받고 참고해 직접 구현했습니다. LokAI 메인의 장식 그래픽(SVG 5장)과 글꼴(Space Grotesk·Inter)은 그대로 받아 저장소에 넣었고, 나머지 사이트는 코드·이미지·영상·글꼴 파일을 가져오지 않았습니다.
+화면 구성·연출·인터랙션·색감은 아래 사이트를 사용 허락을 받고 참고해 직접 구현했습니다. LokAI 메인의 장식 그래픽(SVG 5장)만 그대로 받아 저장소에 넣었고, 그 밖의 코드·이미지·영상·글꼴 파일은 가져오지 않았습니다(글꼴은 아래 출처의 OFL 글꼴).
 
 - 인트로: [Jordan Brand Court Zero](https://www.cssdesignawards.com/sites/jordan-brand-court-zero/29021/) 시작 화면(COURT ZERO)
 - 메인: [LokAI](https://lokai.tech/en)
@@ -177,7 +185,7 @@ NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 | 자료                     | 저작자                     | 라이선스                     | 쓰는 곳                                                                                                                                                                                                         |
 | ------------------------ | -------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 01 로고(빨간 원형 "1")   | 아는 디자이너(이름 비공개) | 선물로 받아 사용 허락을 받음 | 원본 `apps/web/scripts/brand/logo-original.jpg` → 흰 바탕·그림자를 걷어 낸 벡터 `public/brand/logo.svg`, `favicon.ico`, `icon.png`, `apple-icon.png`, OG·트위터 이미지(`bun run --filter @01/web brand`로 생성) |
-| Chakra Petch             | Cadson Demak               | SIL Open Font License 1.1    | 쇼핑몰·인트로·메인 영문·숫자 글꼴(라틴 400–700, `apps/web/src/shared/ui/font-files`)                                                                                                                            |     |
+| Chakra Petch             | Cadson Demak               | SIL Open Font License 1.1    | 쇼핑몰·인트로·메인 영문·숫자 글꼴(라틴 400–700, `apps/web/src/shared/ui/font-files`)                                                                                                                            |
 | 메인 장식 그래픽 5장     | LokAI(lokai.tech)          | 사용 허락을 받음             | `apps/web/public/images/elements/element-{4,5,6,7,9}.svg`, 메인 히어로·가로 스크롤 장식                                                                                                                         |
 | Oxanium                  | Severin Meyer              | SIL Open Font License 1.1    | 이벤트 행성 지도 HUD 글꼴                                                                                                                                                                                       |
 | 구름 산스                | 구름(goorm)                | SIL Open Font License 1.1    | 쇼핑몰·인트로·메인 한글 글꼴(눈누 웹폰트 파일)                                                                                                                                                                  |

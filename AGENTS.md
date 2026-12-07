@@ -11,7 +11,7 @@
 
 ## 2. 기술 스택과 구조
 
-- Bun 1.4 workspaces: `apps/web`(Next.js 16, React 19.3, Chakra UI 3, React Hook Form, Valtio, Recharts, next-intl, next-themes, react-icons, three.js, TensorFlow.js(BlazeFace, 선글라스 가상 착용), Better Auth, PGlite + Drizzle), `apps/realtime`(Socket.IO + Aedes MQTT 브로커), `packages/catalog`(상품·가격·추천), `packages/consult`(상담 스키마·봇 규칙). TypeScript 7.
+- Bun 1.4 workspaces: `apps/web`(Next.js 16, React 19.3, Chakra UI 3, React Hook Form, Valtio, next-intl, next-themes, react-icons, three.js, TensorFlow.js(BlazeFace, 선글라스 가상 착용), Better Auth, PGlite + Drizzle), `apps/realtime`(Socket.IO + Aedes MQTT 브로커), `packages/catalog`(상품·가격·추천), `packages/consult`(상담 스키마·봇 규칙). TypeScript 7.
 - 클라이언트 상태는 Valtio입니다. 장바구니(`entities/cart/model/store.ts`)와 공개 데모의 브라우저 데모 DB(`shared/demo/store.ts`, 키 `01-demo-db`·`01-demo-session`), 찜·최근 본 상품(`features/wishlist`·`_pages/product/model/recent.ts`, 키 `01-wishlist`·`01-recent`, `shared/lib/storage`의 `createSlugListStore`)이 `proxy` 스토어이고 `useCart()`·`useDemoDb()`(`useSnapshot`)로 읽습니다. 저장 키 `01-cart`·형식을 유지하며, 서버에서는 값을 바꾸지 않고 마운트 뒤에만 저장값을 읽습니다. 새 상태도 클라이언트 전용으로만 둡니다.
 - 웹은 Feature-Sliced Design입니다. 층 순서 `_app → _pages → widgets → features → entities → shared`, 슬라이스 밖에서는 공개 API(`index.ts`, 서버 전용은 `index.server.ts`)로만 가져옵니다. Steiger가 검사합니다.
 - `src/app/`의 라우트 파일은 `_pages`를 다시 내보내기만 합니다. 한 화면에서만 쓰는 UI·Server Action·모델은 그 페이지 슬라이스에 두고, 두 곳 이상에서 쓰면 `widgets`·`features`로 올립니다.

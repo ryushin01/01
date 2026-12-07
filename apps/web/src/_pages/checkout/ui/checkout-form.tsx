@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * 주문서 폼: 배송 정보 → 결제 수단 → 동의 → 결제 버튼.
+ * 주문서 폼: 배송 정보 → 결제 수단 → 쿠폰 → 동의 → 결제 버튼.
  * React Hook Form이 입력값·오류·제출 횟수를 관리하고, zod 스키마(checkoutFormSchema)가 규칙을 검사한다.
  */
 import { Box, Button, chakra, Field, Fieldset, HStack, Input, Stack, Text } from "@chakra-ui/react";
@@ -10,10 +10,11 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { type FieldPath, useForm } from "react-hook-form";
-import { cartActions, cartTotals, useCart } from "@/entities/cart";
+import { cartActions, useCart } from "@/entities/cart";
 import { PAYMENT_METHODS } from "@/entities/order";
 import { formatKrw } from "@/entities/product";
 import { placeOrder } from "../api/place-order";
+import { orderAmounts } from "../model/coupon";
 import { type CheckoutForm as CheckoutValues, checkoutFormSchema } from "../model/schema";
 
 // 스키마가 오류 메시지 자리에 적어 둔 키. 번역 파일(checkout.errors.*)에 있는 키만 문구로 바꾼다.
@@ -53,7 +54,24 @@ export function CheckoutForm({ defaultName }: { defaultName: string }) {
   const router = useRouter();
   // 장바구니와 금액(브라우저 저장소). 결제 버튼에 금액을 보여 주는 데 쓴다. 실제 결제 금액은 서버가 다시 계산한다.
   const lines = useCart();
-  const totals = cartTotals(lines);
+  // 쿠폰: 입력 중인 글자, 적용한 코드, 적용하지 못한 사유
+  const [couponInput, setCouponInput] = useState("");
+  const [couponCode, setCouponCode] = useState("");
+  const [couponError, setCouponError] = useState<"unknown" | "minimum" | null>(null);
+  // 적용한 쿠폰까지 반영한 금액. 쿠폰을 쓸 수 없게 됐으면(다른 탭에서 장바구니를 바꾼 경우 등) 쿠폰 없는 금액이다.
+  const { amounts: totals } = orderAmounts(lines, couponCode);
+
+  // "적용" 버튼(또는 쿠폰 칸에서 Enter): 지금 장바구니로 쿠폰을 확인해 보고, 되면 적용한다.
+  const applyCoupon = () => {
+    const result = orderAmounts(lines, couponInput);
+    if (result.ok) {
+      setCouponCode(result.amounts.coupon?.code ?? "");
+      setCouponError(null);
+    } else {
+      setCouponCode("");
+      setCouponError(result.reason);
+    }
+  };
   // 서버가 돌려준 오류(결제 거절 등)와 결제 진행 중 여부
   const [serverError, setServerError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -93,7 +111,7 @@ export function CheckoutForm({ defaultName }: { defaultName: string }) {
   const onSubmit = handleSubmit((form) => {
     setServerError(null);
     startTransition(async () => {
-      const result = await placeOrder({ form, lines });
+      const result = await placeOrder({ form, lines, coupon: couponCode || undefined });
       // 성공: 장바구니를 비우고 주문 상세로. `?paid=1`은 "방금 결제했다"는 표시라 상세 화면이 완료 안내를 보여 준다.
       if (result.ok) {
         cartActions.clear();
@@ -105,6 +123,7 @@ export function CheckoutForm({ defaultName }: { defaultName: string }) {
       else if (result.error === "declined") setServerError(t("declined"));
       else if (result.error === "empty") setServerError(t("emptyCart"));
       else if (result.error === "stock") setServerError(t("outOfStock"));
+      else if (result.error === "coupon") setServerError(t("coupon.errors.unknown"));
       else setServerError(t("errorSummary", { count: 1 }));
     });
   });
@@ -229,6 +248,63 @@ export function CheckoutForm({ defaultName }: { defaultName: string }) {
             </HStack>
           </Stack>
         ) : null}
+      </Fieldset.Root>
+
+      {/* 쿠폰: 주문서 검사(React Hook Form)와 따로 둔다. 쿠폰이 없어도 주문할 수 있다. */}
+      <Fieldset.Root>
+        <Fieldset.Legend fontSize="lg" fontWeight="700" mb="3">
+          {t("coupon.title")}
+        </Fieldset.Legend>
+        <Field.Root invalid={couponError !== null}>
+          <Field.Label>{t("coupon.code")}</Field.Label>
+          <HStack gap="3" align="start">
+            <Input
+              value={couponInput}
+              maxLength={20}
+              autoComplete="off"
+              autoCapitalize="characters"
+              onChange={(event) => setCouponInput(event.target.value)}
+              // 쿠폰 칸의 Enter는 주문서 제출이 아니라 쿠폰 적용이다.
+              onKeyDown={(event) => {
+                if (event.key !== "Enter") return;
+                event.preventDefault();
+                applyCoupon();
+              }}
+            />
+            <Button type="button" variant="outline" minH="11" onClick={applyCoupon}>
+              {t("coupon.apply")}
+            </Button>
+          </HStack>
+          <Field.HelperText>{t("coupon.hint")}</Field.HelperText>
+          <Field.ErrorText>
+            {couponError ? t(`coupon.errors.${couponError}`) : null}
+          </Field.ErrorText>
+        </Field.Root>
+        {/* 적용 결과는 화면 전환 없이 바뀌므로 role="status"로 알린다. */}
+        <HStack role="status" mt="3" gap="3" minH="11">
+          {totals.coupon ? (
+            <>
+              <Text fontWeight="600">
+                {t("coupon.applied", {
+                  code: totals.coupon.code,
+                  amount: formatKrw(totals.coupon.discount, locale),
+                })}
+              </Text>
+              <Button
+                type="button"
+                size="sm"
+                minH="11"
+                variant="ghost"
+                onClick={() => {
+                  setCouponCode("");
+                  setCouponInput("");
+                }}
+              >
+                {t("coupon.remove")}
+              </Button>
+            </>
+          ) : null}
+        </HStack>
       </Fieldset.Root>
 
       {/* 동의 체크박스는 Chakra Field가 아닌 네이티브 input이라 aria-invalid·aria-describedby를 직접 잇는다. */}

@@ -45,7 +45,7 @@ packages/
 - DB는 PGlite(프로세스 안 Postgres) + Drizzle ORM입니다. 표는 Better Auth 기본 표, `orders`·`order_items`·`payments`, 관리자가 고친 재고 `product_stock`입니다(상품 자체는 코드에 있음). 스키마는 `shared/db/schema.ts`, 바꾸면 `bun run --filter @01/web db:generate`로 마이그레이션 SQL(`drizzle/`)과 번들용 모듈(`migrations.gen.ts`)을 함께 만듭니다.
 - 데모 모드(`NEXT_PUBLIC_DEMO`가 비었거나 `1`, `.env` 없이 받아서 실행하면 이 모드): 서버 없이 정적으로 내보내고, 계정·세션·주문은 브라우저 데모 DB(`shared/demo`, localStorage `01-demo-db`·`01-demo-session`)에 둡니다. 처음 열면 시드(`shared/demo/seed.ts`: 데모 계정 2개, 가상 손님 10명, 지난 30일 주문 72건, 같은 시드라 매번 같은 값)를 저장하고, 안내 띠의 "데모 데이터 초기화"로 되돌립니다. 데모/서버 분기는 [ARCHITECTURE.md](ARCHITECTURE.md)의 "데모/서버 분기".
 - 데모가 아닐 때(`NEXT_PUBLIC_DEMO=0`): `PGLITE_DATA_DIR`(기본 `.pglite`)에 저장하고 시드를 넣지 않습니다. `ADMIN_EMAILS`에 적은 이메일로 가입하면 관리자가 됩니다.
-- 상품은 코드(`packages/catalog`)에 있습니다. 주문 품목은 당시 가격을 함께 저장합니다. 금액은 서버(`placeOrder`)가 상품 목록으로 다시 계산하며 브라우저가 보낸 금액은 쓰지 않습니다.
+- 상품은 코드(`packages/catalog`)에 있습니다. 주문 품목은 당시 가격을 함께 저장합니다. 금액은 서버(`placeOrder`)가 상품 목록과 쿠폰 규칙(`_pages/checkout/model/coupon.ts`)으로 다시 계산하며 브라우저가 보낸 금액은 쓰지 않습니다.
 
 ## 인증
 

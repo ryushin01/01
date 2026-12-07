@@ -57,7 +57,7 @@ sequenceDiagram
         Action-->>Form: { ok: false, error: "auth" }
         Form->>손님: /login?next=/checkout 으로 이동
     end
-    Action->>Action: 입력 재검사 + 상품 목록으로 금액 재계산(cartTotals)
+    Action->>Action: 입력 재검사 + 상품 목록으로 금액 재계산(orderAmounts: 장바구니 + 쿠폰)
     Action->>DB: product_stock(관리자가 고친 재고) 읽기
     alt 재고보다 많이 담음(shortOfStock)
         Action-->>Form: { ok: false, error: "stock" }

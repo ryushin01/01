@@ -38,7 +38,7 @@ packages/catalog: 상품 48개·가격·추천(웹과 실시간 서버가 같은
 흐름 그림은 [sequence-diagrams.md](sequence-diagrams.md)의 "주문"에 있습니다.
 
 1. 장바구니(브라우저 저장) → 결제 폼(React Hook Form + zod) → `placeOrder`
-2. 서버 모드: Server Action이 세션 확인 → 입력 재검증 → 금액 재계산 → 시험 결제 대행(`PaymentGateway`) → 승인되면 주문·품목·결제를 한 트랜잭션으로 저장
+2. 서버 모드: Server Action이 세션 확인 → 입력 재검증 → 금액 재계산(쿠폰 포함, `_pages/checkout/model/coupon.ts`의 `orderAmounts`) → 시험 결제 대행(`PaymentGateway`) → 승인되면 주문·품목·결제를 한 트랜잭션으로 저장
 3. 공개 데모: `place-order.demo.ts`가 같은 순서(데모 세션 확인 → 재검증 → 상품 목록으로 금액 재계산 → 시험 결제)로 브라우저 데모 DB에 저장합니다. 주문 상세(`/orders/<번호>`)는 미리 만든 한 화면(`/orders/_`)이 받아(`_redirects`) 주소에서 번호를 읽습니다.
 
 ## 오프라인·데모 설계

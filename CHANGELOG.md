@@ -2,6 +2,15 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.12.0 - 2026-12-08
+
+### 추가
+
+- 쿠폰: 결제 화면의 "쿠폰" 칸에 코드를 넣고 "적용"(또는 Enter)하면 할인 금액이 `role="status"`로 보이고 결제 버튼 금액이 줄어듦. 쓸 수 없는 코드·최소 금액 미달은 칸에 오류(`aria-invalid`)로 알림. 쿠폰 칸의 Enter는 주문서를 제출하지 않음
+- 데모 쿠폰 두 가지(`_pages/checkout/model/coupon.ts`): WELCOME10(상품 10만 원 이상 10%, 100원 아래 버림, 최대 5만 원) · ZERO01(상품 5만 원 이상 1만 원). 쿠폰은 상품 할인가 합계에 걸고, 배송비는 쿠폰 전 금액으로 정함
+- 서버 액션 `placeOrder`와 공개 데모의 `place-order.demo.ts`가 같은 함수(`orderAmounts`)로 쿠폰까지 다시 계산하고, 쓸 수 없는 쿠폰이면 결제하지 않음(새 오류 `coupon`). 쿠폰 할인은 주문의 `discount`에 더해 저장(DB 스키마 변경 없음)
+- 테스트: 쿠폰 계산 단위 테스트, 데모 액션(쓸 수 없는 쿠폰 거절, 금액 반영), 구매 흐름 E2E에 쿠폰 단계
+
 ## 1.11.0 - 2026-12-08
 
 ### 추가

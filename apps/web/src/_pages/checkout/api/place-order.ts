@@ -7,10 +7,10 @@
  * 2) 결제가 승인된 뒤에만 주문을 남긴다. 주문·품목·결제는 한 트랜잭션으로 묶어 일부만 저장되는 일이 없게 한다.
  */
 import { findProduct, salePrice } from "@01/catalog";
-import { cartTotals } from "@/entities/cart";
 import { stockOverrides } from "@/entities/product/index.server";
 import { currentUser } from "@/shared/auth/index.server";
 import { getDb, schema } from "@/shared/db";
+import { orderAmounts } from "../model/coupon";
 import { mockGateway } from "../model/payment";
 import { digitsOnly, newOrderId, type PlaceOrderResult, placeOrderSchema } from "../model/schema";
 import { shortOfStock, stockFinder } from "../model/stock";
@@ -22,9 +22,11 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   // 2) 입력 검사(폼 값 + 장바구니 줄). 화면에서 이미 검사했어도 서버에서 한 번 더 한다.
   const parsed = placeOrderSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid" };
-  const { form, lines } = parsed.data;
-  // 3) 금액 재계산. 장바구니가 비었으면(모르는 상품뿐이면) 거절
-  const totals = cartTotals(lines);
+  const { form, lines, coupon } = parsed.data;
+  // 3) 금액 재계산(쿠폰 포함). 장바구니가 비었으면(모르는 상품뿐이면) 거절
+  const priced = orderAmounts(lines, coupon);
+  if (!priced.ok) return { ok: false, error: "coupon" };
+  const totals = priced.amounts;
   if (totals.count === 0) return { ok: false, error: "empty" };
   // 재고보다 많이 담았으면 결제를 시도하기 전에 막는다(화면의 품절 표시는 믿지 않는다).
   // 관리자가 고친 재고(DB)가 있으면 그 값으로 본다.

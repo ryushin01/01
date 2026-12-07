@@ -58,6 +58,11 @@ sequenceDiagram
         Form->>손님: /login?next=/checkout 으로 이동
     end
     Action->>Action: 입력 재검사 + 상품 목록으로 금액 재계산(cartTotals)
+    Action->>DB: product_stock(관리자가 고친 재고) 읽기
+    alt 재고보다 많이 담음(shortOfStock)
+        Action-->>Form: { ok: false, error: "stock" }
+        Form->>손님: role="alert"로 재고 부족 안내
+    end
     Action->>Pay: charge(금액, 수단, 카드 번호)
     alt 거절(4000 0000 0000 0002)
         Action->>DB: payments에 거절 기록
@@ -83,13 +88,39 @@ sequenceDiagram
     손님->>Form: 주문서 작성, 결제하기
     Form->>Demo: { form, lines }
     Demo->>Store: demoSessionUser()
-    Demo->>Demo: 입력 재검사 + 금액 재계산 + 시험 결제(서버 모드와 같은 순서)
+    Demo->>Demo: 입력 재검사 + 금액 재계산 + 재고 확인(데모 DB의 stock) + 시험 결제(서버 모드와 같은 순서)
     Demo->>Store: addOrder(주문·품목·결제) → 즉시 localStorage에 저장
     Demo-->>Form: { ok: true, orderId }
     Form->>Pages: /orders/ord-…?paid=1 요청
     Pages-->>Form: _redirects 규칙으로 /orders/_ 화면(200)
     Form->>Store: 주소에서 주문 번호를 읽어 주문 조회
     Form-->>손님: 주문 상세 + 결제 완료 안내
+```
+
+### 주문 뒤: 취소·교환 반품 신청
+
+손님은 주문 상세에서 보내기 전(결제 완료·상품 준비 중)이면 취소하고, 배송 완료 뒤에는 교환·반품을 신청합니다. 화면과 주문을 바꾸는 쪽이 같은 규칙(`_pages/order-detail/model/change.ts`의 `allowedChange`)을 씁니다. 공개 데모는 같은 이름의 `request-change.demo.ts`가 데모 DB를 고칩니다.
+
+```mermaid
+sequenceDiagram
+    actor 손님
+    participant View as OrderActions(주문 상세)
+    participant Action as requestOrderChange(Server Action)
+    participant DB as PGlite(Drizzle)
+    손님->>View: 주문 취소(또는 교환·반품 신청)
+    View-->>손님: 한 번 더 묻기(취소하기 / 그대로 두기)
+    손님->>View: 취소하기
+    View->>Action: (주문 번호, "cancel" | "return")
+    Action->>Action: 로그인 → 입력 확인 → 내 주문인지 → allowedChange(지금 상태)
+    alt 할 수 없는 변경(그 사이 상태가 바뀜 등)
+        Action-->>View: { ok: false }
+        View-->>손님: role="alert" 안내
+    else 할 수 있음
+        Action->>DB: status = cancelled | returning (지금 상태일 때만)
+        Action-->>View: { ok: true }
+        View->>View: router.refresh()(서버 모드만)
+        View-->>손님: role="status" 안내, 새 상태 표시
+    end
 ```
 
 ## 3. 상담: 연결과 대체 경로

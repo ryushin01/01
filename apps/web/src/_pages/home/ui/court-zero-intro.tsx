@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import styles from "./court-zero.module.css";
 
 export const INTRO_STORAGE_KEY = "zero1-intro";
@@ -38,7 +38,8 @@ export function CourtZeroIntro({ label, start, skip, about }: Props) {
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const overlayRef = useRef<HTMLDivElement>(null);
 
-  const finish = useCallback(() => {
+  // 인트로를 끝낸다: 타이머를 멈추고, 스크롤·본문을 풀고, "봤음"을 적고, 메인에 알린다.
+  const finish = () => {
     for (const timer of timers.current) clearTimeout(timer);
     timers.current = [];
     const html = document.documentElement;
@@ -52,12 +53,18 @@ export function CourtZeroIntro({ label, start, skip, about }: Props) {
     html.setAttribute("data-intro", "done");
     setActive(false);
     window.dispatchEvent(new Event(INTRO_DONE_EVENT));
-  }, []);
+  };
 
-  const beginExit = useCallback(() => {
+  // 조각이 흩어지는 연출을 시작하고, 연출이 끝나면 finish로 마무리한다.
+  const beginExit = () => {
     setExiting(true);
     timers.current.push(setTimeout(finish, EXIT_MS));
-  }, [finish]);
+  };
+
+  // 이펙트 안(타이머·키보드 리스너)에서 부를 창구. useEffectEvent로 감싸면 이펙트의 의존성 배열에
+  // 넣지 않아도 늘 최신 함수가 불린다(예전에는 useCallback으로 함수를 고정해 의존성에 넣었다).
+  const onAutoExit = useEffectEvent(beginExit);
+  const onEscape = useEffectEvent(finish);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -71,19 +78,23 @@ export function CourtZeroIntro({ label, start, skip, about }: Props) {
     html.style.overflow = "hidden";
     document.querySelector("[data-home-page]")?.setAttribute("inert", "");
     overlayRef.current?.focus({ preventScroll: true });
-    timers.current.push(setTimeout(beginExit, AUTO_EXIT_MS));
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") finish();
-    };
-    document.addEventListener("keydown", onKey);
+    timers.current.push(setTimeout(onAutoExit, AUTO_EXIT_MS));
+    const listeners = new AbortController();
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === "Escape") onEscape();
+      },
+      { signal: listeners.signal },
+    );
     return () => {
-      document.removeEventListener("keydown", onKey);
+      listeners.abort();
       for (const timer of timers.current) clearTimeout(timer);
       timers.current = [];
       html.style.overflow = "";
       document.querySelector("[data-home-page]")?.removeAttribute("inert");
     };
-  }, [beginExit, finish]);
+  }, []);
 
   const goAbout = () => {
     finish();

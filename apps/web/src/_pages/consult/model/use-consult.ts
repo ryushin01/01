@@ -1,7 +1,7 @@
 "use client";
 
 import type { ChatMessage, ConsultLocale } from "@01/consult";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   type ConsultTransport,
   createLocalTransport,
@@ -44,9 +44,13 @@ export function useConsult(
   const [state, setState] = useState<ConnectionState>({ phase: "connecting", requested });
   const transport = useRef<ConsultTransport | null>(null);
   const session = useRef<string>("");
-  // 언어가 바뀌어도 다시 연결하지 않도록 데모 대화 재료는 ref로 읽는다.
-  const demo = useRef({ locale, question: demoQuestion });
-  demo.current = { locale, question: demoQuestion };
+  // 브라우저 안 봇으로 답할 때 대화가 비어 있으면 데모 대화를 먼저 보여 준다(빈 화면 대신).
+  // Effect Event라 연결 이펙트의 의존성에 넣지 않아도 그 순간의 언어·질문을 읽는다(언어가 바뀌어도 다시 연결하지 않는다).
+  const showDemo = useEffectEvent(() => {
+    setMessages((list) =>
+      list.length ? list : demoConversation(session.current, locale, demoQuestion),
+    );
+  });
 
   useEffect(() => {
     if (!session.current) session.current = sessionId();
@@ -61,15 +65,6 @@ export function useConsult(
       onTyping: (value) => {
         if (!cancelled) setTyping(value);
       },
-    };
-    // 브라우저 안 봇으로 답할 때 대화가 비어 있으면 데모 대화를 먼저 보여 준다(빈 화면 대신).
-    const showDemo = () => {
-      if (cancelled) return;
-      setMessages((list) =>
-        list.length
-          ? list
-          : demoConversation(session.current, demo.current.locale, demo.current.question),
-      );
     };
     const target: ConsultTransport =
       requested === "socket" && urls.socket
@@ -100,14 +95,11 @@ export function useConsult(
     };
   }, [requested, urls.socket, urls.mqtt]);
 
-  const send = useCallback(
-    (text: string) => {
-      const trimmed = text.trim();
-      if (!trimmed || !transport.current) return;
-      transport.current.send({ sessionId: session.current, text: trimmed.slice(0, 500), locale });
-    },
-    [locale],
-  );
+  const send = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed || !transport.current) return;
+    transport.current.send({ sessionId: session.current, text: trimmed.slice(0, 500), locale });
+  };
 
   return { messages, typing, state, send };
 }

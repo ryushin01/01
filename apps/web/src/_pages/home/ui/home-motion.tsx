@@ -40,6 +40,10 @@ export function HomeMotion() {
     const measures: (() => void)[] = [];
     let cancelled = false;
     let heroPlayed = false;
+    // 이 화면에서 건 리스너는 모두 이 신호에 묶는다. 떠날 때 abort() 한 번이면 전부 떼어진다.
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    cleanups.push(() => listeners.abort());
 
     // ── 부드러운 스크롤 ──
     if (!reduced) {
@@ -130,8 +134,7 @@ export function HomeMotion() {
       if (chat)
         play(chat, rise, settled, { duration: 1000, delay: delay + 1200, easing: EASE.power4 });
     };
-    window.addEventListener(INTRO_DONE_EVENT, startHero);
-    cleanups.push(() => window.removeEventListener(INTRO_DONE_EVENT, startHero));
+    window.addEventListener(INTRO_DONE_EVENT, startHero, { signal });
 
     // ── 가로 스크롤 ──
     const hscroll = root.querySelector<HTMLElement>("[data-hscroll]");
@@ -232,11 +235,8 @@ export function HomeMotion() {
           });
           if (!frame) frame = requestAnimationFrame(step);
         };
-        hscroll.addEventListener("mousemove", onMove);
-        cleanups.push(() => {
-          hscroll.removeEventListener("mousemove", onMove);
-          cancelAnimationFrame(frame);
-        });
+        hscroll.addEventListener("mousemove", onMove, { signal });
+        cleanups.push(() => cancelAnimationFrame(frame));
       }
 
       // 한 문장 강조 구역이 올라오면 고정된 가로 스크롤 장면을 숨긴다
@@ -380,12 +380,8 @@ export function HomeMotion() {
       for (const run of measures) run();
       tick();
     }
-    window.addEventListener("scroll", tick, { passive: true });
-    window.addEventListener("resize", measure);
-    cleanups.push(() => {
-      window.removeEventListener("scroll", tick);
-      window.removeEventListener("resize", measure);
-    });
+    window.addEventListener("scroll", tick, { passive: true, signal });
+    window.addEventListener("resize", measure, { signal });
     measure();
     if (html.getAttribute("data-intro") === "done") startHero();
 

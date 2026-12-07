@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useReducedMotion } from "@/shared/lib";
 import styles from "./hero-chat.module.css";
 
 export interface ChatScenario {
@@ -51,14 +52,16 @@ function stepsOf(scenario: ChatScenario): Step[] {
 function Typed({ text, instant, onDone }: { text: string; instant: boolean; onDone?: () => void }) {
   const words = text.split(" ");
   const [count, setCount] = useState(instant ? words.length : 0);
+  // 부모가 렌더마다 새 함수를 넘겨도 이펙트가 다시 돌지 않도록 "끝났다" 알림은 Effect Event로 부른다.
+  const notifyDone = useEffectEvent(() => onDone?.());
   useEffect(() => {
     if (count >= words.length) {
-      onDone?.();
+      notifyDone();
       return;
     }
     const timer = setTimeout(() => setCount((n) => Math.min(n + 2, words.length)), 30);
     return () => clearTimeout(timer);
-  }, [count, words.length, onDone]);
+  }, [count, words.length]);
   return <>{words.slice(0, count).join(" ")}</>;
 }
 
@@ -70,10 +73,13 @@ function AiMessage({
   instant: boolean;
 }) {
   const [done, setDone] = useState(instant);
-  const onDone = useCallback(() => setDone(true), []);
   return (
     <div className={`${styles.msg} ${styles.msgAi}`}>
-      <Typed text={message.text} instant={instant} onDone={message.file ? onDone : undefined} />
+      <Typed
+        text={message.text}
+        instant={instant}
+        onDone={message.file ? () => setDone(true) : undefined}
+      />
       {done && message.file ? (
         <div className={styles.artifactWrap}>
           <div className={styles.artifact}>
@@ -108,7 +114,8 @@ function Conversation({
   const [index, setIndex] = useState(0);
   const nextId = useRef(0);
   const scenario = scenarios[reduced ? 0 : index] ?? scenarios[0];
-  const steps = scenario ? stepsOf(scenario) : [];
+  // 장면이 바뀔 때만 단계를 다시 만든다. 렌더마다 새 배열이면 아래 이펙트가 매번 타이머를 다시 건다.
+  const steps = useMemo(() => (scenario ? stepsOf(scenario) : []), [scenario]);
 
   useEffect(() => {
     if (reduced || steps.length === 0) return;
@@ -212,16 +219,6 @@ function RotatingHint({ hints }: { hints: string[] }) {
 }
 
 type Dir = "t" | "r" | "b" | "l" | "tl" | "tr" | "bl" | "br";
-interface ResizeState {
-  active: boolean;
-  sx: number;
-  sy: number;
-  ow: number;
-  oh: number;
-  ox: number;
-  oy: number;
-  dir: Dir;
-}
 const DIRS: readonly string[] = ["t", "r", "b", "l", "tl", "tr", "bl", "br"];
 function isDir(value: string | undefined): value is Dir {
   return value !== undefined && DIRS.includes(value);
@@ -237,160 +234,135 @@ const HANDLES: { dir: Dir; className: string }[] = [
   { dir: "br", className: styles.rzBr ?? "" },
 ];
 
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
+
 /**
- * 히어로 왼쪽 아래의 상담 창. 끌어서 옮기고 모서리로 크기를 바꿀 수 있다(장식이라 보조기기에는 숨긴다).
+ * 창을 끌어 옮기고 모서리로 크기를 바꾸게 한다. ref 콜백으로 쓰며(`<div ref={makeMovable}>`),
+ * 돌려준 함수는 창이 화면에서 떼어질 때 React가 불러 리스너를 정리한다(React 19의 ref 정리 함수).
+ * 위치·크기는 화면을 다시 그릴 필요가 없는 값이라 state나 useRef 대신 이 함수 안의 변수로 둔다.
  * 이동 범위는 히어로 격자(좌우 2.5rem, 위 6rem, 아래 3rem 안쪽)로 묶는다.
  */
-export function HeroChat({ scenarios, tab, hints, placeholder }: Props) {
-  const innerRef = useRef<HTMLDivElement>(null);
-  const offset = useRef({ x: 0, y: 0 });
-  const size = useRef<{ w: number; h: number } | null>(null);
-  const resized = useRef(false);
-  const drag = useRef({ active: false, sx: 0, sy: 0 });
-  const resize = useRef<ResizeState>({
-    active: false,
-    sx: 0,
-    sy: 0,
-    ow: 0,
-    oh: 0,
-    ox: 0,
-    oy: 0,
-    dir: "t",
-  });
-  const [reduced, setReduced] = useState(false);
+function makeMovable(element: HTMLDivElement): () => void {
+  /** 처음 자리에서 옮겨진 거리(px) */
+  const offset = { x: 0, y: 0 };
+  /** 창 크기. 처음 누를 때 잰다 */
+  let size: { w: number; h: number } | null = null;
+  /** 크기를 한 번이라도 바꿨는지(바꾸기 전에는 CSS가 정한 크기를 그대로 둔다) */
+  let resized = false;
+  /** 끌기: 누른 지점에서 창 위치를 뺀 값 */
+  let drag: { sx: number; sy: number } | null = null;
+  /** 크기 조절: 누른 지점, 그때의 크기(ow·oh)와 위치(ox·oy), 잡은 방향 */
+  let resize: {
+    sx: number;
+    sy: number;
+    ow: number;
+    oh: number;
+    ox: number;
+    oy: number;
+    dir: Dir;
+  } | null = null;
 
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(query.matches);
-    const onChange = () => setReduced(query.matches);
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
-  }, []);
-
-  const measure = useCallback(() => {
-    const element = innerRef.current;
-    if (!size.current && element) {
-      const rect = element.getBoundingClientRect();
-      size.current = { w: rect.width, h: rect.height };
+  const apply = () => {
+    element.style.transform = `translate(${offset.x}px, ${offset.y}px)`;
+    if (resized && size) {
+      element.style.width = `${size.w}px`;
+      element.style.height = `${size.h}px`;
     }
-  }, []);
-
-  const apply = useCallback(() => {
-    const element = innerRef.current;
-    if (!element) return;
-    element.style.transform = `translate(${offset.current.x}px, ${offset.current.y}px)`;
-    if (resized.current && size.current) {
-      element.style.width = `${size.current.w}px`;
-      element.style.height = `${size.current.h}px`;
-    }
-  }, []);
-
-  useEffect(() => {
-    const onMove = (event: PointerEvent) => {
-      const element = innerRef.current;
-      const grid = element?.closest("[data-hero-grid]");
-      const dims = size.current;
-      if (!element || !grid || !dims) return;
-      const bounds = grid.getBoundingClientRect();
-      const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-      const rect = element.getBoundingClientRect();
-      const baseLeft = rect.left - offset.current.x;
-      const baseTop = rect.top - offset.current.y;
-      if (drag.current.active) {
-        const x = event.clientX - drag.current.sx;
-        const y = event.clientY - drag.current.sy;
-        const minX = bounds.left + 2.5 * rem - baseLeft;
-        const maxX = bounds.right - 2.5 * rem - baseLeft - dims.w;
-        const minY = bounds.top + 6 * rem - baseTop;
-        const maxY = bounds.bottom - 3 * rem - baseTop - dims.h;
-        offset.current.x = Math.max(minX, Math.min(maxX, x));
-        offset.current.y = Math.max(minY, Math.min(maxY, y));
-        apply();
-      }
-      if (resize.current.active) {
-        const dx = event.clientX - resize.current.sx;
-        const dy = event.clientY - resize.current.sy;
-        const { dir, ow, oh, ox, oy } = resize.current;
-        let maxW = MAX;
-        let maxH = MAX;
-        const rightLimit = bounds.right - 2.5 * rem;
-        const leftLimit = bounds.left + 2.5 * rem;
-        const topLimit = bounds.top + 6 * rem;
-        const bottomLimit = bounds.bottom - 3 * rem;
-        if (dir.includes("r")) maxW = Math.min(MAX, rightLimit - (baseLeft + offset.current.x));
-        if (dir.includes("l")) maxW = Math.min(MAX, baseLeft + ox + ow - leftLimit);
-        if (dir.includes("b")) maxH = Math.min(MAX, bottomLimit - (baseTop + offset.current.y));
-        if (dir.includes("t")) maxH = Math.min(MAX, baseTop + oy + oh - topLimit);
-        if (dir.includes("r")) dims.w = Math.max(MIN_W, Math.min(maxW, ow + dx));
-        if (dir.includes("l")) {
-          const next = Math.max(MIN_W, Math.min(maxW, ow - dx));
-          offset.current.x = ox + (ow - next);
-          dims.w = next;
-        }
-        if (dir.includes("b")) dims.h = Math.max(MIN_H, Math.min(maxH, oh + dy));
-        if (dir.includes("t")) {
-          const next = Math.max(MIN_H, Math.min(maxH, oh - dy));
-          offset.current.y = oy + (oh - next);
-          dims.h = next;
-        }
-        apply();
-      }
-    };
-    const onUp = () => {
-      drag.current.active = false;
-      resize.current.active = false;
-    };
-    document.addEventListener("pointermove", onMove);
-    document.addEventListener("pointerup", onUp);
-    document.addEventListener("pointercancel", onUp);
-    return () => {
-      document.removeEventListener("pointermove", onMove);
-      document.removeEventListener("pointerup", onUp);
-      document.removeEventListener("pointercancel", onUp);
-    };
-  }, [apply]);
+  };
 
   // 포인터 시작은 창 하나에 위임한다(머리줄이면 끌기, 손잡이면 크기 조절).
-  useEffect(() => {
-    const element = innerRef.current;
-    if (!element) return;
-    const onDown = (event: PointerEvent) => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      measure();
-      const handle = target.closest("[data-rz]");
-      if (handle instanceof HTMLElement && isDir(handle.dataset.rz)) {
-        event.stopPropagation();
-        const dims = size.current;
-        if (!dims) return;
-        resized.current = true;
-        resize.current = {
-          active: true,
-          sx: event.clientX,
-          sy: event.clientY,
-          ow: dims.w,
-          oh: dims.h,
-          ox: offset.current.x,
-          oy: offset.current.y,
-          dir: handle.dataset.rz,
-        };
-        return;
+  const onDown = (event: PointerEvent) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (!size) {
+      const rect = element.getBoundingClientRect();
+      size = { w: rect.width, h: rect.height };
+    }
+    const handle = target.closest("[data-rz]");
+    if (handle instanceof HTMLElement && isDir(handle.dataset.rz)) {
+      event.stopPropagation();
+      resized = true;
+      resize = {
+        sx: event.clientX,
+        sy: event.clientY,
+        ow: size.w,
+        oh: size.h,
+        ox: offset.x,
+        oy: offset.y,
+        dir: handle.dataset.rz,
+      };
+      return;
+    }
+    if (target.closest("[data-chrome]")) {
+      drag = { sx: event.clientX - offset.x, sy: event.clientY - offset.y };
+    }
+  };
+
+  const onMove = (event: PointerEvent) => {
+    const grid = element.closest("[data-hero-grid]");
+    if (!grid || !size || (!drag && !resize)) return;
+    const bounds = grid.getBoundingClientRect();
+    const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const rect = element.getBoundingClientRect();
+    const baseLeft = rect.left - offset.x;
+    const baseTop = rect.top - offset.y;
+    const leftLimit = bounds.left + 2.5 * rem;
+    const rightLimit = bounds.right - 2.5 * rem;
+    const topLimit = bounds.top + 6 * rem;
+    const bottomLimit = bounds.bottom - 3 * rem;
+    if (drag) {
+      offset.x = clamp(
+        event.clientX - drag.sx,
+        leftLimit - baseLeft,
+        rightLimit - baseLeft - size.w,
+      );
+      offset.y = clamp(event.clientY - drag.sy, topLimit - baseTop, bottomLimit - baseTop - size.h);
+    }
+    if (resize) {
+      const dx = event.clientX - resize.sx;
+      const dy = event.clientY - resize.sy;
+      const { dir, ow, oh, ox, oy } = resize;
+      if (dir.includes("r")) {
+        size.w = clamp(ow + dx, MIN_W, Math.min(MAX, rightLimit - (baseLeft + offset.x)));
       }
-      if (target.closest("[data-chrome]")) {
-        drag.current = {
-          active: true,
-          sx: event.clientX - offset.current.x,
-          sy: event.clientY - offset.current.y,
-        };
+      if (dir.includes("l")) {
+        const next = clamp(ow - dx, MIN_W, Math.min(MAX, baseLeft + ox + ow - leftLimit));
+        offset.x = ox + (ow - next);
+        size.w = next;
       }
-    };
-    element.addEventListener("pointerdown", onDown);
-    return () => element.removeEventListener("pointerdown", onDown);
-  }, [measure]);
+      if (dir.includes("b")) {
+        size.h = clamp(oh + dy, MIN_H, Math.min(MAX, bottomLimit - (baseTop + offset.y)));
+      }
+      if (dir.includes("t")) {
+        const next = clamp(oh - dy, MIN_H, Math.min(MAX, baseTop + oy + oh - topLimit));
+        offset.y = oy + (oh - next);
+        size.h = next;
+      }
+    }
+    apply();
+  };
+
+  const onUp = () => {
+    drag = null;
+    resize = null;
+  };
+
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  element.addEventListener("pointerdown", onDown, { signal });
+  document.addEventListener("pointermove", onMove, { signal });
+  document.addEventListener("pointerup", onUp, { signal });
+  document.addEventListener("pointercancel", onUp, { signal });
+  return () => listeners.abort();
+}
+
+/** 히어로 왼쪽 아래의 상담 창. 끌어서 옮기고 모서리로 크기를 바꿀 수 있다(장식이라 보조기기에는 숨긴다). */
+export function HeroChat({ scenarios, tab, hints, placeholder }: Props) {
+  const reduced = useReducedMotion();
 
   return (
     <div className={styles.chat} aria-hidden="true" role="presentation" data-hero="chat">
-      <div ref={innerRef} className={styles.inner}>
+      <div ref={makeMovable} className={styles.inner}>
         <div className={styles.chrome} data-chrome="">
           <div className={styles.traffic}>
             <span className={`${styles.tl} ${styles.tlClose}`} />

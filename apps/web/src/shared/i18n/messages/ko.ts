@@ -314,6 +314,18 @@ export const ko = {
     declined: "카드사에서 결제를 거절했습니다(시험 거절 카드). 다른 카드를 써 주세요.",
     emptyCart: "장바구니가 비어 있어 주문할 수 없습니다.",
     outOfStock: "재고보다 많이 담은 상품이 있습니다. 장바구니에서 수량을 줄여 주세요.",
+    coupon: {
+      title: "쿠폰",
+      code: "쿠폰 코드(선택)",
+      apply: "적용",
+      remove: "쿠폰 빼기",
+      hint: "데모 쿠폰: WELCOME10(상품 10만 원 이상 10%, 최대 5만 원) · ZERO01(상품 5만 원 이상 1만 원)",
+      applied: "{code} 적용: {amount} 할인",
+      errors: {
+        unknown: "쓸 수 없는 쿠폰 코드입니다.",
+        minimum: "상품 금액이 이 쿠폰의 최소 금액보다 적습니다.",
+      },
+    },
     errors: {
       recipient: "받는 분 이름을 2자 이상 적어 주세요.",
       phone: "휴대폰 번호를 010-1234-5678 형식으로 적어 주세요.",

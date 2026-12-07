@@ -75,17 +75,18 @@ export const checkoutFormSchema = z
   });
 export type CheckoutForm = z.infer<typeof checkoutFormSchema>;
 
-// 주문 요청 전체: 주문서 + 장바구니 줄(1~50줄)
+// 주문 요청 전체: 주문서 + 장바구니 줄(1~50줄) + 쿠폰 코드(선택, 20자 이하)
 export const placeOrderSchema = z.object({
   form: checkoutFormSchema,
   lines: z.array(cartLineSchema).check(z.minLength(1), z.maxLength(50)),
+  coupon: z.optional(z.string().check(z.maxLength(20))),
 });
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
 
-// 주문 결과: 성공이면 주문 번호, 실패면 사유(로그인 필요 · 입력 오류 · 빈 장바구니 · 재고 부족 · 결제 거절)
+// 주문 결과: 성공이면 주문 번호, 실패면 사유(로그인 필요 · 입력 오류 · 빈 장바구니 · 재고 부족 · 쓸 수 없는 쿠폰 · 결제 거절)
 export type PlaceOrderResult =
   | { ok: true; orderId: string }
-  | { ok: false; error: "auth" | "invalid" | "empty" | "stock" | "declined" };
+  | { ok: false; error: "auth" | "invalid" | "empty" | "stock" | "coupon" | "declined" };
 
 /**
  * 주문 번호: ord-YYMMDD-임의 8자. toISOString()의 "2026-12-08…"에서 "26-12-08"을 잘라 하이픈을 뗀다.

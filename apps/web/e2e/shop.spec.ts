@@ -159,6 +159,18 @@ test("구매 흐름: 담기 → 데모 손님 로그인 → 시험 결제 → �
   await page.getByLabel("카드 번호").fill("4000 0000 0000 0002");
   await page.getByLabel("유효기간(MM/YY)").fill("12/30");
   await page.getByLabel("CVC").fill("123");
+  // 쿠폰: 없는 코드는 칸에 오류가 붙고(Enter는 주문서를 제출하지 않음), 맞는 코드는 결제 금액에서 빠진다.
+  const coupon = page.getByLabel("쿠폰 코드(선택)");
+  await coupon.fill("NOPE");
+  await coupon.press("Enter");
+  await expect(coupon).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByText("쓸 수 없는 쿠폰 코드입니다.")).toBeVisible();
+  await coupon.fill("zero01");
+  await page.getByRole("button", { name: "적용", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "ZERO01 적용" })).toContainText(
+    "₩10,000",
+  );
+  await expect(page.getByRole("button", { name: "₩221,200 결제하기" })).toBeVisible();
   await page.getByLabel("주문 내용을 확인했고 결제에 동의합니다.").check();
   await page.getByRole("button", { name: /결제하기/ }).click();
   await expect(page.getByRole("alert").filter({ hasText: "거절" })).toBeVisible();

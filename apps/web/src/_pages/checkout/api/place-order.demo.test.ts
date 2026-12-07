@@ -64,6 +64,22 @@ describe("정적 데모 주문(place-order.demo)", () => {
     expect(readDemoDb().orders).toHaveLength(72);
   });
 
+  test("쿠폰: 쓸 수 없으면 거절하고, 쓰면 결제 금액에서 빼서 남긴다", async () => {
+    demoActions.signIn("demo-customer");
+    expect(await placeOrder({ form, lines, coupon: "NOPE" })).toEqual({
+      ok: false,
+      error: "coupon",
+    });
+    expect(readDemoDb().orders).toHaveLength(72);
+    const plain = await placeOrder({ form, lines });
+    const withCoupon = await placeOrder({ form, lines, coupon: "zero01" });
+    expect(plain.ok && withCoupon.ok).toBe(true);
+    const [second, first] = readDemoDb().orders;
+    expect(second?.total).toBe((first?.total ?? 0) - 10_000);
+    expect(second?.discount).toBe((first?.discount ?? 0) + 10_000);
+    expect(second?.payment?.amount).toBe(second?.total);
+  });
+
   test("승인되면 상품 목록 값으로 금액을 다시 계산해 이 손님의 주문으로 남긴다", async () => {
     demoActions.signIn("demo-customer");
     const result = await placeOrder({ form, lines });

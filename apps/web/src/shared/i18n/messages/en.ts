@@ -328,6 +328,18 @@ export const en: Messages = {
     declined: "The card was declined (test decline card). Please use another card.",
     emptyCart: "Your cart is empty.",
     outOfStock: "Some items exceed the available stock. Please reduce the quantity in your cart.",
+    coupon: {
+      title: "Coupon",
+      code: "Coupon code (optional)",
+      apply: "Apply",
+      remove: "Remove coupon",
+      hint: "Demo coupons: WELCOME10 (10% off items over ₩100,000, up to ₩50,000) · ZERO01 (₩10,000 off items over ₩50,000)",
+      applied: "{code} applied: {amount} off",
+      errors: {
+        unknown: "This coupon code can't be used.",
+        minimum: "Your items are below this coupon's minimum amount.",
+      },
+    },
     errors: {
       recipient: "Enter a recipient name of at least 2 characters.",
       phone: "Enter a mobile number like 010-1234-5678.",

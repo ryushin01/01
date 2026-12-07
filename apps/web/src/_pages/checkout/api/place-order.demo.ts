@@ -4,8 +4,8 @@
  * 주문은 이 브라우저의 데모 DB(localStorage)에만 남는다. 같은 이름·같은 결과 모양이라 주문서 화면은 차이를 모른다.
  */
 import { findProduct, salePrice } from "@01/catalog";
-import { cartTotals } from "@/entities/cart";
 import { demoActions, demoSessionUser, readDemoDb } from "@/shared/demo";
+import { orderAmounts } from "../model/coupon";
 import { mockGateway } from "../model/payment";
 import { newOrderId, type PlaceOrderResult, placeOrderSchema } from "../model/schema";
 import { shortOfStock, stockFinder } from "../model/stock";
@@ -15,8 +15,11 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   if (!user) return { ok: false, error: "auth" };
   const parsed = placeOrderSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid" };
-  const { form, lines } = parsed.data;
-  const totals = cartTotals(lines);
+  const { form, lines, coupon } = parsed.data;
+  // 금액 재계산(쿠폰 포함). 쓸 수 없는 쿠폰이면 거절
+  const priced = orderAmounts(lines, coupon);
+  if (!priced.ok) return { ok: false, error: "coupon" };
+  const totals = priced.amounts;
   if (totals.count === 0) return { ok: false, error: "empty" };
   // 재고보다 많이 담았으면 결제를 시도하기 전에 막는다(화면의 품절 표시는 믿지 않는다).
   // 관리자가 고친 재고(이 브라우저의 데모 DB)가 있으면 그 값으로 본다.

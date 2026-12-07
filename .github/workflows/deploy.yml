@@ -31,7 +31,7 @@ jobs:
         id: secret
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "Cloudflare 시크릿이 없어 배포를 건너뜁니다."; echo "ok=0" >> "$GITHUB_OUTPUT"; else echo "ok=1" >> "$GITHUB_OUTPUT"; fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.secret.outputs.ok == '1'
       - uses: oven-sh/setup-bun@v2
         if: steps.secret.outputs.ok == '1'

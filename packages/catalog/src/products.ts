@@ -1,8 +1,13 @@
+/**
+ * 01 쇼핑몰의 가상 상품 목록(카테고리 6개 × 8개 = 48개). 이 파일이 곧 상품 데이터베이스다.
+ * 이름·설명은 모두 지어낸 것이며 실존 브랜드·제품명과 관계없다.
+ * 상품 그림은 렌더 스튜디오가 `render` 값으로 직접 만든다(`bun run --filter @01/web products:render <slug>`).
+ */
 import type { Category, Occasion, Product, RenderSpec, Style } from "./schema";
 
 /**
- * 01 쇼핑몰의 가상 상품 목록. 이름·설명은 모두 지어낸 것이며 실존 브랜드·제품명과 관계없다.
- * 이미지는 렌더 스튜디오가 render 값으로 직접 만든다(`bun run products:render`).
+ * 상품을 적을 때 쓰는 짧은 모양. 한국어·영어를 ko/en 칸으로 나눠 적으면 아래 build가 Product 모양으로 바꿔 준다.
+ * (48개를 Product 모양 그대로 쓰면 `{ ko: …, en: … }`가 줄마다 반복돼 읽기 어렵다.)
  */
 type Seed = {
   slug: string;
@@ -16,10 +21,12 @@ type Seed = {
   discountRate: number;
   styles: Style[];
   occasions: Occasion[];
+  // 재고. 적지 않으면 build가 순서에 따라 12~31 사이 값을 준다.
   stock?: number;
   render: RenderSpec;
 };
 
+// 카테고리마다 "같이 사면 좋은 카테고리". 상품마다 적지 않고 여기서 한 번에 정한다.
 const PAIRS: Record<Category, Category[]> = {
   sunglasses: ["necklaces", "bracelets"],
   suits: ["ties", "rings"],
@@ -29,6 +36,9 @@ const PAIRS: Record<Category, Category[]> = {
   necklaces: ["sunglasses", "bracelets"],
 };
 
+/**
+ * 짧게 적은 상품(Seed)들을 Product 모양으로 바꾼다.
+ */
 function build(category: Category, seeds: Seed[]): Product[] {
   return seeds.map((seed, index) => ({
     slug: seed.slug,
@@ -41,16 +51,19 @@ function build(category: Category, seeds: Seed[]): Product[] {
     styles: seed.styles,
     occasions: seed.occasions,
     pairsWith: PAIRS[category],
+    // `??`는 왼쪽이 없을 때만(undefined) 오른쪽을 쓴다. 난수 대신 순서로 계산해 빌드할 때마다 같은 값이 나온다.
     stock: seed.stock ?? 12 + ((index * 7) % 20),
     render: seed.render,
   }));
 }
 
+// 여러 상품이 함께 쓰는 소재 문구(같은 글을 여러 번 적지 않게 상수로 뺐다)
 const ACETATE_KO = "두꺼운 아세테이트 프레임, 자외선 99.9% 차단 렌즈";
 const ACETATE_EN = "Thick acetate frame, 99.9% UV-blocking lenses";
 const METAL_KO = "티타늄 프레임, 자외선 99.9% 차단 렌즈";
 const METAL_EN = "Titanium frame, 99.9% UV-blocking lenses";
 
+// ── 선글라스 8개 ──
 const sunglasses = build("sunglasses", [
   {
     slug: "orbit-01-black",
@@ -230,6 +243,7 @@ const sunglasses = build("sunglasses", [
   },
 ]);
 
+// ── 슈트 8개 ──
 const WOOL_KO = "울 100%(110수), 반캔버스 구조";
 const WOOL_EN = "100% wool (Super 110s), half-canvas construction";
 
@@ -404,6 +418,7 @@ const suits = build("suits", [
   },
 ]);
 
+// ── 넥타이 8개 ──
 const SILK_KO = "실크 100%, 손바느질 마감, 폭 8cm";
 const SILK_EN = "100% silk, hand-finished, 8 cm wide";
 
@@ -522,6 +537,7 @@ const ties = build("ties", [
   },
 ]);
 
+// ── 팔찌 8개 ──
 const SILVER_KO = "925 스털링 실버";
 const SILVER_EN = "925 sterling silver";
 const GOLD_KO = "925 실버에 14K 금 도금";
@@ -642,6 +658,7 @@ const bracelets = build("bracelets", [
   },
 ]);
 
+// ── 반지 8개 ──
 const rings = build("rings", [
   {
     slug: "cushion-signet-silver",
@@ -757,6 +774,7 @@ const rings = build("rings", [
   },
 ]);
 
+// ── 목걸이 8개 ──
 const necklaces = build("necklaces", [
   {
     slug: "graduated-link-necklace",
@@ -872,6 +890,9 @@ const necklaces = build("necklaces", [
   },
 ]);
 
+/**
+ * 모든 상품. `readonly`라 실수로 push·sort 하면 컴파일에서 걸린다(정렬이 필요하면 복사해서 쓴다).
+ */
 export const PRODUCTS: readonly Product[] = [
   ...sunglasses,
   ...suits,

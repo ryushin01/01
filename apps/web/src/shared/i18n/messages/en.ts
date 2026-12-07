@@ -1,6 +1,8 @@
 import type { Messages } from "./ko";
 
-/** 영어 화면 문구 */
+/**
+ * 영어 화면 문구. `Messages` 타입(한국어 파일의 모양)을 따르므로 키가 빠지거나 남으면 타입 오류가 난다.
+ */
 export const en: Messages = {
   common: {
     brand: "01",

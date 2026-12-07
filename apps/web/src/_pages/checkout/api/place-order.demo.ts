@@ -8,6 +8,7 @@ import { cartTotals } from "@/entities/cart";
 import { demoActions, demoSessionUser } from "@/shared/demo";
 import { mockGateway } from "../model/payment";
 import { newOrderId, type PlaceOrderResult, placeOrderSchema } from "../model/schema";
+import { shortOfStock } from "../model/stock";
 
 export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   const user = demoSessionUser();
@@ -17,6 +18,8 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   const { form, lines } = parsed.data;
   const totals = cartTotals(lines);
   if (totals.count === 0) return { ok: false, error: "empty" };
+  // 재고보다 많이 담았으면 결제를 시도하기 전에 막는다(화면의 품절 표시는 믿지 않는다).
+  if (shortOfStock(lines).length > 0) return { ok: false, error: "stock" };
 
   const orderId = newOrderId();
   const charge = await mockGateway.charge({

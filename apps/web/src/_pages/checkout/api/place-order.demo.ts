@@ -5,7 +5,7 @@
  */
 import { findProduct, salePrice } from "@01/catalog";
 import { demoActions, demoSessionUser, readDemoDb } from "@/shared/demo";
-import { orderAmounts } from "../model/coupon";
+import { couponUsedBy, orderAmounts } from "../model/coupon";
 import { mockGateway } from "../model/payment";
 import { newOrderId, type PlaceOrderResult, placeOrderSchema } from "../model/schema";
 import { shortOfStock, stockFinder } from "../model/stock";
@@ -21,6 +21,10 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   if (!priced.ok) return { ok: false, error: "coupon" };
   const totals = priced.amounts;
   if (totals.count === 0) return { ok: false, error: "empty" };
+  // 쿠폰은 손님마다 한 번만(취소한 주문의 쿠폰은 다시 쓸 수 있다)
+  if (totals.coupon && couponUsedBy(readDemoDb().orders, user.id, totals.coupon.code)) {
+    return { ok: false, error: "couponUsed" };
+  }
   // 재고보다 많이 담았으면 결제를 시도하기 전에 막는다(화면의 품절 표시는 믿지 않는다).
   // 관리자가 고친 재고(이 브라우저의 데모 DB)가 있으면 그 값으로 본다.
   if (shortOfStock(lines, stockFinder(readDemoDb().stock)).length > 0) {
@@ -50,6 +54,8 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     postcode: form.postcode,
     address: form.address,
     memo: form.memo || null,
+    couponCode: totals.coupon?.code ?? null,
+    couponDiscount: totals.coupon?.discount ?? 0,
     createdAt: new Date().toISOString(),
     items: lines.flatMap((line, index) => {
       const product = findProduct(line.slug);

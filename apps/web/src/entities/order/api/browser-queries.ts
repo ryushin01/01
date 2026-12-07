@@ -58,6 +58,8 @@ export function demoAdminData(db: DemoDbView, now: Date = new Date(), days = 30)
       total: order.total,
       createdAt: order.createdAt,
       status: toStatus(order.status),
+      couponCode: order.couponCode ?? null,
+      couponDiscount: order.couponDiscount ?? 0,
       customer: db.users.find((user) => user.id === order.userId)?.name ?? "-",
     })),
     items: allItems

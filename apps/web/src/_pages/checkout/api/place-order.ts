@@ -7,6 +7,7 @@
  * 2) 결제가 승인된 뒤에만 주문을 남긴다. 주문·품목·결제는 한 트랜잭션으로 묶어 일부만 저장되는 일이 없게 한다.
  */
 import { findProduct, salePrice } from "@01/catalog";
+import { and, eq, ne } from "drizzle-orm";
 import { stockOverrides } from "@/entities/product/index.server";
 import { currentUser } from "@/shared/auth/index.server";
 import { getDb, schema } from "@/shared/db";
@@ -28,6 +29,22 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   if (!priced.ok) return { ok: false, error: "coupon" };
   const totals = priced.amounts;
   if (totals.count === 0) return { ok: false, error: "empty" };
+  const db = await getDb();
+  // 쿠폰은 손님마다 한 번만. "이 손님 + 이 쿠폰 + 취소되지 않은 주문"이 있으면 거절한다(데모의 couponUsedBy와 같은 조건).
+  if (totals.coupon) {
+    const used = await db
+      .select({ id: schema.orders.id })
+      .from(schema.orders)
+      .where(
+        and(
+          eq(schema.orders.userId, user.id),
+          eq(schema.orders.couponCode, totals.coupon.code),
+          ne(schema.orders.status, "cancelled"),
+        ),
+      )
+      .limit(1);
+    if (used.length > 0) return { ok: false, error: "couponUsed" };
+  }
   // 재고보다 많이 담았으면 결제를 시도하기 전에 막는다(화면의 품절 표시는 믿지 않는다).
   // 관리자가 고친 재고(DB)가 있으면 그 값으로 본다.
   if (shortOfStock(lines, stockFinder(await stockOverrides())).length > 0) {
@@ -42,7 +59,6 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     method: form.method,
     cardNumber: form.cardNumber,
   });
-  const db = await getDb();
   // 거절된 결제도 기록으로 남긴다(주문은 없으므로 orderId는 null). 카드 번호는 끝 네 자리만.
   if (charge.status === "declined") {
     await db.insert(schema.payments).values({
@@ -75,6 +91,8 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
       postcode: form.postcode,
       address: form.address,
       memo: form.memo || null,
+      couponCode: totals.coupon?.code ?? null,
+      couponDiscount: totals.coupon?.discount ?? 0,
     });
     await tx.insert(schema.orderItems).values(
       // flatMap으로 "없는 상품은 빈 배열(건너뜀), 있으면 한 줄"을 한 번에 처리한다. 품목에는 지금의 이름·가격을 함께 적는다.

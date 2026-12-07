@@ -87,7 +87,10 @@ export function buildDemoSeed(now: Date = new Date()): DemoDb {
       });
     }
     const shippingFee = discounted >= 50000 ? 0 : 3000;
-    const total = discounted + shippingFee;
+    // 관리 화면의 쿠폰 집계가 비지 않게 손님 주문 몇 건에 ZERO01(상품 5만 원 이상 1만 원)을 붙인다.
+    // 난수를 쓰지 않아 다른 시드 값은 그대로다. 데모 손님(앞 3건)은 쿠폰을 직접 써 볼 수 있게 비워 둔다.
+    const couponDiscount = index >= 3 && index % 6 === 0 && discounted >= 50000 ? 10000 : 0;
+    const total = discounted + shippingFee - couponDiscount;
     const status =
       daysAgo > 5 ? "delivered" : (STATUSES[Math.floor(random() * STATUSES.length)] ?? "paid");
     const method = random() > 0.3 ? "card" : "easy";
@@ -96,7 +99,7 @@ export function buildDemoSeed(now: Date = new Date()): DemoDb {
       userId,
       status,
       subtotal,
-      discount: subtotal - discounted,
+      discount: subtotal - discounted + couponDiscount,
       shippingFee,
       total,
       recipient: users.find((row) => row.id === userId)?.name ?? "손님",
@@ -104,6 +107,8 @@ export function buildDemoSeed(now: Date = new Date()): DemoDb {
       postcode: "04524",
       address: "서울특별시 중구 세종대로 110 (가상 주소)",
       memo: null,
+      couponCode: couponDiscount > 0 ? "ZERO01" : null,
+      couponDiscount,
       createdAt: createdAt.toISOString(),
       items,
       payment: {

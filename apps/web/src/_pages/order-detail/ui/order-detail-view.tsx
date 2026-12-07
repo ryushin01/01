@@ -15,6 +15,9 @@ export interface OrderDetail {
   status: OrderStatus;
   subtotal: number;
   discount: number;
+  // 쓴 쿠폰(없거나 옛 데이터면 비어 있음). discount에는 쿠폰 할인도 들어 있다.
+  couponCode?: string | null;
+  couponDiscount?: number;
   shippingFee: number;
   total: number;
   recipient: string;
@@ -37,6 +40,7 @@ export function OrderDetailView({ order, paid }: { order: OrderDetail; paid: boo
   const t = useTranslations("orders");
   const tm = useTranslations("checkout.methods");
   const tcart = useTranslations("cart");
+  const tco = useTranslations("checkout");
   const locale = useLocale();
   return (
     <Stack maxW="3xl" mx="auto" px={{ base: "4", md: "8" }} py="10" gap="6">
@@ -85,8 +89,16 @@ export function OrderDetailView({ order, paid }: { order: OrderDetail; paid: boo
         </Text>
         <dt>{tcart("discount")}</dt>
         <Text as="dd" textAlign="end">
-          −{formatKrw(order.discount, locale)}
+          −{formatKrw(order.discount - (order.couponDiscount ?? 0), locale)}
         </Text>
+        {order.couponCode ? (
+          <>
+            <dt>{tco("couponDiscount", { code: order.couponCode })}</dt>
+            <Text as="dd" textAlign="end">
+              −{formatKrw(order.couponDiscount ?? 0, locale)}
+            </Text>
+          </>
+        ) : null}
         <dt>{tcart("shipping")}</dt>
         <Text as="dd" textAlign="end">
           {order.shippingFee === 0 ? tcart("free") : formatKrw(order.shippingFee, locale)}

@@ -86,7 +86,10 @@ export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
 // 주문 결과: 성공이면 주문 번호, 실패면 사유(로그인 필요 · 입력 오류 · 빈 장바구니 · 재고 부족 · 쓸 수 없는 쿠폰 · 결제 거절)
 export type PlaceOrderResult =
   | { ok: true; orderId: string }
-  | { ok: false; error: "auth" | "invalid" | "empty" | "stock" | "coupon" | "declined" };
+  | {
+      ok: false;
+      error: "auth" | "invalid" | "empty" | "stock" | "coupon" | "couponUsed" | "declined";
+    };
 
 /**
  * 주문 번호: ord-YYMMDD-임의 8자. toISOString()의 "2026-12-08…"에서 "26-12-08"을 잘라 하이픈을 뗀다.

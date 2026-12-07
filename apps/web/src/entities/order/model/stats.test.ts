@@ -2,7 +2,7 @@
  * 관리 대시보드 집계 테스트(순수 함수): 일별 매출, 요약 숫자, 카테고리별 매출.
  */
 import { expect, test } from "bun:test";
-import { dailyRevenue, kpis, revenueByCategory } from "./stats";
+import { couponUsage, dailyRevenue, kpis, revenueByCategory } from "./stats";
 
 // 기준 시각과 손으로 만든 주문 몇 건(취소 주문, 범위 밖 날짜 포함)
 const now = new Date("2026-11-22T03:00:00Z");
@@ -60,5 +60,21 @@ test("카테고리별 매출은 큰 순서", () => {
   expect(result).toEqual([
     { category: "rings", amount: 50000 },
     { category: "ties", amount: 20000 },
+  ]);
+});
+
+test("쿠폰별 사용 횟수·할인 합계: 취소한 주문과 쿠폰 없는 주문은 뺀다", () => {
+  expect(
+    couponUsage([
+      { status: "paid", couponCode: "ZERO01", couponDiscount: 10_000 },
+      { status: "delivered", couponCode: "ZERO01", couponDiscount: 10_000 },
+      { status: "paid", couponCode: "WELCOME10", couponDiscount: 50_000 },
+      { status: "cancelled", couponCode: "ZERO01", couponDiscount: 10_000 },
+      { status: "paid", couponCode: null },
+      { status: "paid" },
+    ]),
+  ).toEqual([
+    { code: "WELCOME10", count: 1, discount: 50_000 },
+    { code: "ZERO01", count: 2, discount: 20_000 },
   ]);
 });

@@ -328,6 +328,7 @@ export const ko = {
       errors: {
         unknown: "쓸 수 없는 쿠폰 코드입니다.",
         minimum: "상품 금액이 이 쿠폰의 최소 금액보다 적습니다.",
+        used: "이미 쓴 쿠폰입니다. 쿠폰은 한 사람이 한 번만 쓸 수 있습니다.",
       },
     },
     errors: {
@@ -486,6 +487,12 @@ export const ko = {
     chartTable: "차트 데이터 표",
     date: "날짜",
     amount: "금액",
+    couponUsage: {
+      title: "쿠폰 사용 현황",
+      code: "쿠폰",
+      count: "사용 횟수",
+      discount: "할인 합계",
+    },
     recentOrders: "최근 주문",
     customer: "고객",
     status: "상태",

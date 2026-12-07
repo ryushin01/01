@@ -5,7 +5,13 @@
 import { Badge, Box, SimpleGrid, Table, Text } from "@chakra-ui/react";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { dailyRevenue, kpis, type OrderStatus, revenueByCategory } from "@/entities/order";
+import {
+  couponUsage,
+  dailyRevenue,
+  kpis,
+  type OrderStatus,
+  revenueByCategory,
+} from "@/entities/order";
 import { formatKrw, PRODUCTS, pick, stockOf } from "@/entities/product";
 import type { Period } from "../model/period";
 import { AdminCharts } from "./admin-charts";
@@ -25,6 +31,8 @@ export interface AdminData {
     createdAt: Date;
     status: OrderStatus;
     customer: string;
+    couponCode?: string | null;
+    couponDiscount?: number;
   }>;
   items: ReadonlyArray<{
     category: string;
@@ -79,8 +87,44 @@ export function DashboardView({ data, now, days }: { data: AdminData; now: Date;
           byCategory: revenueByCategory(data.items),
         }}
       />
+      <CouponUsage orders={data.orders} />
       <OrdersTable orders={data.orders.slice(0, 8)} caption={t("recentOrders")} />
     </>
+  );
+}
+
+/**
+ * 쿠폰별 사용 횟수·할인 합계 표. 쓴 쿠폰이 없으면 그리지 않는다.
+ */
+function CouponUsage({ orders }: { orders: AdminData["orders"] }) {
+  const t = useTranslations("admin");
+  const locale = useLocale();
+  const rows = couponUsage(orders);
+  if (rows.length === 0) return null;
+  return (
+    <Table.Root>
+      <Table.Caption>{t("couponUsage.title")}</Table.Caption>
+      <Table.Header>
+        <Table.Row>
+          <Table.ColumnHeader scope="col">{t("couponUsage.code")}</Table.ColumnHeader>
+          <Table.ColumnHeader scope="col" textAlign="end">
+            {t("couponUsage.count")}
+          </Table.ColumnHeader>
+          <Table.ColumnHeader scope="col" textAlign="end">
+            {t("couponUsage.discount")}
+          </Table.ColumnHeader>
+        </Table.Row>
+      </Table.Header>
+      <Table.Body>
+        {rows.map((row) => (
+          <Table.Row key={row.code}>
+            <Table.Cell>{row.code}</Table.Cell>
+            <Table.Cell textAlign="end">{row.count}</Table.Cell>
+            <Table.Cell textAlign="end">{formatKrw(row.discount, locale)}</Table.Cell>
+          </Table.Row>
+        ))}
+      </Table.Body>
+    </Table.Root>
   );
 }
 

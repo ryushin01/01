@@ -37,10 +37,10 @@ describe("데모 시드", () => {
     expect(first.orders.filter((order) => order.userId === "demo-customer")).toHaveLength(3);
   });
 
-  test("주문 금액은 품목 할인가 합에 배송비를 더한 값이고 결제 금액과 같다", () => {
+  test("주문 금액은 품목 할인가 합에 배송비를 더하고 쿠폰 할인을 뺀 값이고 결제 금액과 같다", () => {
     for (const order of buildDemoSeed(now).orders) {
       const items = order.items.reduce((sum, item) => sum + item.salePrice * item.quantity, 0);
-      expect(order.total).toBe(items + order.shippingFee);
+      expect(order.total).toBe(items + order.shippingFee - (order.couponDiscount ?? 0));
       expect(order.payment?.amount).toBe(order.total);
     }
   });

@@ -29,5 +29,12 @@ export const MIGRATIONS: ReadonlyArray<{ name: string; statements: readonly stri
     "statements": [
       "CREATE TABLE \"product_stock\" (\n\t\"slug\" text PRIMARY KEY NOT NULL,\n\t\"stock\" integer NOT NULL,\n\t\"updated_at\" timestamp DEFAULT now() NOT NULL\n);"
     ]
+  },
+  {
+    "name": "0002_glamorous_professor_monster",
+    "statements": [
+      "ALTER TABLE \"orders\" ADD COLUMN \"coupon_code\" text;",
+      "ALTER TABLE \"orders\" ADD COLUMN \"coupon_discount\" integer DEFAULT 0 NOT NULL;"
+    ]
   }
 ];

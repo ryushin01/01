@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import type { OrderStatus } from "@/entities/order";
+import { isDemo } from "@/shared/config";
 import { requestOrderChange } from "../api/request-change";
 import { allowedChange, type OrderChange } from "../model/change";
 
@@ -26,8 +27,9 @@ export function OrderActions({ orderId, status }: { orderId: string; status: Ord
       const response = await requestOrderChange(orderId, action);
       setResult({ ok: response.ok, change: action });
       setAsking(false);
-      // 서버 모드: 서버가 새 상태로 다시 그린 화면을 받는다. 공개 데모는 데모 DB가 바뀌며 바로 다시 그려진다.
-      if (response.ok) router.refresh();
+      // 서버 모드: 서버가 새 상태로 다시 그린 화면을 받는다(이 컴포넌트의 상태는 유지된다).
+      // 공개 데모는 데모 DB가 바뀌며 바로 다시 그려지므로 새로 고치지 않는다(새로 고치면 화면이 다시 붙어 안내 문구가 사라진다).
+      if (response.ok && !isDemo) router.refresh();
     });
   }
 

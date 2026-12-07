@@ -148,8 +148,17 @@ test("구매 흐름: 담기 → 데모 손님 로그인 → 시험 결제 → �
   await expect(page.getByText("오르빗 01 블랙 × 1")).toBeVisible();
   await expect(page.getByRole("link", { name: "장바구니 0개" })).toBeVisible();
 
+  // 방금 한 주문은 아직 보내기 전이라 취소할 수 있다. 한 번 더 물은 뒤 취소되고 상태 표시가 바뀐다.
+  await page.getByRole("button", { name: "주문 취소" }).click();
+  await expect(page.getByText("이 주문을 취소할까요?")).toBeVisible();
+  await page.getByRole("button", { name: "취소하기" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "주문을 취소했습니다" })).toBeVisible();
+  await expect(page.getByText("취소", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "주문 취소" })).toHaveCount(0);
+
+  // 주문 내역에도 바뀐 상태가 보인다.
   await page.goto("/orders");
-  await expect(page.getByRole("table")).toContainText("결제 완료");
+  await expect(page.getByRole("table")).toContainText("취소");
   expect(errors).toEqual([]);
 });
 

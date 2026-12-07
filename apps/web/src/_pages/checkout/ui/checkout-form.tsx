@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * 주문서 폼: 배송 정보 → 결제 수단 → 쿠폰 → 동의 → 결제 버튼.
+ * 주문서 폼: 배송 정보 → 결제 수단 → 쿠폰 → 금액 내역 → 동의 → 결제 버튼.
  * React Hook Form이 입력값·오류·제출 횟수를 관리하고, zod 스키마(checkoutFormSchema)가 규칙을 검사한다.
  */
 import { Box, Button, chakra, Field, Fieldset, HStack, Input, Stack, Text } from "@chakra-ui/react";
@@ -50,6 +50,8 @@ function isErrorKey(value: string | undefined): value is ErrorKey {
  */
 export function CheckoutForm({ defaultName }: { defaultName: string }) {
   const t = useTranslations("checkout");
+  // 금액 내역의 항목 이름(상품 금액·할인·배송비 등)은 장바구니 화면 문구를 같이 쓴다.
+  const tCart = useTranslations("cart");
   const locale = useLocale();
   const router = useRouter();
   // 장바구니와 금액(브라우저 저장소). 결제 버튼에 금액을 보여 주는 데 쓴다. 실제 결제 금액은 서버가 다시 계산한다.
@@ -306,6 +308,42 @@ export function CheckoutForm({ defaultName }: { defaultName: string }) {
           ) : null}
         </HStack>
       </Fieldset.Root>
+
+      {/* 금액 내역: 장바구니 화면과 같은 <dl>(항목 이름 dt - 금액 dd). 쿠폰을 적용하면 바로 바뀐다. */}
+      <Box as="section" aria-labelledby="checkout-summary" display="grid" gap="3">
+        <Text as="h2" id="checkout-summary" fontSize="lg" fontWeight="700">
+          {t("summary")}
+        </Text>
+        <Box as="dl" display="grid" gridTemplateColumns="1fr auto" rowGap="2">
+          <dt>{tCart("subtotal")}</dt>
+          <Text as="dd" textAlign="end">
+            {formatKrw(totals.subtotal, locale)}
+          </Text>
+          {/* discount에는 쿠폰 할인도 들어 있어, 상품 할인은 쿠폰 할인을 뺀 값이다. */}
+          <dt>{t("productDiscount")}</dt>
+          <Text as="dd" textAlign="end" color="accent.fg">
+            −{formatKrw(totals.discount - (totals.coupon?.discount ?? 0), locale)}
+          </Text>
+          {totals.coupon ? (
+            <>
+              <dt>{t("couponDiscount", { code: totals.coupon.code })}</dt>
+              <Text as="dd" textAlign="end" color="accent.fg">
+                −{formatKrw(totals.coupon.discount, locale)}
+              </Text>
+            </>
+          ) : null}
+          <dt>{tCart("shipping")}</dt>
+          <Text as="dd" textAlign="end">
+            {totals.shippingFee === 0 ? tCart("free") : formatKrw(totals.shippingFee, locale)}
+          </Text>
+          <Text as="dt" fontWeight="800" pt="2" borderTopWidth="1px">
+            {t("payTotal")}
+          </Text>
+          <Text as="dd" textAlign="end" fontWeight="800" pt="2" borderTopWidth="1px">
+            {formatKrw(totals.total, locale)}
+          </Text>
+        </Box>
+      </Box>
 
       {/* 동의 체크박스는 Chakra Field가 아닌 네이티브 input이라 aria-invalid·aria-describedby를 직접 잇는다. */}
       <Field.Root invalid={Boolean(errors.agree)} required>

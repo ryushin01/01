@@ -171,6 +171,10 @@ test("구매 흐름: 담기 → 데모 손님 로그인 → 시험 결제 → �
     "₩10,000",
   );
   await expect(page.getByRole("button", { name: "₩221,200 결제하기" })).toBeVisible();
+  // 금액 내역에도 쿠폰 할인 줄이 생기고 결제 금액이 같다.
+  const summary = page.getByRole("region", { name: "금액 내역" });
+  await expect(summary).toContainText("쿠폰 할인(ZERO01)");
+  await expect(summary).toContainText("₩221,200");
   await page.getByLabel("주문 내용을 확인했고 결제에 동의합니다.").check();
   await page.getByRole("button", { name: /결제하기/ }).click();
   await expect(page.getByRole("alert").filter({ hasText: "거절" })).toBeVisible();

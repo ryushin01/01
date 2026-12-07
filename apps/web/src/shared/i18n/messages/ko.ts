@@ -314,6 +314,10 @@ export const ko = {
     declined: "카드사에서 결제를 거절했습니다(시험 거절 카드). 다른 카드를 써 주세요.",
     emptyCart: "장바구니가 비어 있어 주문할 수 없습니다.",
     outOfStock: "재고보다 많이 담은 상품이 있습니다. 장바구니에서 수량을 줄여 주세요.",
+    summary: "금액 내역",
+    productDiscount: "상품 할인",
+    couponDiscount: "쿠폰 할인({code})",
+    payTotal: "결제 금액",
     coupon: {
       title: "쿠폰",
       code: "쿠폰 코드(선택)",

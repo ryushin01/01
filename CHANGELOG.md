@@ -2,6 +2,13 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.10.1 - 2026-12-08
+
+### 변경
+
+- CI·배포 워크플로의 GitHub Actions 주 버전을 올림: `actions/checkout` v4 → v7, `actions/cache` v4 → v6, `actions/upload-artifact` v4 → v7, `actions/download-artifact` v4 → v8(Node.js 24 런타임). Dependabot PR #27~#30을 대신함
+- 각 버전의 호환성 변경(러너 2.327.1 이상, ID로 받을 때의 경로, 해시 불일치 오류)은 GitHub 호스팅 러너·이름으로 받는 이 저장소에 영향이 없음
+
 ## 1.10.0 - 2026-12-08
 
 ### 추가

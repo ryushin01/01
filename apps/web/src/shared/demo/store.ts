@@ -15,7 +15,7 @@ export const DEMO_SESSION_KEY = "01-demo-session";
 // 브라우저에서 마운트한 뒤에 저장값(없으면 시드)을 읽는다. 새로 고쳐도 남고, reset()으로 처음 상태가 된다.
 export const demoState = proxy<{ ready: boolean; db: DemoDb; sessionUserId: string | null }>({
   ready: false,
-  db: { version: 1, users: [], orders: [] },
+  db: { version: 1, users: [], orders: [], stock: {} },
   sessionUserId: null,
 });
 
@@ -120,6 +120,11 @@ export const demoActions = {
     startDemoSync();
     // unshift: 새 주문을 맨 앞에 넣어 "최근 주문"이 먼저 보인다.
     demoState.db.orders.unshift(order);
+  },
+  // 관리자가 상품 재고를 고친다(이 브라우저의 데모 DB에만 남는다).
+  setStock(slug: string, stock: number): void {
+    startDemoSync();
+    demoState.db.stock[slug] = stock;
   },
   setOrderStatus(orderId: string, status: string): boolean {
     startDemoSync();

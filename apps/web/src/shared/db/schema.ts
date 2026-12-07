@@ -127,3 +127,13 @@ export const payments = pgTable(
   },
   (table) => [index("payments_order_idx").on(table.orderId)],
 );
+
+/**
+ * 관리자가 고친 상품 재고. 상품 목록은 코드(packages/catalog)에 있으므로, 바꾼 재고만 이 표에 둔다.
+ * 표에 없는 상품은 코드의 재고를 그대로 쓴다.
+ */
+export const productStock = pgTable("product_stock", {
+  slug: text("slug").primaryKey(),
+  stock: integer("stock").notNull(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});

@@ -117,5 +117,5 @@ export function buildDemoSeed(now: Date = new Date()): DemoDb {
     });
   }
 
-  return { version: 1, users, orders };
+  return { version: 1, users, orders, stock: {} };
 }

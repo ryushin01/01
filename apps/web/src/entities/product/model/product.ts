@@ -50,6 +50,13 @@ export function dealTitleTransitionName(category: Category): string {
 }
 
 // 목록 정렬 방식: 인기순(목록에 적힌 순서) · 낮은 가격순 · 높은 가격순 · 할인율순
+/**
+ * 지금 재고. 관리자가 고친 값(overrides)이 있으면 그것을, 없으면 코드에 적힌 재고를 쓴다.
+ */
+export function stockOf(product: Product, overrides: Readonly<Record<string, number>>): number {
+  return overrides[product.slug] ?? product.stock;
+}
+
 export type ProductSort = "popular" | "price-asc" | "price-desc" | "discount";
 
 /**

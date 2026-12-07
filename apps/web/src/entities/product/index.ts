@@ -19,6 +19,7 @@ export {
   productsIn,
   salePrice,
   sortProducts,
+  stockOf,
 } from "./model/product";
 export { PriceTag } from "./ui/price-tag";
 export { ProductCard } from "./ui/product-card";

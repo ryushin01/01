@@ -6,9 +6,14 @@ import { Badge, Box, SimpleGrid, Table, Text } from "@chakra-ui/react";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { dailyRevenue, kpis, type OrderStatus, revenueByCategory } from "@/entities/order";
-import { formatKrw, PRODUCTS, pick } from "@/entities/product";
+import { formatKrw, PRODUCTS, pick, stockOf } from "@/entities/product";
+import type { Period } from "../model/period";
 import { AdminCharts } from "./admin-charts";
+import { ADMIN_PATHS } from "./admin-shell";
+import { CsvDownload } from "./csv-download";
+import { PeriodNav } from "./period-nav";
 import { StatusSelect } from "./status-select";
+import { StockEditor } from "./stock-editor";
 
 // 관리 화면이 받는 데이터. 서버의 adminData와 브라우저의 demoAdminData가 같은 모양을 준다.
 // ReadonlyArray: 이 컴포넌트가 배열을 바꾸지 않는다는 표시(데모 DB의 읽기 전용 사본도 그대로 넘길 수 있다).
@@ -33,14 +38,14 @@ export interface AdminData {
 /**
  * 대시보드: 요약 카드 넷, 차트 둘, 최근 주문 8건
  */
-export function DashboardView({ data, now }: { data: AdminData; now: Date }) {
+export function DashboardView({ data, now, days }: { data: AdminData; now: Date; days: Period }) {
   const t = useTranslations("admin");
   const locale = useLocale();
   // 집계는 순수 함수(entities/order)가 한다. 여기서는 화면에 맞는 글자로만 바꾼다.
   const summary = kpis(data.orders);
   const cards = [
-    { label: t("kpi.revenue"), value: formatKrw(summary.revenue, locale) },
-    { label: t("kpi.orders"), value: String(summary.orders) },
+    { label: t("kpi.revenue", { days }), value: formatKrw(summary.revenue, locale) },
+    { label: t("kpi.orders", { days }), value: String(summary.orders) },
     { label: t("kpi.average"), value: formatKrw(summary.average, locale) },
     { label: t("kpi.customers"), value: String(summary.customers) },
   ];
@@ -68,8 +73,9 @@ export function DashboardView({ data, now }: { data: AdminData; now: Date }) {
       </SimpleGrid>
       {/* 차트는 브라우저에서만 그릴 수 있어 클라이언트 컴포넌트다. 계산한 숫자만 넘긴다. */}
       <AdminCharts
+        days={days}
         data={{
-          daily: dailyRevenue(data.orders, now, 14),
+          daily: dailyRevenue(data.orders, now, days),
           byCategory: revenueByCategory(data.items),
         }}
       />
@@ -139,7 +145,13 @@ export function OrdersTable({ orders, caption }: { orders: AdminData["orders"]; 
 /**
  * 상품 표: 상품마다 가격·할인·재고와 지금까지 팔린 수량
  */
-export function ProductsView({ data }: { data: AdminData }) {
+export function ProductsView({
+  data,
+  stock,
+}: {
+  data: AdminData;
+  stock: Readonly<Record<string, number>>;
+}) {
   const t = useTranslations("admin.products");
   const tc = useTranslations("categories");
   const locale = useLocale();
@@ -176,7 +188,14 @@ export function ProductsView({ data }: { data: AdminData }) {
               <Table.Cell textAlign="end">
                 {product.discountRate ? <Badge>{product.discountRate}%</Badge> : "-"}
               </Table.Cell>
-              <Table.Cell textAlign="end">{product.stock}</Table.Cell>
+              <Table.Cell textAlign="end">
+                {/* 관리자가 고친 재고(없으면 코드의 재고)를 보여 주고 바로 고칠 수 있게 한다. */}
+                <StockEditor
+                  slug={product.slug}
+                  name={pick(product.name, locale)}
+                  stock={stockOf(product, stock)}
+                />
+              </Table.Cell>
               <Table.Cell textAlign="end">{sold.get(product.slug) ?? 0}</Table.Cell>
             </Table.Row>
           ))}
@@ -193,13 +212,31 @@ export function AdminSectionView({
   current,
   data,
   now,
+  days = 30,
+  stock = {},
 }: {
   current: "dashboard" | "orders" | "products";
   data: AdminData;
   now: Date;
+  // 대시보드·주문 목록의 집계 기간(일). 상품 판매량은 전체 기간이라 쓰지 않는다.
+  days?: Period;
+  // 관리자가 고친 상품 재고(상품 화면에서만 쓴다)
+  stock?: Readonly<Record<string, number>>;
 }) {
   const t = useTranslations("admin");
-  if (current === "dashboard") return <DashboardView data={data} now={now} />;
-  if (current === "orders") return <OrdersTable orders={data.orders} caption={t("nav.orders")} />;
-  return <ProductsView data={data} />;
+  if (current === "products") return <ProductsView data={data} stock={stock} />;
+  return (
+    <>
+      <PeriodNav path={ADMIN_PATHS[current]} days={days} />
+      {current === "dashboard" ? (
+        <DashboardView data={data} now={now} days={days} />
+      ) : (
+        <>
+          {/* 지금 고른 기간의 주문을 CSV로 */}
+          <CsvDownload orders={data.orders} days={days} />
+          <OrdersTable orders={data.orders} caption={t("nav.orders")} />
+        </>
+      )}
+    </>
+  );
 }

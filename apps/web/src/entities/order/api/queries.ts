@@ -55,10 +55,10 @@ export async function getOrderOf(userId: string, orderId: string, asAdmin = fals
 /**
  * 관리 화면용: 최근 30일 주문과 품목
  */
-export async function adminData(now: Date = new Date()) {
+export async function adminData(now: Date = new Date(), days = 30) {
   const db = await getDb();
   // 86400000 = 하루를 밀리초로 쓴 값(24 × 60 × 60 × 1000)
-  const since = new Date(now.getTime() - 30 * 86400000);
+  const since = new Date(now.getTime() - days * 86400000);
   const orders = await db
     .select()
     .from(schema.orders)

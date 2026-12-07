@@ -21,7 +21,7 @@
 - Chakra 테마(`shared/ui/theme.ts`)는 서버 컴포넌트에서 가져오지 않습니다(`createSystem`이 클라이언트 참조라 서버에서 실패). 스타일은 `EmotionRegistry`가 `<head>`로 보냅니다.
 - 이펙트는 React 19.3 방식으로 씁니다(`docs/adr/003-react-19-effect-patterns.md`): 이펙트·그리기 루프 안에서 최신 값을 읽을 때는 `useEffectEvent`, 요소가 있는 동안만 필요한 일은 ref 콜백의 정리 함수, 미디어 쿼리는 `shared/lib`의 `useMediaQuery`·`useReducedMotion`, 리스너 묶음은 `AbortController`. 렌더 중에 ref 값을 바꾸지 않습니다.
 - three.js 화면(쇼핑몰 행성·지형 지도·이벤트 행성)은 `shared/lib/three`의 `fitToCanvas`·`toCanvasPoint`·`disposeStage`를 씁니다. 캔버스는 장식이고 조작 요소는 그 위에 겹친 HTML입니다.
-- 화면 전환: 상품 카드(`ProductCard`)와 상세 그림(`ProductImage`)이 같은 `<ViewTransition name>`(`productImageTransitionName`)을 씁니다. 한 화면에 같은 상품 카드가 두 번 나올 수 있으면 한쪽에 `morph={false}`를 줍니다.
+- 화면 전환: 상품 카드(`ProductCard`)와 상세 그림(`ProductImage`)이 같은 `<ViewTransition name>`(`productImageTransitionName`)을 씁니다. 메인 카테고리 카드 제목 → 카테고리 제목(`categoryTitleTransitionName`), 이벤트 행성 목록 → 할인 배너 제목(`dealTitleTransitionName`)도 같은 방식입니다. 한 화면에 같은 상품 카드가 두 번 나올 수 있으면 한쪽에 `morph={false}`를 줍니다.
 
 ## 3. 설치·개발 명령
 

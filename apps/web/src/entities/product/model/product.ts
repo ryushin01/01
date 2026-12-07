@@ -34,6 +34,21 @@ export function productImageTransitionName(slug: string): string {
   return `product-image-${slug}`;
 }
 
+/**
+ * 카테고리 이름의 화면 전환 이름. 메인의 카테고리 카드 제목과 카테고리 화면의 제목(h1)이 같은 이름을 써서,
+ * 카드를 누르면 제목이 그 자리에서 커지며 다음 화면의 제목이 된다.
+ */
+export function categoryTitleTransitionName(category: Category): string {
+  return `category-title-${category}`;
+}
+
+/**
+ * 할인 제목의 화면 전환 이름. 이벤트 화면의 행성 목록 제목과 할인 목록 배너의 제목(h1)이 같은 이름을 쓴다.
+ */
+export function dealTitleTransitionName(category: Category): string {
+  return `deal-title-${category}`;
+}
+
 // 목록 정렬 방식: 인기순(목록에 적힌 순서) · 낮은 가격순 · 높은 가격순 · 할인율순
 export type ProductSort = "popular" | "price-asc" | "price-desc" | "discount";
 

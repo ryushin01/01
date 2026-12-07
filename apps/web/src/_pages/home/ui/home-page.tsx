@@ -6,9 +6,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
+import { ViewTransition } from "react";
 import * as z from "zod/mini";
 import {
   CATEGORIES,
+  categoryTitleTransitionName,
   findProduct,
   formatKrw,
   pick,
@@ -280,9 +282,16 @@ export async function HomePage() {
                       <span className={`${styles.cardView} label sub`}>{t("cards.view")} →</span>
                     </div>
                   </div>
-                  <h3 className={styles.cardHeader} data-card-header>
-                    <Link href={`/shop/category/${category}`}>{tCat(`${category}.name`)}</Link>
-                  </h3>
+                  {/* 화면 전환: 이 제목이 카테고리 화면의 제목(h1)으로 이어진다(같은 전환 이름). */}
+                  <ViewTransition
+                    name={categoryTitleTransitionName(category)}
+                    share="category-title"
+                    default="none"
+                  >
+                    <h3 className={styles.cardHeader} data-card-header>
+                      <Link href={`/shop/category/${category}`}>{tCat(`${category}.name`)}</Link>
+                    </h3>
+                  </ViewTransition>
                 </div>
                 <div className={styles.cardImg} data-card-img>
                   <Image

@@ -24,6 +24,7 @@ import { isDemo } from "@/shared/config";
 import { siteUrl } from "@/shared/config/index.server";
 import { JsonLdScript, pageMetadata, productJsonLd } from "@/shared/seo";
 import { AddToCart } from "./add-to-cart";
+import { ImageZoom } from "./image-zoom";
 import { RecentProducts } from "./recent-products";
 import { StockText } from "./stock-text";
 import { TrackView } from "./track-view";
@@ -96,7 +97,15 @@ export async function ProductPage({ params }: Props) {
         alignItems="start"
       >
         {/* priority: 이 화면에서 가장 큰 그림이라 먼저 받는다. 대체 텍스트는 "○○ 상품 사진". */}
-        <ProductImage slug={product.slug} alt={t("imageAlt", { name })} priority />
+        {/* 그림 위에 "크게 보기" 버튼을 겹친다(ImageZoom이 절대 위치로 오른쪽 위에 놓임). */}
+        <Box position="relative">
+          <ProductImage slug={product.slug} alt={t("imageAlt", { name })} priority />
+          <ImageZoom
+            src={productImagePath(product.slug)}
+            name={name}
+            alt={t("imageAlt", { name })}
+          />
+        </Box>
         <Stack gap="5">
           {/* 카테고리로 돌아가는 링크(작은 대문자) */}
           <Link

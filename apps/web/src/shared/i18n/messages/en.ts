@@ -264,6 +264,14 @@ export const en: Messages = {
       deal: "On sale",
     },
     imageAlt: "{name} product image (3D render)",
+    zoom: {
+      open: "Enlarge {name} image",
+      title: "{name} image",
+      close: "Close",
+      actual: "View actual size",
+      fit: "Fit to screen",
+      region: "Enlarged image, move with arrow keys",
+    },
     wishHint: "Save it for later",
     goCart: "View cart",
     tryOn: {

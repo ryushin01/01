@@ -10,6 +10,8 @@
 
 `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest`, 아이콘·OG 이미지는 정적 파일 규칙(`app/robots.ts` 등)이 만듭니다.
 
+실시간 상담 서버(`apps/realtime`)는 웹과 따로 뜨는 프로세스이며, Socket.IO 이벤트·MQTT 토픽과 상태 확인 주소(`GET /health`)는 [INTEGRATION.md](INTEGRATION.md)에 있습니다.
+
 ## Server Action
 
 | 이름                       | 파일                                     | 인증                  | 입력 → 결과                                                                                                                              | 부수 효과                                                                                    |
@@ -18,6 +20,8 @@
 | `updateOrderStatus(input)` | `_pages/admin/api/update-status.ts`      | `role === "admin"`만  | `{ orderId, status }`(zod) → `{ ok: boolean }`                                                                                           | 주문 상태 갱신, `revalidatePath("/admin")`                                                   |
 | `demoSignIn(role)`         | `features/sign-in/api/demo-sign-in.ts`   | 없음, 데모 모드에서만 | `"customer" \| "admin"` → `{ ok: boolean }`                                                                                              | 데모 계정으로 로그인(공개 데모는 `.demo.ts`). 서버 모드에서는 아무것도 하지 않고 `ok: false` |
 | `setLocale(value)`         | `features/preferences/api/set-locale.ts` | 없음                  | `"ko" \| "en"`(잘못된 값은 기본값으로) → 없음                                                                                            | 언어 쿠키(1년, `SameSite=Lax`) 설정. 공개 데모는 같은 화면의 다른 언어판(`/en`)으로 이동     |
+
+공개 데모의 브라우저 구현과 다른 점은 두 가지입니다. `placeOrder`는 거절된 결제를 기록으로 남기지 않고, `updateOrderStatus`는 `revalidatePath` 없이 브라우저 데모 DB를 바로 고칩니다(화면은 Valtio가 다시 그립니다). 호출 순서는 [sequence-diagrams.md](sequence-diagrams.md)의 "주문"에 있습니다.
 
 ## 시험 결제 규칙
 

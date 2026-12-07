@@ -1,5 +1,17 @@
 # 개발 안내
 
+구조와 설계 이유는 [ARCHITECTURE.md](ARCHITECTURE.md), 흐름 그림은 [sequence-diagrams.md](sequence-diagrams.md), 배포는 [DEPLOYMENT.md](../DEPLOYMENT.md), 문제 해결은 [RUNBOOK.md](RUNBOOK.md)에 있습니다.
+
+## 준비
+
+```bash
+bun install            # Bun 1.4. Husky 훅도 함께 설치됨
+bun run dev:web        # http://localhost:3000 (.env 없이 데모 모드)
+bun run check static   # 린트·서식·타입·단위 테스트
+```
+
+환경 변수 이름과 뜻은 `.env.example`에 있고, 없어도 모든 화면이 뜹니다.
+
 ## 클라이언트 상태(Valtio)
 
 장바구니(`entities/cart/model/store.ts`)가 Valtio `proxy` 스토어입니다. 컴포넌트는 `useCart()`(내부 `useSnapshot`)로 읽고 `cartActions.add·set·clear`로 바꿉니다(순수 계산은 `cart.ts`). 영속화는 `subscribe`가 같은 키 `01-cart`에 같은 형식(`CartLine[]` JSON)으로 저장하고, 다른 탭의 `storage` 이벤트를 다시 읽으므로 기존 사용자 데이터가 그대로 읽힙니다. 서버에서는 값을 바꾸는 코드가 없어 요청 사이에 공유돼도 늘 빈 목록이고, 브라우저가 마운트한 뒤 저장값을 읽어 채우므로 hydration 경고가 없습니다. 새 전역 상태는 서버 요청 사이에 공유되지 않는 클라이언트 전용 값에만 같은 방식으로 둡니다.
@@ -24,7 +36,7 @@ packages/
 - `widgets/`: 머리글·바닥글·데모 안내(여러 화면 공용)
 - `features/`: `sign-in`(로그인·가입·데모 입장·로그아웃), `preferences`(언어·테마)
 - `entities/`: `product`(카드·가격), `cart`(Valtio 장바구니 스토어, 브라우저 저장), `order`(상태·집계·조회)
-- `shared/`: `auth`(Better Auth·데모 세션), `db`(PGlite·Drizzle, 서버 모드), `demo`(공개 데모의 브라우저 데모 DB·시드), `config`(환경 변수·보안 헤더), `i18n`(next-intl 메시지), `lib`(three.js 셰이더 등), `ui`(Chakra 테마·글꼴·Emotion 레지스트리), `testing`
+- `shared/`: `auth`(Better Auth·데모 세션), `db`(PGlite·Drizzle, 서버 모드), `demo`(공개 데모의 브라우저 데모 DB·시드), `config`(환경 변수·보안 헤더), `i18n`(next-intl 메시지), `lib`(`useMediaQuery`·`useReducedMotion`·서울 시각·WebGL 확인, three.js 도우미는 `lib/three`로 따로 가져옴), `seo`(메타데이터·JSON-LD·sitemap), `ui`(Chakra 테마·글꼴·Emotion 레지스트리), `testing`
 
 서버 전용 코드는 `index.server.ts`로 따로 내보냅니다(`shared/auth`, `entities/order`).
 
@@ -56,6 +68,48 @@ packages/
 - 쇼핑몰(`_pages/shop`): 행성 01(절차적 셰이더)과 궤도선의 첫 화면, 잡음·크레이터·협곡으로 만든 지형 지도. 끌기·휠·방향키·+/−로 움직이고, 착륙 지점 표식은 실제 `<button>`입니다.
 - 이벤트(`_pages/event`): 220vh 구간을 스크롤하는 동안 카메라가 물러나며 행성 지도가 열립니다(진행도 65% 이후에만 행성을 고를 수 있음). 행성 단추는 실제 링크이고 Tab으로 고를 수 있습니다. 아래에 3D 없이 쓰는 행성 목록이 늘 있습니다.
 - WebGL이 없으면 쇼핑몰·이벤트 화면은 정적인 화면과 목록을 보여 줍니다.
+
+## React 최신 API
+
+React 19.3을 쓰며, 이펙트는 아래 방식으로 씁니다(까닭은 [ADR-003](adr/003-react-19-effect-patterns.md)).
+
+| 하려는 일                                         | 쓰는 것                                                    | 예                                                              |
+| ------------------------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------- |
+| 이펙트·타이머·그리기 루프 안에서 최신 값을 읽기   | `useEffectEvent`(의존성 배열에 넣지 않음)                  | `planet-map.tsx`의 `currentSite`, `use-consult.ts`의 `showDemo` |
+| 요소가 화면에 있는 동안만 필요한 일(리스너, 루프) | ref 콜백과 그 정리 함수(컴포넌트 밖 함수)                  | `grid-hover.tsx`의 `mountGrid`, `hero-chat.tsx`의 `makeMovable` |
+| 미디어 쿼리·시스템 설정 읽기                      | `useMediaQuery`·`useReducedMotion`(`useSyncExternalStore`) | `home-cursor.tsx`                                               |
+| 리스너 여러 개 떼기                               | `AbortController`의 `signal` 하나                          | `home-motion.tsx`                                               |
+| 화면 사이에 이어지는 요소                         | `<ViewTransition name>`                                    | `ProductCard` ↔ `ProductImage`                                  |
+| 서버 요청 중 표시                                 | `useTransition`의 `pending`                                | `checkout-form.tsx`                                             |
+
+- 렌더 중에 ref 값을 바꾸지 않습니다(`ref.current = …`는 이펙트나 이벤트 핸들러 안에서만).
+- Effect Event는 이펙트 안에서만 부릅니다. 클릭 핸들러에는 평범한 함수를 씁니다.
+- `<ViewTransition>`의 `name`은 한 화면에서 겹치면 안 됩니다. 같은 상품 카드가 두 번 나올 수 있는 화면은 한쪽에 `morph={false}`를 줍니다(쇼핑몰 지도의 구역 패널).
+- three.js 화면을 새로 만들면 `shared/lib/three`의 `fitToCanvas`(크기 맞추기)·`toCanvasPoint`(3D → 화면 좌표)·`disposeStage`(떠날 때 GPU 자원 해제)를 씁니다.
+
+## 주석
+
+소스에는 신입 프론트엔드 개발자가 읽을 수 있는 설명 주석을 답니다(1.6.1에서 전체에 적용).
+
+- 파일 맨 위: 이 파일이 무엇이고 왜 있는지. 처음 나오는 기술 낱말은 한 줄로 풀어 씁니다.
+- 줄 위: 하는 일보다 **왜 그렇게 하는지**(접근성, 성능, 보안, 하이드레이션, 겪었던 함정).
+- JSX 안에서는 자식 자리에 `{/* … */}`, 속성 줄과 `return (` 바로 아래에는 `// …`를 씁니다(`return (` 바로 아래에 `{/* */}`를 쓰면 문법 오류).
+- 코드를 고치면 그 줄의 주석도 함께 고칩니다. 틀린 주석은 없는 것보다 나쁩니다.
+- 알아 둘 점 둘:
+  - Turbopack은 청크를 나눌 때 주석을 포함한 원본 크기를 봅니다. 주석만 늘려도 작은 청크가 따로 떨어질 수 있습니다(1.6.1에서 상담 화면의 320바이트 조각). 실행되는 코드는 같지만, 주석을 크게 늘린 뒤에는 `bun run check build`의 번들 크기를 봅니다.
+  - 관리 화면의 Wanted Sans 부분 집합을 다시 만드는 스크립트(`apps/web/scripts/fonts/build-wanted.py`)는 소스의 글자를 주석까지 모읍니다. 한글 완성형 2,350자는 늘 들어 있으므로, 주석에 드문 글자·기호를 쓰지 않으면 글꼴 크기는 달라지지 않습니다.
+
+## README 스크린샷
+
+`docs/images/*.png`(1440×900)는 `apps/web/scripts/screenshots.ts`가 정적 데모를 열어 찍습니다. 화면이 바뀌면 다시 찍어 함께 커밋합니다.
+
+```bash
+bun run build
+bun run --filter @01/web preview --port 3920    # 다른 터미널
+bun run --filter @01/web screenshots            # 배포본으로 찍으려면 주소를 인자로
+```
+
+시각 회귀 기준 이미지(`apps/web/e2e/__screenshots__`)와는 다른 것입니다. 그쪽은 Linux CI 결과물로만 바꿉니다.
 
 ## 상품 렌더 스튜디오
 
@@ -90,5 +144,6 @@ Chakra UI 3의 스타일 엔진(Emotion)이 서버에서 만든 `<style>`이 본
 - 실시간 서버: `apps/realtime/src/server.test.ts`가 빈 포트에 서버를 띄워 Socket.IO·MQTT(ws·tcp) 응답과 권한을 검사
 - E2E: `apps/web/e2e`, 공개 데모와 같은 정적 빌드(`out/`)를 `scripts/serve-static.ts`가 Pages처럼(`_headers`·`_redirects`·404) 띄워 검사. `chromium`(흐름·axe·키보드·동작 줄이기), `offline`(localhost 밖 요청 차단), `visual-desktop`·`visual-mobile`(시각 회귀, Linux만), `perf`(3D Web Vitals·프레임)
 - 시각 회귀 기준 이미지 바꾸기: Linux CI의 `E2E(visual)` 잡이 실패하면 올리는 `playwright-visual` 아티팩트의 `e2e/__screenshots__`를 받아 커밋합니다(또는 Playwright 공식 Docker 이미지 `mcr.microsoft.com/playwright:v<버전>-noble`에서 `--update-snapshots`). macOS에서 만든 이미지는 쓰지 않습니다.
-- CI 빌드 시간: Bun 설치 캐시·`.next/cache`·Playwright 브라우저 캐시, `concurrency`로 이전 실행 취소, 문서만 바뀌면 건너뜀, 빌드 결과(정적 `out/`)를 아티팩트로 넘겨 E2E 4개 잡(시각 회귀 잡이 3D 성능도)·Lighthouse 수집 10개 잡(병렬)이 다시 씀. 토큰이 필요한 원격 캐시는 쓰지 않습니다.
+- CI 빌드 시간: Bun 설치 캐시·`.next/cache`·Playwright 브라우저 캐시, `concurrency`로 이전 실행 취소, 빌드 결과(정적 `out/`)를 아티팩트로 넘겨 E2E 4개 잡(시각 회귀 잡이 3D 성능도)·Lighthouse 수집 10개 잡(병렬)이 다시 씀. 토큰이 필요한 원격 캐시는 쓰지 않습니다.
+- 문서만 바뀐 경우: `main`에 push할 때는 CI를 건너뛰고(`paths-ignore`), PR에서는 필수 검사 잡(`Lint · Format · Typecheck · Test`)이 검사 단계를 건너뛴 채 성공으로 끝납니다(필수 검사가 결과를 내야 병합할 수 있음). 이 잡의 이름은 `main` 보호 규칙에 걸려 있으므로 바꾸지 않습니다.
 - 실시간 서버 부하: `bun run load:realtime [초] [동시 연결]`(빈 포트에 서버를 띄워 autocannon, 로컬 전용. 운영 서버에 돌리지 않음)

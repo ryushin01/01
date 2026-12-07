@@ -1,6 +1,6 @@
 # 아키텍처
 
-"어떻게 짰는가"보다 "왜 이렇게 나눴는가"를 적습니다. 폴더별 역할과 데이터는 [development.md](development.md), 결정 기록은 [adr/](adr/001-bun-workspaces-next-fsd.md)에 있습니다.
+"어떻게 짰는가"보다 "왜 이렇게 나눴는가"를 적습니다. 폴더별 역할과 데이터는 [development.md](development.md), 흐름은 [sequence-diagrams.md](sequence-diagrams.md), 결정 기록은 [adr/](adr/001-bun-workspaces-next-fsd.md)에 있습니다.
 
 ## 구성
 
@@ -29,8 +29,13 @@ packages/catalog: 상품 48개·가격·추천(웹과 실시간 서버가 같은
   - `src/shared/config/build-modes.test.ts`가 서버 액션마다 `.demo` 짝이 있는지, 라우트 핸들러가 `route.server.ts`인지, 두 모드의 `next.config.ts` 값을 검사합니다.
 - **클라이언트 상태**: Valtio 스토어 둘입니다. 장바구니(`entities/cart/model/store.ts`)와 공개 데모의 브라우저 데모 DB(`shared/demo/store.ts`, `01-demo-db`·`01-demo-session`, zod로 검증, 없거나 깨지면 시드). 서버에서는 값을 바꾸지 않고 마운트 뒤에만 저장값(`01-cart`)을 읽어 hydration 경고를 피합니다. 서버 상태는 따로 캐시 라이브러리 없이 서버 컴포넌트가 직접 조회합니다.
 - **입력 검증**: 폼·URL·저장소·소켓 메시지는 zod로 검증합니다. 금액은 서버가 상품 목록으로 다시 계산합니다.
+- **3D 화면은 "캔버스 + 겹친 HTML"**: 쇼핑몰 행성·지형 지도·이벤트 행성의 three.js 캔버스는 장식으로 숨기고(`aria-hidden`), 누르는 것(착륙 지점, 행성)은 그 위에 겹쳐 놓은 진짜 `<button>`·`<a>`입니다. 그리기 루프가 프레임마다 3D 좌표를 화면 좌표로 바꿔 요소를 옮기므로(`shared/lib/three`의 `toCanvasPoint`) 키보드·스크린 리더로도 같은 기능을 씁니다. 캔버스 크기 맞추기와 GPU 자원 해제도 같은 폴더의 `fitToCanvas`·`disposeStage`가 맡습니다.
+- **이펙트 쓰는 방식**: 오래 도는 코드(그리기 루프, 스크롤 연출)가 최신 값을 읽을 때는 `useEffectEvent`, 요소가 있는 동안만 필요한 일은 ref 콜백의 정리 함수, 브라우저 조건은 `useSyncExternalStore`(`useMediaQuery`)를 씁니다([ADR-003](adr/003-react-19-effect-patterns.md)).
+- **화면 전환**: 상품 카드와 상세의 그림에 같은 전환 이름을 붙여(`<ViewTransition name>`, `productImageTransitionName`) 카드를 누르면 그림이 이어집니다. 장식이라 지원하지 않는 브라우저·동작 줄이기에서는 바로 바뀝니다.
 
 ## 데이터 흐름(주문)
+
+흐름 그림은 [sequence-diagrams.md](sequence-diagrams.md)의 "주문"에 있습니다.
 
 1. 장바구니(브라우저 저장) → 결제 폼(React Hook Form + zod) → `placeOrder`
 2. 서버 모드: Server Action이 세션 확인 → 입력 재검증 → 금액 재계산 → 시험 결제 대행(`PaymentGateway`) → 승인되면 주문·품목·결제를 한 트랜잭션으로 저장

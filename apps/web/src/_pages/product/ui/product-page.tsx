@@ -17,12 +17,13 @@ import {
   productImagePath,
   salePrice,
 } from "@/entities/product";
-import { RecentProducts, TrackView } from "@/features/recently-viewed";
 import { WishButton } from "@/features/wishlist";
 import { isDemo } from "@/shared/config";
 import { siteUrl } from "@/shared/config/index.server";
 import { JsonLdScript, pageMetadata, productJsonLd } from "@/shared/seo";
 import { AddToCart } from "./add-to-cart";
+import { RecentProducts } from "./recent-products";
+import { TrackView } from "./track-view";
 import { TryOn } from "./try-on";
 
 // Next 16에서는 params가 Promise다.

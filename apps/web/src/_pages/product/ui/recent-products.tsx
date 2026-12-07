@@ -6,7 +6,7 @@
 import { Box, Button, HStack, Stack, Text } from "@chakra-ui/react";
 import { useTranslations } from "next-intl";
 import { findProduct, ProductCard } from "@/entities/product";
-import { recentActions, useRecentlyViewed } from "../model/store";
+import { recentActions, useRecentlyViewed } from "../model/recent";
 
 /**
  * `exclude`: 지금 보고 있는 상품처럼 목록에서 뺄 slug. `limit`: 보여 줄 최대 개수.

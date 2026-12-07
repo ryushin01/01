@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * 최근 본 상품 스토어. 상품 상세를 열 때마다 그 상품을 맨 앞에 두고 8개까지만 남긴다(키 `01-recent`).
+ * 최근 본 상품 스토어. 상품 상세 화면에서만 쓰므로 이 페이지 슬라이스에 둔다. 상품 상세를 열 때마다 그 상품을 맨 앞에 두고 8개까지만 남긴다(키 `01-recent`).
  */
 import { createSlugListStore, useSlugList } from "@/shared/lib/storage";
 

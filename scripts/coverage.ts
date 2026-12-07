@@ -10,6 +10,7 @@ import { z } from "zod";
 
 const ROOT = resolve(import.meta.dir, "..");
 
+// 기준 파일(coverage-thresholds.json)의 모양: 워크스페이스마다 로직 계층·전체의 줄·함수 커버리지 하한(%)
 const thresholdSchema = z.object({
   logic: z.object({ lines: z.number(), functions: z.number() }),
   total: z.object({ lines: z.number(), functions: z.number() }),
@@ -31,12 +32,18 @@ const WORKSPACES: Record<string, { args: string[]; isLogic: (file: string) => bo
   },
 };
 
+/**
+ * 파일 하나의 커버리지: 전체 줄·함수 수와 실행된 수
+ */
 interface FileCoverage {
   file: string;
   lines: { found: number; hit: number };
   functions: { found: number; hit: number };
 }
 
+/**
+ * lcov 형식(커버리지 도구들이 함께 쓰는 글자 형식)을 읽는다. SF는 파일, LF·LH는 줄 전체·실행된 줄, FNF·FNH는 함수.
+ */
 function parseLcov(text: string, workspace: string): FileCoverage[] {
   const files: FileCoverage[] = [];
   let current: FileCoverage | null = null;
@@ -63,6 +70,9 @@ function parseLcov(text: string, workspace: string): FileCoverage[] {
   );
 }
 
+/**
+ * 여러 파일의 합계와 백분율
+ */
 function sum(files: FileCoverage[]) {
   const total = (pick: (entry: FileCoverage) => { found: number; hit: number }) => {
     const found = files.reduce((acc, entry) => acc + pick(entry).found, 0);
@@ -78,6 +88,7 @@ const rows: string[] = [];
 const failures: string[] = [];
 let testsFailed = false;
 
+// 워크스페이스마다: 커버리지와 함께 테스트를 돌리고 → lcov를 읽고 → 기준과 비교한다.
 for (const workspace of targets) {
   const setup = WORKSPACES[workspace];
   const limit = thresholds[workspace];

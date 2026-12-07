@@ -7,9 +7,11 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { buildModel } from "./models";
 
+// 결과 그림 한 변(px)과 슈퍼샘플 배율(두 배로 그린 뒤 줄여 가장자리를 매끄럽게 한다)
 const OUTPUT = 800;
 const SUPERSAMPLE = 2;
 
+// preserveDrawingBuffer: 그린 뒤에도 캔버스 내용을 남겨 그림으로 뽑을 수 있게 한다.
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1);
 renderer.setSize(OUTPUT * SUPERSAMPLE, OUTPUT * SUPERSAMPLE);
@@ -20,6 +22,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.VSMShadowMap;
 document.body.appendChild(renderer.domElement);
 
+// 환경 맵: 방 모양의 가상 조명(RoomEnvironment)을 금속·렌즈에 비치는 반사로 쓴다.
 const pmrem = new THREE.PMREMGenerator(renderer);
 const environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
 
@@ -41,6 +44,9 @@ function backdrop(): THREE.CanvasTexture {
 }
 const background = backdrop();
 
+/**
+ * 렌더 값 하나를 그림(data URL)으로 만든다: 모형 만들기 → 조명·카메라 → 그리기 → 800px로 줄이기.
+ */
 function renderSpec(spec: RenderSpec, seed: number): string {
   const scene = new THREE.Scene();
   scene.background = background;

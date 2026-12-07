@@ -8,6 +8,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve, sep } from "node:path";
 
 const ROOT = resolve(import.meta.dir, "../out");
+// `--port 3917`처럼 준 포트, 없으면 PORT 환경 변수, 그것도 없으면 3000
 const portArg = process.argv[process.argv.indexOf("--port") + 1];
 const PORT = Number(process.argv.includes("--port") ? portArg : (process.env.PORT ?? 3000));
 
@@ -16,6 +17,9 @@ if (!existsSync(resolve(ROOT, "index.html"))) {
   process.exit(1);
 }
 
+/**
+ * out/ 안의 설정 파일을 줄 단위로 읽는다(없으면 빈 목록).
+ */
 function readLines(name: string): string[] {
   const file = resolve(ROOT, name);
   return existsSync(file) ? readFileSync(file, "utf8").split("\n") : [];
@@ -38,6 +42,9 @@ const rewrites = readLines("_redirects")
     to,
   }));
 
+/**
+ * _redirects 규칙에 맞으면 대상 경로로 바꾼다(예: /orders/ord-123 → /orders/_).
+ */
 function rewrite(path: string): string {
   for (const rule of rewrites) {
     if (rule.splat ? path.startsWith(rule.prefix) : path === rule.prefix) return rule.to;
@@ -45,6 +52,9 @@ function rewrite(path: string): string {
   return path;
 }
 
+/**
+ * 주소에 해당하는 파일을 찾는다. Cloudflare Pages처럼 /shop → shop.html 또는 shop/index.html도 찾아본다. 없으면 null.
+ */
 function fileFor(path: string): string | null {
   const candidates = path.endsWith("/")
     ? [`${path}index.html`]
@@ -57,6 +67,9 @@ function fileFor(path: string): string | null {
   return null;
 }
 
+/**
+ * 파일을 보안 헤더와 함께 응답한다. status로 404 화면(파일은 있지만 상태는 404)도 낼 수 있다.
+ */
 function respond(file: string, status = 200): Response {
   const response = new Response(Bun.file(file), { status });
   headers.forEach((value, key) => {

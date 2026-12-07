@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 import { z } from "zod";
 
 const DIR = resolve(import.meta.dir, "../apps/web/.lighthouseci");
+// Lighthouse 결과 파일(JSON)에서 읽을 부분의 모양
 const category = z.object({ score: z.number().nullable() });
 const reportSchema = z.object({
   finalDisplayedUrl: z.string(),
@@ -22,7 +23,9 @@ const reportSchema = z.object({
   }),
 });
 
+// 점수는 0~1로 온다. 100점 만점으로 바꾸고 없으면 "-"
 const score = (value: number | null) => (value === null ? "-" : String(Math.round(value * 100)));
+// 결과 파일들을 읽어 화면별 점수 표의 줄로 만든다.
 const rows = readdirSync(DIR)
   .filter((file) => /^lhr-.*\.json$/.test(file))
   .map((file) => reportSchema.parse(JSON.parse(readFileSync(resolve(DIR, file), "utf8"))))

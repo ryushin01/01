@@ -17,10 +17,13 @@ import {
   productImagePath,
   salePrice,
 } from "@/entities/product";
+import { WishButton } from "@/features/wishlist";
 import { isDemo } from "@/shared/config";
 import { siteUrl } from "@/shared/config/index.server";
 import { JsonLdScript, pageMetadata, productJsonLd } from "@/shared/seo";
 import { AddToCart } from "./add-to-cart";
+import { RecentProducts } from "./recent-products";
+import { TrackView } from "./track-view";
 import { TryOn } from "./try-on";
 
 // Next 16에서는 params가 Promise다.
@@ -147,6 +150,13 @@ export async function ProductPage({ params }: Props) {
           </Box>
           {/* 재고가 0이면 담기 버튼을 잠근다. */}
           <AddToCart slug={product.slug} name={name} disabled={product.stock === 0} />
+          {/* 찜 버튼. 상세에서는 그림 위가 아니라 담기 버튼 아래에 둔다. */}
+          <HStack gap="2">
+            <WishButton slug={product.slug} name={name} />
+            <Text fontSize="sm" color="fg.muted">
+              {t("wishHint")}
+            </Text>
+          </HStack>
           {/* 선글라스만 가상 착용을 보여 준다. render.kind로 좁혔기 때문에 TryOn에 선글라스 값만 넘어간다. */}
           {product.render.kind === "sunglasses" ? (
             <TryOn spec={product.render} name={name} />
@@ -169,6 +179,10 @@ export async function ProductPage({ params }: Props) {
           ))}
         </SimpleGrid>
       </Stack>
+      {/* 최근 본 상품(지금 상품은 빼고). 본 기록이 없으면 아무것도 그리지 않는다. */}
+      <RecentProducts exclude={product.slug} />
+      {/* 이 상품을 "최근 본 상품"에 기록한다(화면에는 아무것도 그리지 않음). */}
+      <TrackView slug={product.slug} />
     </Stack>
   );
 }

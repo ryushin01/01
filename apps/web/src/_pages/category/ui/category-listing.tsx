@@ -1,16 +1,13 @@
 /**
- * 카테고리 상품 목록과 정렬 메뉴. 서버 모드와 정적 데모가 함께 쓴다(정렬 값만 다른 곳에서 온다).
+ * 카테고리 상품 목록과 정렬·가격대·스타일 메뉴. 서버 모드와 정적 데모가 함께 쓴다(조건 값만 다른 곳에서 온다).
  */
-import { Box, HStack, Link, SimpleGrid } from "@chakra-ui/react";
+import { STYLES, type Style } from "@01/catalog";
+import { Box, HStack, Link, Stack, Text } from "@chakra-ui/react";
 import NextLink from "next/link";
 import { useTranslations } from "next-intl";
-import {
-  type Category,
-  ProductCard,
-  type ProductSort,
-  productsIn,
-  sortProducts,
-} from "@/entities/product";
+import { type Category, type ProductSort, productsIn, sortProducts } from "@/entities/product";
+import { ProductGrid } from "@/widgets/product-grid";
+import { filterProducts, listingQuery, PRICE_RANGES, type PriceRange } from "../model/filter";
 
 // 정렬 선택지: 주소에 쓰는 값(value)과 번역 문구의 키(key)
 const SORTS: Array<{
@@ -23,51 +20,107 @@ const SORTS: Array<{
   { value: "discount", key: "sortDiscount" },
 ];
 
+// 메뉴 한 줄에 들어가는 선택지: 갈 주소, 보이는 글, 지금 고른 것인지
+interface Choice {
+  href: string;
+  label: string;
+  current: boolean;
+}
+
 /**
- * 정렬은 버튼이 아니라 링크(`?sort=…`)다. 주소로 상태를 나타내면 새로 고침·공유·뒤로 가기가 그대로 동작한다.
+ * 선택지 한 줄(정렬·가격대·스타일이 같은 모양이라 하나로 묶었다).
+ * 버튼이 아니라 링크다. 주소로 상태를 나타내면 새로 고침·공유·뒤로 가기가 그대로 동작한다.
  */
-export function CategoryListing({ category, sort }: { category: Category; sort: ProductSort }) {
-  const t = useTranslations("category");
-  const products = sortProducts(productsIn(category), sort);
+function ChoiceNav({ label, choices }: { label: string; choices: Choice[] }) {
   return (
-    <>
-      {/* 정렬 메뉴. 지금 고른 것에는 aria-current와 강조색 */}
-      <Box as="nav" aria-label={t("sort")}>
-        <HStack as="ul" listStyleType="none" gap="2" wrap="wrap">
-          {SORTS.map((option) => (
-            <li key={option.value}>
-              <Link
-                asChild
-                display="inline-flex"
-                minH="10"
-                alignItems="center"
-                px="4"
-                rounded="full"
-                borderWidth="1px"
-                borderColor={sort === option.value ? "accent.solid" : "border"}
-                color={sort === option.value ? "accent.fg" : "fg"}
-                fontSize="sm"
-              >
-                <NextLink
-                  href={`/shop/category/${category}?sort=${option.value}`}
-                  aria-current={sort === option.value ? "true" : undefined}
-                >
-                  {t(option.key)}
-                </NextLink>
-              </Link>
-            </li>
-          ))}
-        </HStack>
-      </Box>
-      {/* 좁은 화면 2열 → 3열 → 넓은 화면 4열 */}
-      <SimpleGrid as="ul" listStyleType="none" columns={{ base: 2, md: 3, lg: 4 }} gap="4">
-        {products.map((product, index) => (
-          <li key={product.slug}>
-            {/* 첫 줄(4개)의 그림은 화면에 바로 보이므로 먼저 받는다(priority). */}
-            <ProductCard product={product} priority={index < 4} />
+    // nav + aria-label: 화면 낭독기가 "정렬 탐색", "가격대 탐색"처럼 구역을 구분해 읽는다.
+    <Box as="nav" aria-label={label}>
+      <HStack as="ul" listStyleType="none" gap="2" wrap="wrap" align="center">
+        {/* 줄 머리의 이름표. nav의 이름과 같은 글이라 낭독기에는 숨긴다(두 번 읽지 않게). */}
+        <Text as="li" aria-hidden="true" fontSize="sm" color="fg.muted" minW="14">
+          {label}
+        </Text>
+        {choices.map((choice) => (
+          <li key={choice.href}>
+            <Link
+              asChild
+              display="inline-flex"
+              minH="10"
+              alignItems="center"
+              px="4"
+              rounded="full"
+              borderWidth="1px"
+              borderColor={choice.current ? "accent.solid" : "border"}
+              color={choice.current ? "accent.fg" : "fg"}
+              fontSize="sm"
+            >
+              {/* 지금 고른 것에는 aria-current와 강조색 */}
+              <NextLink href={choice.href} aria-current={choice.current ? "true" : undefined}>
+                {choice.label}
+              </NextLink>
+            </Link>
           </li>
         ))}
-      </SimpleGrid>
+      </HStack>
+    </Box>
+  );
+}
+
+export function CategoryListing({
+  category,
+  sort,
+  price = "all",
+  style = null,
+}: {
+  category: Category;
+  sort: ProductSort;
+  price?: PriceRange;
+  style?: Style | null;
+}) {
+  const t = useTranslations("category");
+  const ts = useTranslations("styles");
+  // 거른 뒤에 정렬한다.
+  const products = sortProducts(filterProducts(productsIn(category), { price, style }), sort);
+  // 한 조건만 바꾼 주소를 만든다. 나머지 조건은 지금 값을 그대로 둔다.
+  const href = (change: { sort?: ProductSort; price?: PriceRange; style?: Style | null }) =>
+    `/shop/category/${category}${listingQuery({ sort, price, style, ...change })}`;
+  return (
+    <>
+      <Stack gap="3">
+        <ChoiceNav
+          label={t("sort")}
+          choices={SORTS.map((option) => ({
+            href: href({ sort: option.value }),
+            label: t(option.key),
+            current: sort === option.value,
+          }))}
+        />
+        <ChoiceNav
+          label={t("price")}
+          choices={PRICE_RANGES.map((range) => ({
+            href: href({ price: range }),
+            label: t(`prices.${range}`),
+            current: price === range,
+          }))}
+        />
+        <ChoiceNav
+          label={t("style")}
+          choices={[
+            { href: href({ style: null }), label: t("styleAll"), current: style === null },
+            ...STYLES.map((value) => ({
+              href: href({ style: value }),
+              label: ts(value),
+              current: style === value,
+            })),
+          ]}
+        />
+      </Stack>
+      {/* role="status": 조건을 바꿔 개수가 달라지면 화면 낭독기가 읽어 준다. */}
+      <Text role="status" fontSize="sm" color="fg.muted">
+        {products.length > 0 ? t("shown", { count: products.length }) : t("noMatch")}
+      </Text>
+      {/* 첫 줄(4개)의 그림은 화면에 바로 보이므로 먼저 받는다. */}
+      <ProductGrid products={products} priorityCount={4} />
     </>
   );
 }

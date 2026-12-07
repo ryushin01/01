@@ -2,7 +2,7 @@ import { Badge, Box, Text } from "@chakra-ui/react";
 import Image from "next/image";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { ViewTransition } from "react";
+import { type ReactNode, ViewTransition } from "react";
 import { pick } from "../model/localize";
 import { type Product, productImagePath, productImageTransitionName } from "../model/product";
 import { PriceTag } from "./price-tag";
@@ -15,12 +15,16 @@ export function ProductCard({
   product,
   priority = false,
   morph = true,
+  action,
 }: {
   product: Product;
   priority?: boolean;
   // 상세 화면으로 갈 때 그림이 이어지게 할지(화면 전환). 한 화면에 같은 상품 카드가 두 번 나올 수 있는 곳에서는
   // 한쪽을 false로 둔다. 전환 이름이 겹치면 브라우저가 전환을 통째로 건너뛰기 때문이다.
   morph?: boolean;
+  // 카드 그림 오른쪽 위에 겹쳐 놓을 조작 요소(예: 찜 버튼). 카드 전체가 링크라 버튼을 그 안에 넣을 수 없어
+  // (링크 안의 버튼은 올바른 HTML이 아니다) 링크 옆에 따로 두고 위치만 겹친다.
+  action?: ReactNode;
 }) {
   const locale = useLocale();
   const t = useTranslations("categories");
@@ -54,7 +58,7 @@ export function ProductCard({
       ) : null}
     </Box>
   );
-  return (
+  const card = (
     // asChild: Box의 스타일을 자식(NextLink의 <a>)에 그대로 입힌다. div 안에 a를 한 겹 더 만들지 않는다.
     <Box
       asChild
@@ -98,6 +102,16 @@ export function ProductCard({
           <PriceTag product={product} />
         </Box>
       </NextLink>
+    </Box>
+  );
+  if (!action) return card;
+  return (
+    // position="relative": 안쪽의 absolute 요소(조작 요소)가 이 상자를 기준으로 자리 잡는다.
+    <Box position="relative" height="full">
+      {card}
+      <Box position="absolute" top="5" right="5" zIndex="1">
+        {action}
+      </Box>
     </Box>
   );
 }

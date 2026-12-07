@@ -10,6 +10,8 @@ const PUBLIC_PAGES = [
   "/shop",
   "/shop/category/rings",
   "/shop/products/meridian-navy-suit",
+  "/shop/search?q=navy",
+  "/shop/wishlist",
   "/cart",
   "/event",
   "/event/sunglasses",

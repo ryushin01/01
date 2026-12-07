@@ -2,6 +2,17 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.12.1 - 2026-12-08
+
+### 변경
+
+- 관리 대시보드 차트(일별 매출 선 그래프, 카테고리별 매출 막대 그래프)를 Recharts 대신 직접 그린 SVG로 바꿈. 상자의 실제 너비를 재서(ref 콜백의 `ResizeObserver`) 그 크기로 그리므로 글자가 늘어나지 않음. 점·막대에 마우스를 올리면 금액이 보임(`<title>`)
+- 눈금 계산은 순수 함수(`_pages/admin/model/chart-scale.ts`: 1·2·5 간격 눈금, x축 이름 고르기)로 두고 테스트를 더함
+
+### 제거
+
+- 런타임 의존성 `recharts`(관리 화면 전용, 약 98 kB)
+
 ## 1.12.0 - 2026-12-08
 
 ### 추가

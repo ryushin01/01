@@ -1,7 +1,7 @@
 # 01 (제로원) - 궤도 위의 패션 편집숍
 
 [![CI](https://github.com/ryushin01/01/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/01/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.12.0-e0692a)
+![version](https://img.shields.io/badge/version-1.12.1-e0692a)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 ![Bun](https://img.shields.io/badge/Bun-1.4-f9f1e1?logo=bun&logoColor=black)
 
@@ -70,7 +70,7 @@
 **되는 것**
 
 - 상품 48개(카테고리 6개 × 8개) 목록·정렬·가격대·스타일 거르기·검색·상세(그림 크게 보기·원래 크기 800px), 찜·최근 본 상품(브라우저 저장), 장바구니(브라우저 저장), 주문서 검증, 쿠폰(데모 코드 WELCOME10·ZERO01), 시험 결제(승인·거절), 주문 내역·상세, 주문 취소(보내기 전)·교환 반품 신청(배송 완료 뒤)
-- 데모 계정 로그인과 이메일 가입·로그인, 관리자만 보이는 대시보드(Recharts, 7·30·90일)·주문 상태 변경·주문 CSV 내려받기·상품 판매량·재고 편집. 공개 데모는 브라우저 데모 DB로, 서버 모드(`NEXT_PUBLIC_DEMO=0`)는 Better Auth + PGlite로 같은 화면이 동작합니다.
+- 데모 계정 로그인과 이메일 가입·로그인, 관리자만 보이는 대시보드(직접 그린 SVG 차트, 7·30·90일)·주문 상태 변경·주문 CSV 내려받기·상품 판매량·재고 편집. 공개 데모는 브라우저 데모 DB로, 서버 모드(`NEXT_PUBLIC_DEMO=0`)는 Better Auth + PGlite로 같은 화면이 동작합니다.
 - 실시간 상담: 로컬에서 `apps/realtime`을 켜면 Socket.IO 또는 MQTT(Aedes 브로커)로, 공개 데모에서는 브라우저 안 상담 봇으로 같은 규칙의 답을 받습니다.
 - 스타일 추천(자리·스타일·예산·함께 매치), 상품 상세의 "함께 하면 좋은 상품"
 - 선글라스 가상 착용: 선글라스 상품의 **카메라 켜고 써 보기**를 누르면 얼굴의 두 눈 위치를 찾아 그 상품의 선글라스를 씌워 보여 줍니다(영상은 브라우저 안에서만 처리)
@@ -97,16 +97,16 @@
 
 ## 기술 스택
 
-| 영역            | 사용                                                                                                                                                                                     |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 런타임·모노레포 | Bun 1.4, Bun workspaces(`apps/web`, `apps/realtime`, `packages/catalog`, `packages/consult`)                                                                                             |
-| 웹              | Next.js 16(App Router), React 19.3(`<ViewTransition>`, `useEffectEvent`), TypeScript 7, Chakra UI 3, React Hook Form + Zod, Valtio, Recharts, next-intl, next-themes, react-icons, Lenis |
-| 3D              | three.js(절차적 행성 셰이더, 지형 지도, 상품 렌더 스튜디오)                                                                                                                              |
-| AI              | TensorFlow.js + BlazeFace(선글라스 가상 착용, 브라우저 안 얼굴 인식)                                                                                                                     |
-| 인증·DB         | 공개 데모: 브라우저 데모 DB(Valtio + localStorage). 서버 모드: Better Auth(이메일·비밀번호), PGlite + Drizzle ORM                                                                        |
-| 실시간          | Socket.IO, Aedes(MQTT 브로커), MQTT.js(브라우저 MQTT over WebSocket)                                                                                                                     |
-| 품질            | Biome(린트·서식, 접근성 규칙), Stylelint(CSS), Husky + lint-staged(커밋 전 검사), Steiger(FSD 구조), Bun test + Testing Library(happy-dom), Playwright + axe                             |
-| 글꼴            | 쇼핑몰 Chakra Petch(영문)·구름 산스(한글), 관리 Albert Sans(영문)·Wanted Sans(한글), Oxanium(이벤트 HUD)                                                                                 |
+| 영역            | 사용                                                                                                                                                                           |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 런타임·모노레포 | Bun 1.4, Bun workspaces(`apps/web`, `apps/realtime`, `packages/catalog`, `packages/consult`)                                                                                   |
+| 웹              | Next.js 16(App Router), React 19.3(`<ViewTransition>`, `useEffectEvent`), TypeScript 7, Chakra UI 3, React Hook Form + Zod, Valtio, next-intl, next-themes, react-icons, Lenis |
+| 3D              | three.js(절차적 행성 셰이더, 지형 지도, 상품 렌더 스튜디오)                                                                                                                    |
+| AI              | TensorFlow.js + BlazeFace(선글라스 가상 착용, 브라우저 안 얼굴 인식)                                                                                                           |
+| 인증·DB         | 공개 데모: 브라우저 데모 DB(Valtio + localStorage). 서버 모드: Better Auth(이메일·비밀번호), PGlite + Drizzle ORM                                                              |
+| 실시간          | Socket.IO, Aedes(MQTT 브로커), MQTT.js(브라우저 MQTT over WebSocket)                                                                                                           |
+| 품질            | Biome(린트·서식, 접근성 규칙), Stylelint(CSS), Husky + lint-staged(커밋 전 검사), Steiger(FSD 구조), Bun test + Testing Library(happy-dom), Playwright + axe                   |
+| 글꼴            | 쇼핑몰 Chakra Petch(영문)·구름 산스(한글), 관리 Albert Sans(영문)·Wanted Sans(한글), Oxanium(이벤트 HUD)                                                                       |
 
 ## 실행 방법
 

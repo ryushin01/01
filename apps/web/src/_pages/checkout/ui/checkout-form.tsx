@@ -104,6 +104,7 @@ export function CheckoutForm({ defaultName }: { defaultName: string }) {
       if (result.error === "auth") router.push("/login?next=/checkout");
       else if (result.error === "declined") setServerError(t("declined"));
       else if (result.error === "empty") setServerError(t("emptyCart"));
+      else if (result.error === "stock") setServerError(t("outOfStock"));
       else setServerError(t("errorSummary", { count: 1 }));
     });
   });

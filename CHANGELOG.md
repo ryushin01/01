@@ -2,6 +2,12 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.6.4 - 2026-12-08
+
+### 수정
+
+- 주문을 받는 쪽이 재고를 확인하지 않던 것. 품절 상품은 화면에서만 담기를 막고 있어, 화면을 거치지 않은 요청은 재고보다 많이 주문할 수 있었음. `placeOrder`(서버 액션과 공개 데모의 `place-order.demo.ts` 모두)가 결제를 시도하기 전에 상품별 수량 합계를 재고와 비교하고(`shortOfStock`, 같은 상품이 여러 줄로 나뉘어 와도 합침) 넘으면 `{ ok: false, error: "stock" }`을 돌려줌. 결제 화면은 "재고보다 많이 담은 상품이 있습니다" 안내를 보여 줌(테스트 추가)
+
 ## 1.6.3 - 2026-12-08
 
 ### 변경

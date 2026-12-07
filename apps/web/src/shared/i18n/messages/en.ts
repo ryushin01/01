@@ -284,6 +284,7 @@ export const en: Messages = {
     errorSummary: "Please check {count} fields.",
     declined: "The card was declined (test decline card). Please use another card.",
     emptyCart: "Your cart is empty.",
+    outOfStock: "Some items exceed the available stock. Please reduce the quantity in your cart.",
     errors: {
       recipient: "Enter a recipient name of at least 2 characters.",
       phone: "Enter a mobile number like 010-1234-5678.",

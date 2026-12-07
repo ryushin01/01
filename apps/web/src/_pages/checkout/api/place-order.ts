@@ -7,7 +7,7 @@
  * 2) 결제가 승인된 뒤에만 주문을 남긴다. 주문·품목·결제는 한 트랜잭션으로 묶어 일부만 저장되는 일이 없게 한다.
  */
 import { findProduct, salePrice } from "@01/catalog";
-import { cartTotals } from "@/entities/cart";
+import { cartTotals, shortOfStock } from "@/entities/cart";
 import { currentUser } from "@/shared/auth/index.server";
 import { getDb, schema } from "@/shared/db";
 import { mockGateway } from "../model/payment";
@@ -24,6 +24,8 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   // 3) 금액 재계산. 장바구니가 비었으면(모르는 상품뿐이면) 거절
   const totals = cartTotals(lines);
   if (totals.count === 0) return { ok: false, error: "empty" };
+  // 재고보다 많이 담았으면 결제를 시도하기 전에 막는다(화면의 품절 표시는 믿지 않는다).
+  if (shortOfStock(lines).length > 0) return { ok: false, error: "stock" };
 
   // 4) 시험 결제. 실제 대행사를 붙이면 mockGateway 자리만 바뀐다.
   const orderId = newOrderId();

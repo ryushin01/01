@@ -53,6 +53,17 @@ describe("정적 데모 주문(place-order.demo)", () => {
     });
   });
 
+  test("재고보다 많이 담으면 결제하지 않고 주문도 남기지 않는다", async () => {
+    demoActions.signIn("demo-customer");
+    // orbit-01-black의 재고는 12개. 한 줄은 9개까지라 두 줄로 나눠 18개를 보낸다(화면을 거치지 않은 요청).
+    const tooMany = [
+      { slug: "orbit-01-black", quantity: 9 },
+      { slug: "orbit-01-black", quantity: 9 },
+    ];
+    expect(await placeOrder({ form, lines: tooMany })).toEqual({ ok: false, error: "stock" });
+    expect(readDemoDb().orders).toHaveLength(72);
+  });
+
   test("승인되면 상품 목록 값으로 금액을 다시 계산해 이 손님의 주문으로 남긴다", async () => {
     demoActions.signIn("demo-customer");
     const result = await placeOrder({ form, lines });

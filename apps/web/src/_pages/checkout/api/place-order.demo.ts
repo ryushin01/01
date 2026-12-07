@@ -4,7 +4,7 @@
  * 주문은 이 브라우저의 데모 DB(localStorage)에만 남는다. 같은 이름·같은 결과 모양이라 주문서 화면은 차이를 모른다.
  */
 import { findProduct, salePrice } from "@01/catalog";
-import { cartTotals } from "@/entities/cart";
+import { cartTotals, shortOfStock } from "@/entities/cart";
 import { demoActions, demoSessionUser } from "@/shared/demo";
 import { mockGateway } from "../model/payment";
 import { newOrderId, type PlaceOrderResult, placeOrderSchema } from "../model/schema";
@@ -17,6 +17,8 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   const { form, lines } = parsed.data;
   const totals = cartTotals(lines);
   if (totals.count === 0) return { ok: false, error: "empty" };
+  // 재고보다 많이 담았으면 결제를 시도하기 전에 막는다(화면의 품절 표시는 믿지 않는다).
+  if (shortOfStock(lines).length > 0) return { ok: false, error: "stock" };
 
   const orderId = newOrderId();
   const charge = await mockGateway.charge({

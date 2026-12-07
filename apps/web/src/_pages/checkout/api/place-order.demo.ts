@@ -4,10 +4,11 @@
  * 주문은 이 브라우저의 데모 DB(localStorage)에만 남는다. 같은 이름·같은 결과 모양이라 주문서 화면은 차이를 모른다.
  */
 import { findProduct, salePrice } from "@01/catalog";
-import { cartTotals, shortOfStock } from "@/entities/cart";
+import { cartTotals } from "@/entities/cart";
 import { demoActions, demoSessionUser } from "@/shared/demo";
 import { mockGateway } from "../model/payment";
 import { newOrderId, type PlaceOrderResult, placeOrderSchema } from "../model/schema";
+import { shortOfStock } from "../model/stock";
 
 export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   const user = demoSessionUser();

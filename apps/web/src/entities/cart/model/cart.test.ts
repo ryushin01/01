@@ -2,7 +2,7 @@
  * 장바구니 계산 테스트(순수 함수): 담기·수량·저장값 검사·합계와 배송비.
  */
 import { expect, test } from "bun:test";
-import { addLine, cartTotals, parseCart, setQuantity, shortOfStock } from "./cart";
+import { addLine, cartTotals, parseCart, setQuantity } from "./cart";
 
 test("같은 상품을 담으면 수량이 늘고 9개를 넘지 않는다", () => {
   let lines = addLine([], "orbit-01-black", 5);
@@ -43,21 +43,4 @@ test("합계: 5만 원 미만이면 배송비 3,000원", () => {
   // 5만 원 미만 상품이 없어 직접 만든 줄로 확인할 수 없으므로 계산 규칙만 본다.
   const totals = cartTotals([{ slug: "twist-band-rose", quantity: 1 }]);
   expect(totals.total).toBe(totals.subtotal - totals.discount + totals.shippingFee);
-});
-
-test("재고보다 많이 담은 상품을 찾아낸다(같은 상품의 여러 줄은 합친다)", () => {
-  // 가짜 상품 목록: a는 3개, b는 1개 남았고 c는 없는 상품
-  const find = (slug: string) => ({ a: { stock: 3 }, b: { stock: 1 } })[slug];
-  expect(shortOfStock([{ slug: "a", quantity: 3 }], find)).toEqual([]);
-  expect(
-    shortOfStock(
-      [
-        { slug: "a", quantity: 2 },
-        { slug: "b", quantity: 2 },
-        { slug: "a", quantity: 2 },
-        { slug: "c", quantity: 9 },
-      ],
-      find,
-    ),
-  ).toEqual(["a", "b"]);
 });

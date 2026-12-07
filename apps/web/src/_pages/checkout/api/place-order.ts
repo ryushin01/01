@@ -7,11 +7,12 @@
  * 2) 결제가 승인된 뒤에만 주문을 남긴다. 주문·품목·결제는 한 트랜잭션으로 묶어 일부만 저장되는 일이 없게 한다.
  */
 import { findProduct, salePrice } from "@01/catalog";
-import { cartTotals, shortOfStock } from "@/entities/cart";
+import { cartTotals } from "@/entities/cart";
 import { currentUser } from "@/shared/auth/index.server";
 import { getDb, schema } from "@/shared/db";
 import { mockGateway } from "../model/payment";
 import { digitsOnly, newOrderId, type PlaceOrderResult, placeOrderSchema } from "../model/schema";
+import { shortOfStock } from "../model/stock";
 
 export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   // 1) 로그인 확인

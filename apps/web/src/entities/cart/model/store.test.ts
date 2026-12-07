@@ -1,7 +1,11 @@
+/**
+ * 장바구니 스토어 테스트: 상태 반영, localStorage 저장, 다른 탭과 맞추기.
+ */
 import { beforeEach, expect, test } from "bun:test";
 import { cartTotals } from "./cart";
 import { CART_STORAGE_KEY, cartActions, cartState, startCartSync } from "./store";
 
+// 테스트마다 저장소와 스토어를 비운다.
 beforeEach(() => {
   window.localStorage.clear();
   cartActions.clear();

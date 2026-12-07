@@ -1,7 +1,11 @@
+/**
+ * 브라우저 데모 DB 주문 조회 테스트. 서버 조회(queries.ts)와 같은 모양·같은 권한 규칙인지 본다.
+ */
 import { describe, expect, test } from "bun:test";
 import { buildDemoSeed } from "@/shared/demo";
 import { demoAdminData, demoOrderOf, demoOrdersOf } from "./browser-queries";
 
+// 날짜를 고정해 시드가 늘 같게 한다(테스트는 "오늘"에 따라 결과가 달라지면 안 된다).
 const now = new Date("2026-12-06T03:00:00Z");
 const db = buildDemoSeed(now);
 

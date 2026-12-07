@@ -1,11 +1,18 @@
+/**
+ * 첫 방문 인트로 테스트: 대화상자로 뜨는지, 건너뛰기·Escape·자동 넘김, 재방문·동작 줄이기에서는 뜨지 않는지.
+ */
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { CourtZeroIntro, INTRO_DONE_EVENT, INTRO_STORAGE_KEY } from "./court-zero-intro";
 
+// 인트로에 넘길 화면 문구
 const LABELS = { label: "01 시작 화면", start: "START", skip: "연출 건너뛰기", about: "01 소개" };
 
+/**
+ * 메인 본문 자리(<main data-home-page>)를 만들어 붙인다. 인트로가 이 요소에 inert를 거는지 보려는 것이다.
+ */
 function mountPage() {
   const page = document.createElement("main");
   page.setAttribute("data-home-page", "");
@@ -13,6 +20,7 @@ function mountPage() {
   return page;
 }
 
+// 테스트마다 "봤음" 기록과 <html>의 상태를 지운다.
 beforeEach(() => {
   sessionStorage.clear();
   document.documentElement.removeAttribute("data-intro");

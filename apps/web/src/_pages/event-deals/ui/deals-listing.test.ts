@@ -1,3 +1,6 @@
+/**
+ * 할인 목록의 쪽 번호 읽기 테스트(주소의 ?page= 값은 사용자가 마음대로 바꿀 수 있다).
+ */
 import { expect, test } from "bun:test";
 import { parsePage } from "./deals-listing";
 

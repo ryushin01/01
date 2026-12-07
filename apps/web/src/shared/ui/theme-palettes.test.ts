@@ -1,3 +1,6 @@
+/**
+ * 화면별 테마 테스트: 경로마다 맞는 테마를 고르는지, 테마끼리 색이 실제로 다른지.
+ */
 import { describe, expect, test } from "bun:test";
 import { THEME_PALETTES, themeForPath } from "./theme-palettes";
 

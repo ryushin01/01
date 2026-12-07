@@ -1,6 +1,10 @@
+/**
+ * 관리 대시보드 집계 테스트(순수 함수): 일별 매출, 요약 숫자, 카테고리별 매출.
+ */
 import { expect, test } from "bun:test";
 import { dailyRevenue, kpis, revenueByCategory } from "./stats";
 
+// 기준 시각과 손으로 만든 주문 몇 건(취소 주문, 범위 밖 날짜 포함)
 const now = new Date("2026-11-22T03:00:00Z");
 const orders = [
   {

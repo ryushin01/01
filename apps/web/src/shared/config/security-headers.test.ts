@@ -1,3 +1,6 @@
+/**
+ * 보안 헤더 테스트: CSP 내용, 카메라 권한, 상담 서버 출처, Cloudflare Pages용 _headers 파일 형식.
+ */
 import { expect, test } from "bun:test";
 import { pagesHeadersFile, securityHeaders } from "./security-headers";
 

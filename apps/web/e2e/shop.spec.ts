@@ -1,3 +1,8 @@
+/**
+ * 화면 흐름 E2E: 인트로 → 메인 → 쇼핑몰 지도 → 구매(담기·로그인·시험 결제·주문 상세) → 이벤트 → 상담 → 추천 → 관리,
+ * 그리고 언어 전환, 데모 데이터 유지·초기화, 가입, 브랜드 메타데이터.
+ * 요소는 역할과 이름으로 찾는다(getByRole). 화면 문구가 바뀌면 테스트도 함께 고친다.
+ */
 import { expect, test } from "@playwright/test";
 import { collectPageErrors, demoLogin, skipIntro } from "./helpers";
 
@@ -7,7 +12,7 @@ test("인트로: COURT ZERO가 끝나면 메인이 드러나고 쇼핑몰로 들
   const intro = page.getByRole("dialog", { name: "01 시작 화면" });
   await expect(intro).toBeVisible();
   await expect(intro.getByRole("heading", { name: "COURT ZERO" })).toBeVisible();
-  // 약 4초 연출 뒤 조각이 흩어지며 자동으로 메인으로 넘어간다.
+  // 약 4초 연출 뒤 조각이 흩어지며 자동으로 메인으로 넘어간다(Playwright의 expect는 조건이 맞을 때까지 기다려 준다).
   await expect(intro).toBeHidden({ timeout: 15_000 });
   await expect(page.getByRole("heading", { level: 1, name: "01" })).toBeVisible();
   await page.getByRole("link", { name: "쇼핑몰 둘러보기" }).first().click();
@@ -78,7 +83,7 @@ test("구매 흐름: 담기 → 데모 손님 로그인 → 시험 결제 → �
   await demoLogin(page, "customer", "/checkout");
   await expect(page.getByRole("heading", { level: 1, name: "주문·결제" })).toBeVisible();
 
-  // 빈 칸으로 내면 오류 요약과 칸별 오류
+  // 빈 칸으로 제출하면 오류 요약(role="alert")과 칸별 오류가 보여야 한다.
   await page.getByRole("button", { name: /결제하기/ }).click();
   await expect(
     page.getByRole("alert").filter({ hasText: "입력한 내용을 확인해 주세요" }),
@@ -112,7 +117,7 @@ test("이벤트: 스크롤하면 행성을 고를 수 있고, 할인 목록은 �
 }) => {
   await page.goto("/event");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("어느 행성이");
-  // 처음에는 행성 단추가 숨어 있다가 스크롤하면 나온다.
+  // 처음에는 행성 링크가 숨어 있다가 스크롤하면 나온다.
   const planet = page.getByRole("link", { name: /실카라 행성 · 넥타이 할인/ });
   await expect(planet).toBeHidden();
   await page.mouse.move(600, 400);
@@ -223,7 +228,7 @@ test("언어를 영어로 바꾸면 같은 화면의 영어판(/en)으로 가고
 test("데모 데이터는 새로 고쳐도 남고, 초기화하면 처음 상태로 돌아간다", async ({ page }) => {
   await demoLogin(page, "customer", "/orders");
   await expect(page.getByRole("heading", { level: 1, name: "주문 내역" })).toBeVisible();
-  // 시드 주문(ord-0001)의 상세는 주소로 바로 열어도 뜬다(브라우저에서 만든 주문 번호도 같은 화면이 받음).
+  // 시드 주문(ord-0001)의 상세는 주소로 바로 열어도 뜬다(브라우저에서 만든 주문 번호도 같은 화면이 받는다).
   await page.goto("/orders/ord-0001");
   await expect(page.getByRole("heading", { level: 1, name: "주문 상세" })).toBeVisible();
   await expect(page.getByText("주문 번호 ord-0001")).toBeVisible();

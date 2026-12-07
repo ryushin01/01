@@ -1,3 +1,6 @@
+/**
+ * 주문 상세 주소 읽기 테스트(정적 데모는 주문 번호를 브라우저 주소에서 읽는다).
+ */
 import { expect, test } from "bun:test";
 import { readOrderLocation } from "./location";
 

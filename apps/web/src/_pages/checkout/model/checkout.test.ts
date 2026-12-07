@@ -1,7 +1,11 @@
+/**
+ * 주문서 검사 규칙(zod 스키마)과 시험 결제의 테스트. 화면 없이 순수 함수만 부른다.
+ */
 import { describe, expect, test } from "bun:test";
 import { DECLINE_CARD, mockGateway } from "./payment";
 import { checkoutFormSchema, isFutureExpiry } from "./schema";
 
+// 통과하는 기준 값
 const valid = {
   recipient: "김하늘",
   phone: "010-1234-5678",

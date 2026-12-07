@@ -1,3 +1,6 @@
+/**
+ * 지형 생성 테스트: 잡음이 늘 같은 값을 내는지(절차적 지형이 매번 같아야 한다)와 크레이터가 실제로 패였는지.
+ */
 import { expect, test } from "bun:test";
 import { fbm, heightAt } from "./terrain";
 

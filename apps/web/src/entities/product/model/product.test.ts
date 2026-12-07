@@ -1,3 +1,6 @@
+/**
+ * 상품 모델 테스트: 정렬, 주소 값 검사, 카테고리 요약.
+ */
 import { expect, test } from "bun:test";
 import {
   categorySummary,

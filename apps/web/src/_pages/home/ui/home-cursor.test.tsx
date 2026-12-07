@@ -1,9 +1,16 @@
+/**
+ * 메인의 따라다니는 커서 테스트. 조건(마우스가 있는 넓은 화면)에 따라 그리는지와, 마우스를 따라가는지.
+ */
 import { afterEach, expect, test } from "bun:test";
 import { cleanup, render } from "@testing-library/react";
 import { HomeCursor } from "./home-cursor";
 
+// 테스트가 바꾼 matchMedia를 끝나고 되돌리려고 원래 것을 기억해 둔다.
 const original = window.matchMedia;
 
+/**
+ * 미디어 쿼리 결과를 정해 주는 가짜 matchMedia(happy-dom에는 화면 크기·마우스 유무가 없다).
+ */
 function matchMediaReturning(matches: boolean) {
   window.matchMedia = (query: string) =>
     Object.assign(new EventTarget(), {

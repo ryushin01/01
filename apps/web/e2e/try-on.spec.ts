@@ -1,10 +1,12 @@
+/**
+ * 선글라스 가상 착용 E2E. 진짜 카메라 대신 크롬의 시험용 가짜 카메라로 켜서, 모델을 불러오고 얼굴을 찾는 단계까지 간다.
+ * TensorFlow.js와 모델은 버튼을 누른 뒤에만 받고, 모든 요청은 이 서버 안에서 끝난다(바깥 주소로 나가지 않는다).
+ * 가짜 카메라에는 얼굴이 없어 "실제로 얼굴에 씌우는 장면"은 자동으로 확인하지 못한다.
+ */
 import { expect, test } from "@playwright/test";
 import { collectPageErrors, expectNoAxeViolations } from "./helpers";
 
-/**
- * 선글라스 가상 착용: 가짜 카메라(크롬 시험용 장치)로 켜서 모델을 불러오고 얼굴을 찾는 단계까지 간다.
- * TensorFlow.js와 모델은 버튼을 누른 뒤에만 받고, 모든 요청은 이 서버 안에서 끝난다.
- */
+// 카메라 권한을 미리 허용하고, 크롬에 가짜 카메라 장치를 쓰라고 알린다.
 test.use({
   permissions: ["camera"],
   launchOptions: { args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] },

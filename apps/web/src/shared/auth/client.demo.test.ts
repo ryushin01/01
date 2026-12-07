@@ -1,3 +1,6 @@
+/**
+ * 정적 데모용 로그인 클라이언트 테스트: 데모 계정 로그인, 오류 코드, 가입, 비밀번호가 해시로만 남는지.
+ */
 import { beforeEach, describe, expect, test } from "bun:test";
 import { DEMO_ACCOUNTS } from "../config/env";
 import { demoActions, demoSessionUser, readDemoDb } from "../demo";

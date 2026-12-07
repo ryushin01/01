@@ -1,3 +1,6 @@
+/**
+ * 스타일 추천 설문 테스트: 고르지 않고 제출하면 오류가, 고르면 추천 결과가 보이는지.
+ */
 import { afterEach, expect, test } from "bun:test";
 import { cleanup, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

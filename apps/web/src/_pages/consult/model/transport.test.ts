@@ -1,3 +1,6 @@
+/**
+ * 상담 전송 방식 테스트: 브라우저 안 봇의 순서(내 말 → 봇의 답)와, 서버에 닿지 않을 때 연결이 거부되는지.
+ */
 import { expect, test } from "bun:test";
 import type { ChatMessage } from "@01/consult";
 import { createLocalTransport, createSocketTransport } from "./transport";

@@ -1,14 +1,16 @@
+/**
+ * 성능 E2E: 3D 화면과 메인의 Web Vitals(LCP·CLS)와 초당 프레임 수를 재서 기준(e2e/perf-budgets.json)과 비교한다.
+ * - LCP: 가장 큰 내용이 그려지기까지 걸린 시간. CLS: 화면이 그려지는 동안 요소가 밀린 정도.
+ * - 기준은 CI(ubuntu-latest)의 소프트웨어 WebGL에서 잰 값에 맞췄다. 소프트웨어 WebGL의 프레임 수는 실행마다
+ *   크게 흔들려(예: /shop 3~6.5) 잰 값 가운데 가장 낮은 쪽 아래로 둔다.
+ * - CI에서는 잰 값을 실행 요약($GITHUB_STEP_SUMMARY) 표에 더한다.
+ */
 import { appendFileSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 import { z } from "zod";
 
-/**
- * 3D 화면(과 메인 인트로) 성능: Web Vitals(LCP·CLS)와 3초 동안 그린 프레임 수(초당)를 잰다.
- * 기준은 e2e/perf-budgets.json(CI ubuntu-latest의 소프트웨어 WebGL에서 잰 값에 맞춤).
- * 소프트웨어 WebGL의 프레임 수는 실행마다 크게 흔들려(예: /shop 3~6.5) 잰 값 중 가장 낮은 쪽 아래로 둔다.
- * CI에서는 잰 값을 $GITHUB_STEP_SUMMARY 표에 더한다.
- */
+// 기준 파일의 모양(주소 → LCP·CLS 상한, 프레임 하한)과 페이지에서 잰 값의 모양. JSON도 바깥 입력이라 zod로 확인한다.
 const budgetSchema = z.record(
   z.string(),
   z.object({ lcpMs: z.number(), cls: z.number(), minFps: z.number() }),

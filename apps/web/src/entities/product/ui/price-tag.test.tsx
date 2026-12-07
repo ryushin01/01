@@ -1,3 +1,6 @@
+/**
+ * 가격표 컴포넌트 테스트. 스크린 리더가 읽는 글("20% 할인", "할인가", "정가")까지 확인한다.
+ */
 import { afterEach, expect, test } from "bun:test";
 import { cleanup, screen } from "@testing-library/react";
 import { renderWithProviders } from "@/shared/testing";

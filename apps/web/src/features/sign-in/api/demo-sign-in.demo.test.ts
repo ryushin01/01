@@ -1,3 +1,6 @@
+/**
+ * 데모 입장 테스트: "손님으로/관리자로 둘러보기"가 브라우저 데모 세션에 로그인하는지.
+ */
 import { beforeEach, expect, test } from "bun:test";
 import { demoActions, demoSessionUser } from "@/shared/demo";
 import { demoSignIn } from "./demo-sign-in.demo";

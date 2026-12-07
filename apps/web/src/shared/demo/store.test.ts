@@ -1,3 +1,6 @@
+/**
+ * 데모 시드와 브라우저 데모 DB 테스트: 시드가 늘 같은지, 저장·다른 탭·깨진 저장값·초기화가 맞게 동작하는지.
+ */
 import { beforeEach, describe, expect, test } from "bun:test";
 import { DEMO_ACCOUNTS } from "../config/env";
 import { parseDemoDb } from "./schema";
@@ -11,8 +14,10 @@ import {
   readDemoDb,
 } from "./store";
 
+// 날짜를 고정해 시드를 늘 같게
 const now = new Date("2026-12-06T03:00:00Z");
 
+// 테스트마다 저장소와 데모 DB를 처음 상태로
 beforeEach(() => {
   window.localStorage.clear();
   demoActions.reset();

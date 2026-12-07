@@ -1,3 +1,6 @@
+/**
+ * 상품 상세 화면(`/shop/products/<slug>`): 큰 그림, 이름·가격·소재, 장바구니 담기, (선글라스) 가상 착용, 함께 하면 좋은 상품.
+ */
 import { recommend } from "@01/catalog";
 import { Badge, Box, Grid, Heading, HStack, Link, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import type { Metadata } from "next";
@@ -20,18 +23,18 @@ import { JsonLdScript, pageMetadata, productJsonLd } from "@/shared/seo";
 import { AddToCart } from "./add-to-cart";
 import { TryOn } from "./try-on";
 
+// Next 16에서는 params가 Promise다.
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
-/**
- * 정적 데모는 상품 화면을 모두 미리 만든다. 서버 모드는 요청 때 그리므로 두지 않는다
- * (있으면 미리 만든 화면으로 여겨 요청 때 쿠키를 읽는 순간 500이 난다).
- */
+// 정적 데모는 상품 화면 48개를 빌드 때 미리 만든다. 서버 모드는 요청 때 그리므로 두지 않는다
+// (있으면 "미리 만든 화면"으로 여겨, 요청 때 쿠키를 읽는 순간 500이 난다).
 export const generateStaticParams = isDemo
   ? (): Array<{ slug: string }> => PRODUCTS.map((product) => ({ slug: product.slug }))
   : undefined;
 
+// 탭 제목·설명·공유 카드를 상품 정보로 채운다.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = findProduct((await params).slug);
   if (!product) return {};
@@ -48,11 +51,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export async function ProductPage({ params }: Props) {
   const product = findProduct((await params).slug);
+  // 없는 상품이면 404. notFound()는 예외를 던지므로 이 줄 뒤에서는 product가 있다고 TypeScript가 안다.
   if (!product) notFound();
   const locale = await getLocale();
   const t = await getTranslations("product");
   const tc = await getTranslations();
   const name = pick(product.name, locale);
+  // 함께 하면 좋은 상품 네 개: 이 상품과 어울리는 카테고리, 같은 자리·스타일을 기준으로 추천한다.
   const pairs = recommend({
     basedOn: [product.slug],
     occasion: product.occasions[0],
@@ -61,6 +66,7 @@ export async function ProductPage({ params }: Props) {
   });
   return (
     <Stack maxW="7xl" mx="auto" px={{ base: "4", md: "8" }} py="10" gap="16">
+      {/* 검색 엔진용 구조화 데이터(상품 이름·가격·경로). 화면에는 보이지 않는다. */}
       <JsonLdScript
         data={productJsonLd({
           baseUrl: siteUrl(),
@@ -75,13 +81,16 @@ export async function ProductPage({ params }: Props) {
           shopName: tc("common.nav.shop"),
         })}
       />
+      {/* 넓은 화면은 좌우 두 칸(그림 | 정보), 좁은 화면은 위아래로 쌓인다. */}
       <Grid
         templateColumns={{ base: "1fr", md: "1fr 1fr" }}
         gap={{ base: "6", md: "12" }}
         alignItems="start"
       >
+        {/* priority: 이 화면에서 가장 큰 그림이라 먼저 받는다. 대체 텍스트는 "○○ 상품 사진". */}
         <ProductImage slug={product.slug} alt={t("imageAlt", { name })} priority />
         <Stack gap="5">
+          {/* 카테고리로 돌아가는 링크(작은 대문자) */}
           <Link
             asChild
             fontSize="sm"
@@ -98,6 +107,7 @@ export async function ProductPage({ params }: Props) {
           </Heading>
           <Text color="fg.muted">{pick(product.summary, locale)}</Text>
           <PriceTag product={product} size="lg" />
+          {/* 상품 정보: <dl>의 "이름(dt) - 값(dd)" 짝을 두 칸 격자로 놓는다. */}
           <Box
             as="dl"
             display="grid"
@@ -135,12 +145,15 @@ export async function ProductPage({ params }: Props) {
             </Text>
             <dd />
           </Box>
+          {/* 재고가 0이면 담기 버튼을 잠근다. */}
           <AddToCart slug={product.slug} name={name} disabled={product.stock === 0} />
+          {/* 선글라스만 가상 착용을 보여 준다. render.kind로 좁혔기 때문에 TryOn에 선글라스 값만 넘어간다. */}
           {product.render.kind === "sunglasses" ? (
             <TryOn spec={product.render} name={name} />
           ) : null}
         </Stack>
       </Grid>
+      {/* 함께 하면 좋은 상품과 추천 이유(어울리는 조합 · 같은 자리 · 같은 스타일 · 할인 중) */}
       <Stack as="section" aria-labelledby="pairs-title" gap="5">
         <Heading as="h2" id="pairs-title" size="xl" fontWeight="600">
           {t("pairs")}

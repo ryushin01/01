@@ -7,15 +7,20 @@ import { seoulTime } from "@/shared/lib";
 import { HudFrame } from "@/shared/ui";
 import { HeroPlanet } from "./hero-planet";
 
-/** 쇼핑몰 첫 화면: 왼쪽 HUD 패널, 오른쪽 행성(windowtomars 첫 화면 구성) */
+/**
+ * 쇼핑몰 첫 화면의 히어로: 왼쪽 HUD 패널(제목·수치·버튼), 오른쪽 3D 행성(Window to Mars 첫 화면 구성).
+ * 글과 수치는 서버 컴포넌트가 그리고, 3D 행성만 클라이언트 컴포넌트(HeroPlanet)다.
+ */
 export async function ShopHero() {
   const t = await getTranslations("shop");
   const tc = await getTranslations("categories");
   const locale = await getLocale();
+  // 카테고리별 요약에서 전체 수치를 뽑는다: 할인 상품 수, 최대 할인율과 그 카테고리
   const summaries = CATEGORIES.map(categorySummary);
   const deals = PRODUCTS.filter((product) => product.discountRate > 0).length;
   const maxDeal = Math.max(...summaries.map((summary) => summary.maxDiscount));
   const best = summaries.find((summary) => summary.maxDiscount === maxDeal);
+  // 패널에 보일 수치 넷
   const stats = [
     { label: t("stats.products"), value: String(PRODUCTS.length) },
     { label: t("stats.deals"), value: String(deals) },
@@ -34,6 +39,7 @@ export async function ShopHero() {
       color="#f2ece2"
       overflow="hidden"
     >
+      {/* 행성 자리. 좁은 화면에서는 글 뒤에 흐리게 깔린다(opacity 0.45). */}
       <Box
         position="absolute"
         inset="0"
@@ -41,6 +47,7 @@ export async function ShopHero() {
         opacity={{ base: 0.45, lg: 1 }}
       >
         <HeroPlanet
+          // 위성 셋에 붙는 이름표(상담·이벤트·추천)
           labels={[
             { title: "CONSULT", detail: tc("suits.planet") },
             {
@@ -77,6 +84,7 @@ export async function ShopHero() {
               {t("heroTitle")}
             </Heading>
             <Text color="#d9d1c4">{t("heroBody", { time: seoulTime(new Date(), locale) })}</Text>
+            {/* 수치: <dl>을 두 칸 격자로. 홀수 번째 칸에만 왼쪽 선을 그어 칸을 나눈다. */}
             <Grid
               as="dl"
               templateColumns="1fr 1fr"
@@ -109,6 +117,7 @@ export async function ShopHero() {
               ))}
             </Grid>
             <HStack gap="6" wrap="wrap">
+              {/* "행성 탐사": 같은 화면의 지도(#planet-map)로 내려가는 링크 */}
               <Link
                 asChild
                 display="inline-flex"

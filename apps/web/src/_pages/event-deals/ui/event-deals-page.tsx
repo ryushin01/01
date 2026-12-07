@@ -1,3 +1,6 @@
+/**
+ * 카테고리 할인 목록 화면(`/event/<카테고리>`).
+ */
 import { Box, Heading, Link, Stack, Text } from "@chakra-ui/react";
 import type { Metadata } from "next";
 import NextLink from "next/link";
@@ -17,7 +20,7 @@ interface Props {
   searchParams: Promise<{ page?: string }>;
 }
 
-/** 정적 데모는 카테고리 할인 화면을 모두 미리 만든다(서버 모드는 요청 때 그려 두지 않는다, product-page 참고). */
+// 정적 데모는 여섯 카테고리의 할인 화면을 빌드 때 미리 만든다(서버 모드는 요청 때 그리므로 두지 않는다. product-page 참고).
 export const generateStaticParams = isDemo
   ? (): Array<{ category: string }> => CATEGORIES.map((category) => ({ category }))
   : undefined;
@@ -37,13 +40,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-/** 카테고리 할인 목록: 위 이벤트 배너 · 가운데 할인 상품 · 아래 페이지 이동 */
+/**
+ * 구성: 위에 이벤트 배너, 가운데 할인 상품, 아래 페이지 이동
+ */
 export async function EventDealsPage({ params, searchParams }: Props) {
   const category = parseCategory((await params).category);
   if (!category) notFound();
   const t = await getTranslations("event");
   const tc = await getTranslations("categories");
   const summary = categorySummary(category);
+  // 그 카테고리 행성의 색(이벤트 지도와 같은 팔레트)으로 배너의 행성을 그린다.
   const look = PLANET_LOOKS[category];
   const name = tc(`${category}.name`);
   const planet = tc(`${category}.planet`);
@@ -59,6 +65,7 @@ export async function EventDealsPage({ params, searchParams }: Props) {
         position="relative"
         overflow="hidden"
       >
+        {/* 배너의 행성: 3D 대신 CSS 그러데이션과 그림자로 그린 원(장식) */}
         <Box
           aria-hidden="true"
           position="absolute"
@@ -104,11 +111,12 @@ export async function EventDealsPage({ params, searchParams }: Props) {
       </Box>
 
       {isDemo ? (
-        // 정적 데모: ?page=를 브라우저에서 읽는다. 미리 만든 HTML은 1쪽이다.
+        // 정적 데모: 미리 만든 HTML은 1쪽이고, 브라우저에서 ?page=를 읽어 그 쪽을 그린다.
         <Suspense fallback={<DealsListing category={category} requested={1} />}>
           <SearchDealsListing category={category} />
         </Suspense>
       ) : (
+        // 서버 모드: 서버가 searchParams를 읽어 그 쪽을 바로 그린다.
         <DealsListing category={category} requested={parsePage((await searchParams).page)} />
       )}
     </Stack>

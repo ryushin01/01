@@ -1,3 +1,6 @@
+/**
+ * 쇼핑몰 첫 화면(`/shop`): 행성 히어로 → 지형 지도 → 새로 들어온 상품.
+ */
 import { recommend } from "@01/catalog";
 import { Box, Heading, SimpleGrid, Stack } from "@chakra-ui/react";
 import type { Metadata } from "next";
@@ -21,6 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export async function ShopPage() {
   const t = await getTranslations("shop");
+  // "새로 들어온 상품" 여덟 개(볼드·클래식 스타일 위주로 추천 함수가 고른다)
   const picks = recommend({ styles: ["bold", "classic"], limit: 8 });
   return (
     <>

@@ -1,25 +1,31 @@
+/**
+ * 브라우저 데모 DB의 본체(Valtio 스토어 + localStorage).
+ * Valtio의 proxy로 만든 객체는 평범한 객체처럼 `state.x = 1`로 바꾸면 되고, 바뀐 것을 지켜보는 쪽(subscribe·useSnapshot)이 알아챈다.
+ */
 import { useEffect } from "react";
 import { proxy, type Snapshot, snapshot, subscribe, useSnapshot } from "valtio";
 import { type DemoDb, type DemoOrder, type DemoUser, parseDemoDb } from "./schema";
 import { buildDemoSeed } from "./seed";
 
+// localStorage 키. 이미 쓰고 있는 사용자의 데이터가 있으므로 이름을 바꾸지 않는다.
 export const DEMO_DB_KEY = "01-demo-db";
 export const DEMO_SESSION_KEY = "01-demo-session";
 
-/**
- * 브라우저 데모 DB(Valtio 스토어 + localStorage). 정적 데모(서버 없음)에서 계정·세션·주문을 맡는다.
- * 서버 렌더에서는 늘 ready: false(빈 상태)라 서버 HTML과 첫 클라이언트 렌더가 같고,
- * 브라우저에서 마운트 뒤 저장값(없으면 시드)을 읽는다. 새로 고쳐도 남고, resetDemo()로 처음 상태가 된다.
- */
+// 스토어. 서버 렌더와 마운트 전에는 늘 ready: false(빈 상태)라 서버 HTML과 첫 클라이언트 렌더가 같다(하이드레이션 경고 없음).
+// 브라우저에서 마운트한 뒤에 저장값(없으면 시드)을 읽는다. 새로 고쳐도 남고, reset()으로 처음 상태가 된다.
 export const demoState = proxy<{ ready: boolean; db: DemoDb; sessionUserId: string | null }>({
   ready: false,
   db: { version: 1, users: [], orders: [] },
   sessionUserId: null,
 });
 
+// started: 동기화를 이미 시작했는지. syncing: 지금 저장소에서 읽어 오는 중인지(읽는 중의 변경을 다시 저장하지 않으려고).
 let started = false;
 let syncing = false;
 
+/**
+ * localStorage를 준다. 서버이거나(사생활 보호 설정 등으로) 접근이 막히면 null.
+ */
 function storage(): Storage | null {
   try {
     return typeof window === "undefined" ? null : window.localStorage;
@@ -28,11 +34,15 @@ function storage(): Storage | null {
   }
 }
 
+/**
+ * 저장값을 읽어 스토어에 채운다. 저장값이 없거나 깨졌으면 시드로 시작하고 그것을 저장한다.
+ */
 function load(): void {
   const store = storage();
   syncing = true;
   const saved = parseDemoDb(store?.getItem(DEMO_DB_KEY) ?? null);
   demoState.db = saved ?? buildDemoSeed();
+  // 세션에 적힌 ID가 실제 사용자일 때만 로그인으로 본다(저장값을 손으로 바꾼 경우 대비).
   const session = store?.getItem(DEMO_SESSION_KEY) ?? null;
   demoState.sessionUserId = demoState.db.users.some((user) => user.id === session) ? session : null;
   demoState.ready = true;
@@ -40,6 +50,9 @@ function load(): void {
   if (!saved) save();
 }
 
+/**
+ * 스토어를 저장소에 쓴다. snapshot은 proxy의 "지금 값"을 평범한 객체로 꺼낸다.
+ */
 function save(): void {
   const store = storage();
   if (!store) return;
@@ -52,11 +65,14 @@ function save(): void {
   }
 }
 
-/** 브라우저에서 한 번만: 저장값을 읽고, 이후 변경을 바로(동기) 저장한다. */
+/**
+ * 브라우저에서 한 번만: 저장값을 읽고, 그 뒤의 변경을 저장소에 쓴다.
+ */
 export function startDemoSync(): void {
   if (started || typeof window === "undefined") return;
   started = true;
   load();
+  // 세 번째 인자 true(notifyInSync): 변경 즉시(동기) 저장한다. 결제 직후 페이지를 옮겨도 주문이 남는다.
   subscribe(
     demoState,
     () => {
@@ -64,27 +80,33 @@ export function startDemoSync(): void {
     },
     true,
   );
+  // storage 이벤트는 "다른 탭"이 저장소를 바꿨을 때 온다. 다시 읽어 탭끼리 맞춘다.
   window.addEventListener("storage", (event) => {
     if (event.key === DEMO_DB_KEY || event.key === DEMO_SESSION_KEY) load();
   });
 }
 
-/** 읽기 전용 데모 DB 사본 */
+// 읽기 전용 데모 DB 사본의 타입
 export type DemoDbView = Snapshot<DemoDb>;
 
-/** 지금 데모 DB(읽기 전용 사본). 처음 부르면 저장값을 읽는다. */
+/**
+ * 지금 데모 DB(읽기 전용 사본). 처음 부르면 저장값을 읽는다. 훅이 아니라서 이벤트 핸들러·데모 액션에서 쓴다.
+ */
 export function readDemoDb(): DemoDbView {
   startDemoSync();
   return snapshot(demoState).db;
 }
 
-/** 지금 로그인한 데모 사용자. 없으면 null */
+/**
+ * 지금 로그인한 데모 사용자. 없으면 null
+ */
 export function demoSessionUser(): DemoUser | null {
   startDemoSync();
   const { db, sessionUserId } = snapshot(demoState);
   return db.users.find((user) => user.id === sessionUserId) ?? null;
 }
 
+// 스토어를 바꾸는 함수 모음. 컴포넌트가 스토어를 직접 고치지 않고 이 함수만 부르게 해 바뀌는 곳을 한눈에 보이게 한다.
 export const demoActions = {
   signIn(userId: string | null): void {
     startDemoSync();
@@ -96,6 +118,7 @@ export const demoActions = {
   },
   addOrder(order: DemoOrder): void {
     startDemoSync();
+    // unshift: 새 주문을 맨 앞에 넣어 "최근 주문"이 먼저 보인다.
     demoState.db.orders.unshift(order);
   },
   setOrderStatus(orderId: string, status: string): boolean {
@@ -105,7 +128,7 @@ export const demoActions = {
     order.status = status;
     return true;
   },
-  /** 데모 데이터와 로그인을 지우고 시드로 되돌린다. */
+  // 데모 데이터와 로그인을 지우고 시드로 되돌린다(안내 띠의 "데모 데이터 초기화").
   reset(): void {
     startDemoSync();
     syncing = true;
@@ -116,7 +139,10 @@ export const demoActions = {
   },
 };
 
-/** 데모 DB 스냅숏(마운트 전·서버 렌더에서는 ready: false). enabled가 false면 저장소를 건드리지 않는다. */
+/**
+ * 데모 DB를 읽는 훅. 마운트 전·서버 렌더에서는 ready: false다. enabled가 false면 저장소를 건드리지 않는다(서버 모드).
+ * useSnapshot이 준 값에서 실제로 읽은 칸이 바뀔 때만 컴포넌트가 다시 그려진다.
+ */
 export function useDemoDb(enabled = true) {
   useEffect(() => {
     if (enabled) startDemoSync();

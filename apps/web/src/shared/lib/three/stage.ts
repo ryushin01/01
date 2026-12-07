@@ -1,3 +1,7 @@
+/**
+ * three.js 화면 셋(쇼핑몰 행성, 지형 지도, 이벤트 행성)이 똑같이 하던 일을 모은 도우미.
+ * three.js의 기본 낱말: 장면(Scene)에 물체를 넣고, 카메라(Camera)로 바라보고, 렌더러(Renderer)가 캔버스에 그린다.
+ */
 import * as THREE from "three";
 
 /**
@@ -10,6 +14,7 @@ export function fitToCanvas(
   canvas: HTMLCanvasElement,
   onResize?: (aspect: number) => void,
 ): () => void {
+  // 캔버스의 CSS 크기에 그리기 해상도를 맞춘다. 세 번째 인자 false는 "CSS 크기는 건드리지 않는다"는 뜻이다.
   const resize = () => {
     renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
     camera.aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
@@ -17,6 +22,7 @@ export function fitToCanvas(
     camera.updateProjectionMatrix();
   };
   resize();
+  // ResizeObserver는 요소 크기가 바뀔 때마다 알려 준다(창 크기뿐 아니라 레이아웃이 바뀐 경우도 잡는다).
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   return () => observer.disconnect();
@@ -31,6 +37,7 @@ export function toCanvasPoint(
   point: THREE.Vector3,
   camera: THREE.Camera,
   canvas: HTMLCanvasElement,
+  // project: 3D 좌표를 -1~1 범위의 화면 좌표(NDC)로 바꾼다. 이를 캔버스 픽셀로 옮긴다(y는 위아래가 반대라 뒤집는다).
 ): { x: number; y: number; inFront: boolean } {
   point.project(camera);
   return {

@@ -45,6 +45,10 @@ const config = defineConfig({
         scrollBehavior: "auto !important",
       },
     },
+    // 화면 전환(<ViewTransition>)의 움직임은 요소가 아니라 브라우저가 만든 가상 요소에 걸리므로 따로 끈다.
+    "::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*)": {
+      _motionReduce: { animation: "none !important" },
+    },
   },
   theme: {
     tokens: {

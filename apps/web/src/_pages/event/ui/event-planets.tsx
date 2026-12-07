@@ -4,11 +4,25 @@ import { Box, Flex, Heading, HStack, Link, Stack, Text } from "@chakra-ui/react"
 import Image from "next/image";
 import NextLink from "next/link";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import * as THREE from "three";
 import { CATEGORIES, type Category, productImagePath } from "@/entities/product";
 import { supportsWebGL, useReducedMotion } from "@/shared/lib";
-import { createPlanetMaterial, createStarfield, PLANET_LOOKS } from "@/shared/lib/three";
+import {
+  createPlanetMaterial,
+  createStarfield,
+  disposeStage,
+  fitToCanvas,
+  PLANET_LOOKS,
+  toCanvasPoint,
+} from "@/shared/lib/three";
 
 export interface PlanetSummary {
   category: Category;
@@ -145,7 +159,6 @@ export function EventPlanets({ planets }: { planets: PlanetSummary[] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const buttonRefs = useRef<Partial<Record<Category, HTMLAnchorElement | null>>>({});
   const tipRefs = useRef<Partial<Record<Category, HTMLSpanElement | null>>>({});
-  const hoverRef = useRef<Category | null>(null);
   const [progress, setProgress] = useState(0);
   const [hovered, setHovered] = useState<Category | null>(null);
   const [webgl, setWebgl] = useState(true);
@@ -166,8 +179,9 @@ export function EventPlanets({ planets }: { planets: PlanetSummary[] }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const progressRef = useRef(0);
-  progressRef.current = effectiveProgress;
+  // 그리기 루프(처음 한 번만 만든다)가 프레임마다 최신 진행도와 올려 둔 행성을 읽는 창구.
+  // 예전에는 렌더 중에 ref에 값을 베껴 뒀는데, 렌더 중 ref 쓰기는 React 규칙에 어긋나 useEffectEvent로 바꿨다.
+  const readFrame = useEffectEvent(() => ({ progress: effectiveProgress, hovered }));
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -262,25 +276,19 @@ export function EventPlanets({ planets }: { planets: PlanetSummary[] }) {
       guides.push(guide);
     }
 
-    const resize = () => {
-      renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
-      camera.aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
-      // 좁은 화면에서도 행성이 모두 들어오게 거리를 늘린다.
-      camera.userData.fit = camera.aspect < 1.6 ? 1.6 / camera.aspect : 1;
-      camera.updateProjectionMatrix();
-    };
-    resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvas);
+    // 좁은 화면에서도 행성이 모두 들어오게 카메라를 물릴 배율(화면비 1.6보다 좁을수록 커진다)
+    let fit = 1;
+    const stopFitting = fitToCanvas(renderer, camera, canvas, (aspect) => {
+      fit = aspect < 1.6 ? 1.6 / aspect : 1;
+    });
 
     let frame = 0;
     const start = performance.now();
     const projected = new THREE.Vector3();
     const draw = (now: number) => {
-      const p = progressRef.current;
+      const { progress: p, hovered: active } = readFrame();
       const time = (now - start) / 1000;
       const eased = p * p * (3 - 2 * p);
-      const fit = typeof camera.userData.fit === "number" ? camera.userData.fit : 1;
       camera.position.set(
         0,
         THREE.MathUtils.lerp(-3.6, 0, eased),
@@ -305,19 +313,16 @@ export function EventPlanets({ planets }: { planets: PlanetSummary[] }) {
         const material = materials.get(category);
         if (!mesh || !material) continue;
         mesh.rotation.y = time * 0.15;
-        const active = hoverRef.current === category ? 1 : 0;
-        const current = material.uniforms.uHighlight?.value;
-        const next =
-          (typeof current === "number" ? current : 0) +
-          (active - (typeof current === "number" ? current : 0)) * 0.12;
-        material.uniforms.uHighlight = { value: next };
+        const highlight = material.uniforms.uHighlight;
+        if (!highlight) continue;
+        const current = typeof highlight.value === "number" ? highlight.value : 0;
+        const next = current + ((active === category ? 1 : 0) - current) * 0.12;
+        // 유니폼 객체는 그대로 두고 값만 바꾼다(프레임마다 새 객체를 만들지 않는다).
+        highlight.value = next;
         mesh.scale.setScalar((0.2 + reveal * 0.8) * (1 + next * 0.12));
         const button = buttonRefs.current[category];
         if (button) {
-          mesh.getWorldPosition(projected);
-          projected.project(camera);
-          const x = ((projected.x + 1) / 2) * canvas.clientWidth;
-          const y = ((1 - projected.y) / 2) * canvas.clientHeight;
+          const { x, y } = toCanvasPoint(mesh.getWorldPosition(projected), camera, canvas);
           button.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
         }
       }
@@ -327,24 +332,16 @@ export function EventPlanets({ planets }: { planets: PlanetSummary[] }) {
     frame = requestAnimationFrame(draw);
     return () => {
       cancelAnimationFrame(frame);
-      observer.disconnect();
-      renderer.dispose();
+      stopFitting();
+      disposeStage(renderer, scene);
     };
   }, []);
-
-  const setHover = (category: Category | null) => {
-    hoverRef.current = category;
-    setHovered(category);
-  };
 
   // 카드가 떠 있는 동안 Esc로 닫는다(마우스를 올려 둔 채로도 닫혀야 함).
   useEffect(() => {
     if (!hovered) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        hoverRef.current = null;
-        setHovered(null);
-      }
+      if (event.key === "Escape") setHovered(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -651,10 +648,10 @@ export function EventPlanets({ planets }: { planets: PlanetSummary[] }) {
                     transition="color 0.4s"
                     _focusVisible={{ outline: "2px solid #62a642", outlineOffset: "6px" }}
                     _hover={{ textDecoration: "none" }}
-                    onMouseEnter={() => setHover(planet.category)}
-                    onMouseLeave={() => setHover(null)}
-                    onFocus={() => setHover(planet.category)}
-                    onBlur={() => setHover(null)}
+                    onMouseEnter={() => setHovered(planet.category)}
+                    onMouseLeave={() => setHovered(null)}
+                    onFocus={() => setHovered(planet.category)}
+                    onBlur={() => setHovered(null)}
                   >
                     <NextLink
                       href={`/event/${planet.category}`}

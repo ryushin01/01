@@ -14,12 +14,12 @@ import {
 } from "@chakra-ui/react";
 import NextLink from "next/link";
 import { useTranslations } from "next-intl";
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useEffectEvent, useRef, useState } from "react";
 import { LuLocateFixed, LuMinus, LuPlus } from "react-icons/lu";
 import * as THREE from "three";
 import { CATEGORIES, type Category, ProductCard, productsIn } from "@/entities/product";
 import { supportsWebGL, useReducedMotion } from "@/shared/lib";
-import { createStarfield } from "@/shared/lib/three";
+import { createStarfield, disposeStage, fitToCanvas, toCanvasPoint } from "@/shared/lib/three";
 import { type Crater, createTerrain, heightAt } from "./terrain";
 
 /** 카테고리별 착륙 지점(지형 좌표) */
@@ -65,9 +65,11 @@ export function PlanetMap() {
   const markerRefs = useRef<Partial<Record<Category, HTMLButtonElement | null>>>({});
   const viewRef = useRef<View>({ ...HOME });
   const targetRef = useRef<View>({ ...HOME });
-  const selectedRef = useRef<Category | null>(null);
   const [selected, setSelected] = useState<Category | null>(null);
   const [webgl, setWebgl] = useState(true);
+  // 그리기 루프는 처음 한 번만 만들지만 "지금 고른 지점"은 최신 값을 읽어야 한다.
+  // useEffectEvent는 이펙트를 다시 돌리지 않고도 늘 최신 렌더의 값을 읽게 해 준다.
+  const currentSite = useEffectEvent(() => selected);
 
   const flyTo = (view: View) => {
     targetRef.current = {
@@ -79,7 +81,6 @@ export function PlanetMap() {
   };
 
   const select = (category: Category) => {
-    selectedRef.current = category;
     setSelected(category);
     const site = SITES[category];
     flyTo({ x: site.x, z: site.z + 2, distance: 14 });
@@ -132,14 +133,7 @@ export function PlanetMap() {
     ellipse.visible = false;
     scene.add(ellipse);
 
-    const resize = () => {
-      renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
-      camera.aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
-      camera.updateProjectionMatrix();
-    };
-    resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvas);
+    const stopFitting = fitToCanvas(renderer, camera, canvas);
 
     let frame = 0;
     const projected = new THREE.Vector3();
@@ -153,7 +147,7 @@ export function PlanetMap() {
       // 위에서 비스듬히(약 55°) 내려다본다.
       camera.position.set(view.x, view.distance * 0.82, view.z + view.distance * 0.58);
       camera.lookAt(view.x, 0, view.z);
-      const current = selectedRef.current;
+      const current = currentSite();
       ellipse.visible = current !== null;
       if (current) {
         const site = SITES[current];
@@ -163,11 +157,13 @@ export function PlanetMap() {
         const marker = markerRefs.current[category];
         if (!marker) continue;
         const site = SITES[category];
-        projected.set(site.x, heightAt(site.x, site.z, CRATERS) + 0.2, site.z).project(camera);
-        const x = ((projected.x + 1) / 2) * canvas.clientWidth;
-        const y = ((1 - projected.y) / 2) * canvas.clientHeight;
+        const { x, y, inFront } = toCanvasPoint(
+          projected.set(site.x, heightAt(site.x, site.z, CRATERS) + 0.2, site.z),
+          camera,
+          canvas,
+        );
         const visible =
-          projected.z < 1 &&
+          inFront &&
           x > -40 &&
           x < canvas.clientWidth + 40 &&
           y > -40 &&
@@ -216,20 +212,19 @@ export function PlanetMap() {
       );
       targetRef.current = { ...targetRef.current, distance: next };
     };
-    canvas.addEventListener("pointerdown", onDown);
-    canvas.addEventListener("pointermove", onMove);
-    canvas.addEventListener("pointerup", onUp);
-    canvas.addEventListener("pointercancel", onUp);
-    canvas.addEventListener("wheel", onWheel, { passive: false });
+    // 리스너를 신호 하나에 묶어 두면 떠날 때 abort() 한 번으로 모두 뗀다(짝을 빠뜨릴 일이 없다).
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    canvas.addEventListener("pointerdown", onDown, { signal });
+    canvas.addEventListener("pointermove", onMove, { signal });
+    canvas.addEventListener("pointerup", onUp, { signal });
+    canvas.addEventListener("pointercancel", onUp, { signal });
+    canvas.addEventListener("wheel", onWheel, { passive: false, signal });
     return () => {
       cancelAnimationFrame(frame);
-      observer.disconnect();
-      canvas.removeEventListener("pointerdown", onDown);
-      canvas.removeEventListener("pointermove", onMove);
-      canvas.removeEventListener("pointerup", onUp);
-      canvas.removeEventListener("pointercancel", onUp);
-      canvas.removeEventListener("wheel", onWheel);
-      renderer.dispose();
+      stopFitting();
+      listeners.abort();
+      disposeStage(renderer, scene);
     };
   }, []);
 
@@ -374,7 +369,6 @@ export function PlanetMap() {
               borderWidth="1px"
               borderColor="whiteAlpha.600"
               onClick={() => {
-                selectedRef.current = null;
                 setSelected(null);
                 flyTo(HOME);
               }}
@@ -405,7 +399,8 @@ export function PlanetMap() {
               <SimpleGrid as="ul" listStyleType="none" columns={2} gap="3" color="fg">
                 {products.map((product) => (
                   <li key={product.slug}>
-                    <ProductCard product={product} />
+                    {/* 같은 상품이 아래 "새로 들어온 상품"에도 나올 수 있어 전환 이름이 겹치지 않게 끈다 */}
+                    <ProductCard product={product} morph={false} />
                   </li>
                 ))}
               </SimpleGrid>

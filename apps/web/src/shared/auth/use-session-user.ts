@@ -31,8 +31,9 @@ export function useRequiredUser(next: string): { ready: boolean; user: SessionUs
   const session = useSessionUser();
   const router = useRouter();
   const hadUser = useRef(false);
-  if (session.user) hadUser.current = true;
   useEffect(() => {
+    // 사용자가 한 번이라도 있었는지는 이펙트 안에서 적는다(렌더 중에 ref를 바꾸면 React 규칙에 어긋난다).
+    if (session.user) hadUser.current = true;
     if (!isDemo || !session.ready || session.user || hadUser.current) return;
     router.replace(`/login?next=${encodeURIComponent(next)}`);
   }, [session.ready, session.user, next, router]);

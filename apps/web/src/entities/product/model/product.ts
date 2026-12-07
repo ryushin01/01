@@ -23,6 +23,14 @@ export {
   salePrice,
 };
 
+/**
+ * 상품 그림의 화면 전환 이름. 목록의 카드와 상세 화면의 큰 그림이 같은 이름을 쓰면
+ * 화면이 바뀔 때 브라우저가 "같은 그림"으로 보고 자리·크기를 이어 준다(<ViewTransition name>).
+ */
+export function productImageTransitionName(slug: string): string {
+  return `product-image-${slug}`;
+}
+
 export type ProductSort = "popular" | "price-asc" | "price-desc" | "discount";
 
 export function sortProducts(products: readonly Product[], sort: ProductSort): Product[] {

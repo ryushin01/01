@@ -4,7 +4,14 @@ import { Box } from "@chakra-ui/react";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { supportsWebGL, useReducedMotion } from "@/shared/lib";
-import { createPlanetMaterial, createStarfield, PLANET_LOOKS } from "@/shared/lib/three";
+import {
+  createPlanetMaterial,
+  createStarfield,
+  disposeStage,
+  fitToCanvas,
+  PLANET_LOOKS,
+  toCanvasPoint,
+} from "@/shared/lib/three";
 
 /** 오른쪽의 큰 행성 01과 궤도선·위성(windowtomars 첫 화면의 화성 자리) */
 export function HeroPlanet({ labels }: { labels: Array<{ title: string; detail: string }> }) {
@@ -63,14 +70,7 @@ export function HeroPlanet({ labels }: { labels: Array<{ title: string; detail: 
       orbits.push({ curve, group, speed: spec.speed, phase: spec.phase });
     }
 
-    const resize = () => {
-      const { clientWidth, clientHeight } = canvas;
-      renderer.setSize(clientWidth, clientHeight, false);
-      camera.aspect = clientWidth / Math.max(clientHeight, 1);
-      camera.updateProjectionMatrix();
-    };
-    resize();
-    window.addEventListener("resize", resize);
+    const stopFitting = fitToCanvas(renderer, camera, canvas);
 
     let frame = 0;
     const start = performance.now();
@@ -87,12 +87,13 @@ export function HeroPlanet({ labels }: { labels: Array<{ title: string; detail: 
         satellite.position.set(point.x, point.y, 0);
         const label = labelRefs.current[index];
         if (label) {
-          satellite.getWorldPosition(projected);
-          projected.project(camera);
-          const x = ((projected.x + 1) / 2) * canvas.clientWidth;
-          const y = ((1 - projected.y) / 2) * canvas.clientHeight;
+          const { x, y, inFront } = toCanvasPoint(
+            satellite.getWorldPosition(projected),
+            camera,
+            canvas,
+          );
           label.style.transform = `translate(${x + 10}px, ${y - 8}px)`;
-          label.style.opacity = projected.z < 1 ? "1" : "0";
+          label.style.opacity = inFront ? "1" : "0";
         }
       });
       renderer.render(scene, camera);
@@ -101,8 +102,8 @@ export function HeroPlanet({ labels }: { labels: Array<{ title: string; detail: 
     frame = requestAnimationFrame(draw);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("resize", resize);
-      renderer.dispose();
+      stopFitting();
+      disposeStage(renderer, scene);
     };
   }, [reducedMotion]);
 

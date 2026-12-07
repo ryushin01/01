@@ -2,6 +2,28 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.6.0 - 2026-12-08
+
+### 추가
+
+- 상품 카드를 눌러 상세로 가면 상품 그림이 카드 자리에서 커지며 이어짐(React 19.3 `<ViewTransition>`의 공유 요소 전환). 카드와 상세 그림이 같은 전환 이름(`productImageTransitionName`)을 쓰고, "동작 줄이기"에서는 움직이지 않음. 전환을 지원하지 않는 브라우저는 지금처럼 바로 바뀜
+- 공용 훅 `useMediaQuery`(`shared/lib`, `useSyncExternalStore`)와 three.js 무대 도우미 `fitToCanvas`·`toCanvasPoint`·`disposeStage`(`shared/lib/three`)
+
+### 변경
+
+- 최신 React API로 정리(화면·동작은 그대로)
+  - `useEffectEvent`: 인트로의 자동 넘김·Escape, 상담의 데모 대화, 메인 상담 창의 타자 완료 알림, 쇼핑몰 지도·이벤트 행성의 그리기 루프가 최신 값을 읽는 창구. `useCallback`으로 함수를 고정하거나 렌더 중에 ref에 값을 베끼던 코드를 없앰
+  - ref 콜백의 정리 함수: 메인의 격자 조각(`GridHover`), 따라다니는 커서(`HomeCursor`), 상담 창 끌기·크기 조절(`HeroChat`)을 `useRef` + `useEffect` 대신 요소 옆의 함수 하나로
+  - `AbortController`: 리스너를 신호 하나에 묶어 한 번에 뗌(인트로, 메인 연출, 쇼핑몰 지도, 커서, 상담 창)
+- 쇼핑몰 행성·지형 지도·이벤트 행성의 같은 코드(캔버스 크기 맞추기, 3D 좌표 → 화면 좌표)를 공용 도우미로 모음. `useReducedMotion`은 `useMediaQuery` 위에 올리고 메인 상담 창·커서의 같은 코드도 이것으로 바꿈
+- 성능: 메인 격자 조각은 마우스가 움직일 때마다 조각 전부(화면 크기에 따라 수천 개)의 거리를 재던 것을 칸 좌표 계산으로 바꾸고, 꺼질 조각도 켜진 것만 확인. 이벤트 행성은 프레임마다 행성별로 새 유니폼 객체를 만들지 않음. 메인 상담 창은 렌더마다 대화 타이머를 다시 걸지 않음
+- 3D 화면을 떠날 때 렌더러뿐 아니라 장면의 도형·재질도 GPU에서 내림(화면을 오갈 때 메모리가 쌓이지 않게)
+
+### 수정
+
+- 넓은 화면에서 "동작 줄이기"를 켜면 메인 왼쪽 위 모서리에 커서 조각(흰 사각형)이 남아 보이던 것. 커서를 쓰는 조건일 때만 요소를 그림(고치기 전에 실패하는 테스트 추가)
+- 렌더 중에 ref 값을 바꾸던 곳 세 군데(`useRequiredUser`, `useConsult`, `EventPlanets`)를 이펙트·Effect Event로 옮김
+
 ## 1.5.6 - 2026-12-07
 
 ### 변경

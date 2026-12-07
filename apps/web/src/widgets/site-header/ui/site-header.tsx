@@ -8,10 +8,14 @@ import { AccountActions, UserNavItems } from "./account";
 import { CartLink } from "./cart-link";
 import { NavLink } from "./nav-link";
 
-/** 머리글: 왼쪽 로고, 오른쪽 둥근 테두리 메뉴와 주황 장바구니(windowtomars의 머리글 구성) */
+/**
+ * 머리글: 왼쪽 로고, 가운데 메뉴, 오른쪽 계정·언어·테마.
+ * 서버 컴포넌트지만 눌러야 하는 조각(메뉴 링크, 장바구니, 계정, 언어, 테마)은 클라이언트 컴포넌트다.
+ */
 export async function SiteHeader({ user }: { user: SessionUser | null }) {
   const t = await getTranslations("common");
   return (
+    // sticky: 스크롤해도 화면 위에 붙어 있다. bg="bg/85" + blur: 바탕색 85% 불투명에 뒤를 흐리게 비춘다.
     <Box
       as="header"
       position="sticky"
@@ -31,9 +35,11 @@ export async function SiteHeader({ user }: { user: SessionUser | null }) {
         gap="4"
         wrap="wrap"
       >
+        {/* 로고는 그림뿐이라 링크에 aria-label로 이름을 준다. */}
         <NextLink href="/" aria-label={t("nav.home")}>
           <Logo size={36} />
         </NextLink>
+        {/* 좁은 화면에서는 메뉴를 다음 줄로 내리고(order·flexBasis 100%) 넘치면 가로로 스크롤한다. */}
         <Box
           as="nav"
           aria-label={t("nav.label")}
@@ -42,6 +48,7 @@ export async function SiteHeader({ user }: { user: SessionUser | null }) {
           order={{ base: 3, lg: 0 }}
           flexBasis={{ base: "100%", lg: "auto" }}
         >
+          {/* 메뉴는 목록(ul > li)으로 적어 스크린 리더가 "항목 6개"처럼 알려 준다. */}
           <HStack
             as="ul"
             listStyleType="none"

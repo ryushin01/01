@@ -37,8 +37,8 @@ export function toCanvasPoint(
   point: THREE.Vector3,
   camera: THREE.Camera,
   canvas: HTMLCanvasElement,
-  // project: 3D 좌표를 -1~1 범위의 화면 좌표(NDC)로 바꾼다. 이를 캔버스 픽셀로 옮긴다(y는 위아래가 반대라 뒤집는다).
 ): { x: number; y: number; inFront: boolean } {
+  // project: 3D 좌표를 -1~1 범위의 화면 좌표(NDC)로 바꾼다. 이를 캔버스 픽셀로 옮긴다(y는 위아래가 반대라 뒤집는다).
   point.project(camera);
   return {
     x: ((point.x + 1) / 2) * canvas.clientWidth,

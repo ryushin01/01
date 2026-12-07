@@ -12,16 +12,18 @@ import { AuthForm } from "./auth-form";
 import { DemoLogin } from "./demo-login";
 
 /**
- * 로그인·가입 화면 본문: (데모) 데모 입장 · 폼 · 반대 화면 링크.
- * 서버 모드는 서버가 읽은 next를 받고, 정적 데모는 마운트 뒤 주소의 ?next=를 읽으며
- * 이미 로그인했으면 그 주소로 보낸다(서버 모드는 서버가 redirect).
+ * 로그인·가입 화면의 본문: (데모) 데모 입장 · 폼 · 반대 화면으로 가는 링크.
+ * 서버 모드는 서버가 읽은 next를 받는다. 정적 데모는 서버가 없어 마운트 뒤 주소의 ?next=를 읽고,
+ * 이미 로그인했으면 그 주소로 보낸다(서버 모드는 서버가 redirect한다).
  */
 export function AuthPanel({ mode, next: serverNext }: { mode: "login" | "signup"; next?: string }) {
   const t = useTranslations("auth");
   const router = useRouter();
   const [next, setNext] = useState(safeNext(serverNext));
   const { ready, user } = useSessionUser();
+  // 이미 확인했는지. 화면을 다시 그릴 필요가 없는 값이라 ref다.
   const checked = useRef(false);
+  // 정적 데모: 브라우저의 주소에서 ?next=를 읽는다(window는 이펙트 안에서만 안전하게 쓸 수 있다).
   useEffect(() => {
     if (serverNext === undefined) {
       setNext(safeNext(new URLSearchParams(window.location.search).get("next")));

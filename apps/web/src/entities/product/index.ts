@@ -1,3 +1,6 @@
+/**
+ * 상품 엔티티의 공개 API. 상품 데이터와 규칙은 @01/catalog 패키지에 있고, 여기서는 웹 화면에 필요한 것(정렬, 카드, 가격표)을 더한다.
+ */
 export { pick } from "./model/localize";
 export {
   CATEGORIES,

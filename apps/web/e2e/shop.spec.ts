@@ -175,6 +175,9 @@ test("구매 흐름: 담기 → 데모 손님 로그인 → 시험 결제 → �
   const summary = page.getByRole("region", { name: "금액 내역" });
   await expect(summary).toContainText("쿠폰 할인(ZERO01)");
   await expect(summary).toContainText("₩221,200");
+  // 결제 금액의 1%(₩2,212)가 적립 예정으로 보인다.
+  await expect(summary).toContainText("적립 예정");
+  await expect(summary).toContainText("₩2,212");
   await page.getByLabel("주문 내용을 확인했고 결제에 동의합니다.").check();
   await page.getByRole("button", { name: /결제하기/ }).click();
   await expect(page.getByRole("alert").filter({ hasText: "거절" })).toBeVisible();

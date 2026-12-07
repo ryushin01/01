@@ -18,6 +18,9 @@ export interface OrderDetail {
   // 쓴 쿠폰(없거나 옛 데이터면 비어 있음). discount에는 쿠폰 할인도 들어 있다.
   couponCode?: string | null;
   couponDiscount?: number;
+  // 쓴 적립금과 이 주문으로 쌓인 적립금(옛 데이터면 비어 있음). total은 적립금을 뺀 결제 금액이다.
+  pointsUsed?: number;
+  pointsEarned?: number;
   shippingFee: number;
   total: number;
   recipient: string;
@@ -103,12 +106,28 @@ export function OrderDetailView({ order, paid }: { order: OrderDetail; paid: boo
         <Text as="dd" textAlign="end">
           {order.shippingFee === 0 ? tcart("free") : formatKrw(order.shippingFee, locale)}
         </Text>
+        {order.pointsUsed ? (
+          <>
+            <dt>{tco("points.used")}</dt>
+            <Text as="dd" textAlign="end">
+              −{formatKrw(order.pointsUsed, locale)}
+            </Text>
+          </>
+        ) : null}
         <Text as="dt" fontWeight="800">
           {t("total")}
         </Text>
         <Text as="dd" textAlign="end" fontWeight="800">
           {formatKrw(order.total, locale)}
         </Text>
+        {order.pointsEarned ? (
+          <>
+            <dt>{tco("points.earn")}</dt>
+            <Text as="dd" textAlign="end">
+              {formatKrw(order.pointsEarned, locale)}
+            </Text>
+          </>
+        ) : null}
       </Box>
       {order.payment ? (
         <Text>

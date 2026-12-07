@@ -36,5 +36,12 @@ export const MIGRATIONS: ReadonlyArray<{ name: string; statements: readonly stri
       "ALTER TABLE \"orders\" ADD COLUMN \"coupon_code\" text;",
       "ALTER TABLE \"orders\" ADD COLUMN \"coupon_discount\" integer DEFAULT 0 NOT NULL;"
     ]
+  },
+  {
+    "name": "0003_sloppy_wendigo",
+    "statements": [
+      "ALTER TABLE \"orders\" ADD COLUMN \"points_used\" integer DEFAULT 0 NOT NULL;",
+      "ALTER TABLE \"orders\" ADD COLUMN \"points_earned\" integer DEFAULT 0 NOT NULL;"
+    ]
   }
 ];

@@ -109,6 +109,9 @@ export function buildDemoSeed(now: Date = new Date()): DemoDb {
       memo: null,
       couponCode: couponDiscount > 0 ? "ZERO01" : null,
       couponDiscount,
+      // 결제 금액의 1% 적립(entities/order의 earnedPoints와 같은 규칙. shared는 위 층을 가져올 수 없어 여기서 직접 계산한다).
+      pointsUsed: 0,
+      pointsEarned: Math.floor(total / 100),
       createdAt: createdAt.toISOString(),
       items,
       payment: {

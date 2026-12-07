@@ -11,7 +11,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { type FieldPath, useForm } from "react-hook-form";
 import { cartActions, useCart } from "@/entities/cart";
-import { PAYMENT_METHODS } from "@/entities/order";
+import { earnedPoints, maxUsablePoints, PAYMENT_METHODS } from "@/entities/order";
 import { formatKrw } from "@/entities/product";
 import { placeOrder } from "../api/place-order";
 import { orderAmounts } from "../model/coupon";
@@ -47,8 +47,15 @@ function isErrorKey(value: string | undefined): value is ErrorKey {
 
 /**
  * defaultName: 받는 사람 칸에 미리 넣어 둘 이름(로그인한 사용자의 이름)
+ * pointsBalance: 이 손님의 적립금 잔액(원)
  */
-export function CheckoutForm({ defaultName }: { defaultName: string }) {
+export function CheckoutForm({
+  defaultName,
+  pointsBalance,
+}: {
+  defaultName: string;
+  pointsBalance: number;
+}) {
   const t = useTranslations("checkout");
   // 금액 내역의 항목 이름(상품 금액·할인·배송비 등)은 장바구니 화면 문구를 같이 쓴다.
   const tCart = useTranslations("cart");
@@ -62,6 +69,11 @@ export function CheckoutForm({ defaultName }: { defaultName: string }) {
   const [couponError, setCouponError] = useState<"unknown" | "minimum" | null>(null);
   // 적용한 쿠폰까지 반영한 금액. 쿠폰을 쓸 수 없게 됐으면(다른 탭에서 장바구니를 바꾼 경우 등) 쿠폰 없는 금액이다.
   const { amounts: totals } = orderAmounts(lines, couponCode);
+  // 적립금: 입력값을 쓸 수 있는 최대 금액 안으로 맞춘다(쿠폰을 바꿔 금액이 줄어도 한도를 넘지 않게 렌더마다 다시 맞춘다).
+  const [pointsInput, setPointsInput] = useState(0);
+  const maxPoints = maxUsablePoints(pointsBalance, totals.total);
+  const pointsUsed = Math.min(pointsInput, maxPoints);
+  const payTotal = totals.total - pointsUsed;
 
   // "적용" 버튼(또는 쿠폰 칸에서 Enter): 지금 장바구니로 쿠폰을 확인해 보고, 되면 적용한다.
   const applyCoupon = () => {
@@ -113,7 +125,12 @@ export function CheckoutForm({ defaultName }: { defaultName: string }) {
   const onSubmit = handleSubmit((form) => {
     setServerError(null);
     startTransition(async () => {
-      const result = await placeOrder({ form, lines, coupon: couponCode || undefined });
+      const result = await placeOrder({
+        form,
+        lines,
+        coupon: couponCode || undefined,
+        points: pointsUsed,
+      });
       // 성공: 장바구니를 비우고 주문 상세로. `?paid=1`은 "방금 결제했다"는 표시라 상세 화면이 완료 안내를 보여 준다.
       if (result.ok) {
         cartActions.clear();
@@ -126,6 +143,7 @@ export function CheckoutForm({ defaultName }: { defaultName: string }) {
       else if (result.error === "empty") setServerError(t("emptyCart"));
       else if (result.error === "stock") setServerError(t("outOfStock"));
       else if (result.error === "coupon") setServerError(t("coupon.errors.unknown"));
+      else if (result.error === "points") setServerError(t("points.error"));
       else if (result.error === "couponUsed") setServerError(t("coupon.errors.used"));
       else setServerError(t("errorSummary", { count: 1 }));
     });
@@ -310,6 +328,46 @@ export function CheckoutForm({ defaultName }: { defaultName: string }) {
         </HStack>
       </Fieldset.Root>
 
+      {/* 적립금: 쿠폰과 같이 주문서 검사와 따로 둔다. 잔액이 없으면 안내만 보인다. */}
+      <Fieldset.Root>
+        <Fieldset.Legend fontSize="lg" fontWeight="700" mb="3">
+          {t("points.title")}
+        </Fieldset.Legend>
+        <Field.Root>
+          <Field.Label>{t("points.label")}</Field.Label>
+          <HStack gap="3" align="start">
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={maxPoints}
+              step={1}
+              disabled={maxPoints === 0}
+              value={pointsUsed === 0 ? "" : String(pointsUsed)}
+              onChange={(event) => {
+                const next = Math.floor(Number(event.target.value));
+                setPointsInput(Number.isFinite(next) && next > 0 ? next : 0);
+              }}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              minH="11"
+              disabled={maxPoints === 0}
+              onClick={() => setPointsInput(maxPoints)}
+            >
+              {t("points.useAll")}
+            </Button>
+          </HStack>
+          <Field.HelperText>
+            {t("points.hint", {
+              balance: formatKrw(pointsBalance, locale),
+              max: formatKrw(maxPoints, locale),
+            })}
+          </Field.HelperText>
+        </Field.Root>
+      </Fieldset.Root>
+
       {/* 금액 내역: 장바구니 화면과 같은 <dl>(항목 이름 dt - 금액 dd). 쿠폰을 적용하면 바로 바뀐다. */}
       <Box as="section" aria-labelledby="checkout-summary" display="grid" gap="3">
         <Text as="h2" id="checkout-summary" fontSize="lg" fontWeight="700">
@@ -337,11 +395,23 @@ export function CheckoutForm({ defaultName }: { defaultName: string }) {
           <Text as="dd" textAlign="end">
             {totals.shippingFee === 0 ? tCart("free") : formatKrw(totals.shippingFee, locale)}
           </Text>
+          {pointsUsed > 0 ? (
+            <>
+              <dt>{t("points.used")}</dt>
+              <Text as="dd" textAlign="end" color="accent.fg">
+                −{formatKrw(pointsUsed, locale)}
+              </Text>
+            </>
+          ) : null}
           <Text as="dt" fontWeight="800" pt="2" borderTopWidth="1px">
             {t("payTotal")}
           </Text>
           <Text as="dd" textAlign="end" fontWeight="800" pt="2" borderTopWidth="1px">
-            {formatKrw(totals.total, locale)}
+            {formatKrw(payTotal, locale)}
+          </Text>
+          <dt>{t("points.earn")}</dt>
+          <Text as="dd" textAlign="end">
+            {formatKrw(earnedPoints(payTotal), locale)}
           </Text>
         </Box>
       </Box>
@@ -377,7 +447,7 @@ export function CheckoutForm({ defaultName }: { defaultName: string }) {
         loadingText={t("paying")}
         rounded="full"
       >
-        {t("pay", { amount: formatKrw(totals.total, locale) })}
+        {t("pay", { amount: formatKrw(payTotal, locale) })}
       </Button>
     </chakra.form>
   );

@@ -51,6 +51,9 @@ export const demoOrderSchema = z.object({
   // 쿠폰 칸은 나중에 생겨, 그 전에 저장한 브라우저 데이터에는 없을 수 있다(없으면 쿠폰을 안 쓴 주문).
   couponCode: z.optional(z.nullable(z.string().check(z.maxLength(20)))),
   couponDiscount: z.optional(z.int().check(z.nonnegative())),
+  // 적립금 칸도 나중에 생겨 선택이다(없으면 0).
+  pointsUsed: z.optional(z.int().check(z.nonnegative())),
+  pointsEarned: z.optional(z.int().check(z.nonnegative())),
   createdAt: z.iso.datetime(),
   items: z.array(demoOrderItemSchema).check(z.maxLength(40)),
   payment: z.nullable(demoPaymentSchema),

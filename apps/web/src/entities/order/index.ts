@@ -3,6 +3,13 @@
  * 서버 DB 조회는 index.server.ts로 따로 낸다.
  */
 export { demoAdminData, demoOrderOf, demoOrdersOf } from "./api/browser-queries";
+export {
+  earnedPoints,
+  MIN_PAYMENT,
+  maxUsablePoints,
+  POINT_RATE_PERCENT,
+  pointsBalance,
+} from "./model/points";
 export { couponUsage, dailyRevenue, kpis, revenueByCategory } from "./model/stats";
 export {
   ORDER_STATUSES,

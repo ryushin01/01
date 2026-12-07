@@ -17,6 +17,10 @@ sequenceDiagram
     HTML->>Boot: 첫 그림 전에 실행
     Boot->>HTML: html[data-intro] = play(첫 방문) 또는 done(재방문·동작 줄이기)
     HTML-->>손님: 본문은 이미 그려져 있음(play면 CSS가 가림)
+    opt React가 붙기 전에 Escape
+        손님->>Boot: Escape
+        Boot->>HTML: data-intro = done, sessionStorage에 "봤음"(CSS가 인트로를 숨김)
+    end
     Intro->>Intro: 마운트: data-intro 확인
     alt play
         Intro->>HTML: 스크롤 잠금, 본문 inert, 대화상자에 초점

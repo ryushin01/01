@@ -5,7 +5,12 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { CourtZeroIntro, INTRO_DONE_EVENT, INTRO_STORAGE_KEY } from "./court-zero-intro";
+import {
+  CourtZeroIntro,
+  INTRO_BOOT_SCRIPT,
+  INTRO_DONE_EVENT,
+  INTRO_STORAGE_KEY,
+} from "./court-zero-intro";
 
 // 인트로에 넘길 화면 문구
 const LABELS = { label: "01 시작 화면", start: "START", skip: "연출 건너뛰기", about: "01 소개" };
@@ -89,3 +94,22 @@ test("가만히 두면 약 4초 연출 뒤 조각이 흩어지며 자동으로 �
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(document.documentElement.getAttribute("data-intro")).toBe("done");
 }, 10_000);
+
+test("React가 붙기 전에 누른 Escape도 인트로를 건너뛴다(판별 스크립트가 먼저 받는다)", () => {
+  // 인트로는 서버가 그린 HTML로 먼저 보이고, React의 키보드 리스너는 하이드레이션 뒤에야 걸린다.
+  // 고치기 전에는 그 사이에 누른 Escape가 무시돼 연출이 끝날 때까지 기다려야 했다.
+  new Function(INTRO_BOOT_SCRIPT)();
+  expect(document.documentElement.getAttribute("data-intro")).toBe("play");
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+  expect(document.documentElement.getAttribute("data-intro")).toBe("done");
+  expect(sessionStorage.getItem(INTRO_STORAGE_KEY)).toBe("1");
+
+  // 그 뒤에 React가 붙으면 인트로를 그리지 않고 메인 시작만 알린다.
+  let done = 0;
+  window.addEventListener(INTRO_DONE_EVENT, () => {
+    done += 1;
+  });
+  render(<CourtZeroIntro {...LABELS} />);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(done).toBe(1);
+});

@@ -4,7 +4,15 @@
 import * as z from "zod/mini";
 
 // 결제 완료 → 상품 준비 → 배송 중 → 배송 완료, 그리고 취소
-export const ORDER_STATUSES = ["paid", "preparing", "shipped", "delivered", "cancelled"] as const;
+// returning: 손님이 배송 완료 뒤 교환·반품을 신청한 상태(관리자가 확인한 뒤 다른 상태로 바꾼다)
+export const ORDER_STATUSES = [
+  "paid",
+  "preparing",
+  "shipped",
+  "delivered",
+  "returning",
+  "cancelled",
+] as const;
 export const orderStatusSchema = z.enum(ORDER_STATUSES);
 export type OrderStatus = z.infer<typeof orderStatusSchema>;
 

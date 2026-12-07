@@ -40,8 +40,8 @@ export function demoOrderOf(db: DemoDbView, userId: string, orderId: string, asA
 /**
  * 관리 화면용: 최근 30일 주문과 품목(서버 adminData와 같은 모양)
  */
-export function demoAdminData(db: DemoDbView, now: Date = new Date()) {
-  const since = now.getTime() - 30 * 86400000;
+export function demoAdminData(db: DemoDbView, now: Date = new Date(), days = 30) {
+  const since = now.getTime() - days * 86400000;
   const orders = db.orders
     .map((order) => ({ ...order, createdAt: new Date(order.createdAt) }))
     .filter((order) => order.createdAt.getTime() >= since)

@@ -1,11 +1,13 @@
 "use client";
 
 import { Stack } from "@chakra-ui/react";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { demoAdminData } from "@/entities/order";
 import { useRequiredUser } from "@/shared/auth";
 import { useDemoDb } from "@/shared/demo";
 import { LoadingStatus } from "@/shared/ui";
+import { parsePeriod } from "../model/period";
 import { ADMIN_PATHS, AdminDenied, type AdminSection, AdminShell } from "./admin-shell";
 import { AdminSectionView } from "./admin-views";
 
@@ -19,6 +21,8 @@ export function DemoAdmin({ current }: { current: AdminSection }) {
   const demo = useDemoDb();
   // "지금"을 처음 한 번만 정한다. 렌더마다 new Date()를 부르면 값이 달라져 차트가 계속 다시 계산된다.
   const [now] = useState(() => new Date());
+  // 주소의 ?days=(집계 기간). 서버 모드에서는 서버가 읽는 값이다.
+  const days = parsePeriod(useSearchParams().get("days"));
   // 세션을 읽는 동안(마운트 직후)에는 로딩 안내
   if (!ready || !user) {
     return (
@@ -30,7 +34,13 @@ export function DemoAdmin({ current }: { current: AdminSection }) {
   if (user.role !== "admin") return <AdminDenied />;
   return (
     <AdminShell current={current}>
-      <AdminSectionView current={current} data={demoAdminData(demo.db, now)} now={now} />
+      <AdminSectionView
+        current={current}
+        data={demoAdminData(demo.db, now, days)}
+        now={now}
+        days={days}
+        stock={demo.db.stock}
+      />
     </AdminShell>
   );
 }

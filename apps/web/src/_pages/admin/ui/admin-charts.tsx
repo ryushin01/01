@@ -35,7 +35,7 @@ const COLORS = ["#e0692a", "#6f86c9", "#c9a25a", "#86c9a8", "#c97a86", "#9aa3b5"
  * 차트는 눈으로만 읽을 수 있으므로 장식으로 숨기고(aria-hidden), 같은 숫자를 담은 표를 <details> 안에 함께 둔다.
  * 스크린 리더·키보드 사용자는 "표로 보기"를 펼쳐 같은 정보를 얻는다.
  */
-export function AdminCharts({ data }: { data: AdminChartData }) {
+export function AdminCharts({ data, days }: { data: AdminChartData; days: number }) {
   const t = useTranslations("admin");
   const tc = useTranslations("categories");
   const locale = useLocale();
@@ -53,7 +53,7 @@ export function AdminCharts({ data }: { data: AdminChartData }) {
       {/* <figure>: 그림·차트와 그 설명을 한 덩어리로 묶는 HTML 요소 */}
       <Box as="figure" borderWidth="1px" borderColor="border" rounded="xl" p="5" bg="bg.panel">
         <Heading as="h2" size="md" mb="4">
-          {t("revenueChart")}
+          {t("revenueChart", { days })}
         </Heading>
         <Box h="64" aria-hidden="true">
           {/* ResponsiveContainer: 부모 상자 크기에 맞춰 차트 크기를 정한다. */}
@@ -117,7 +117,7 @@ export function AdminCharts({ data }: { data: AdminChartData }) {
 
       <Box as="figure" borderWidth="1px" borderColor="border" rounded="xl" p="5" bg="bg.panel">
         <Heading as="h2" size="md" mb="4">
-          {t("categoryChart")}
+          {t("categoryChart", { days })}
         </Heading>
         <Box h="64" aria-hidden="true">
           <ResponsiveContainer width="100%" height="100%">

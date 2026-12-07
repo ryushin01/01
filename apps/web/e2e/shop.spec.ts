@@ -238,7 +238,21 @@ test("관리: 데모 관리자는 대시보드·주문 상태 변경을 쓸 수 
   await demoLogin(page, "admin");
   await expect(page.getByRole("heading", { level: 1, name: "관리 · 대시보드" })).toBeVisible();
   await expect(page.getByText("30일 매출")).toBeVisible();
+  // 집계 기간을 7일로 바꾸면 주소와 지표 이름이 바뀐다.
+  await page
+    .getByRole("navigation", { name: "집계 기간" })
+    .getByRole("link", { name: "7일" })
+    .click();
+  await expect(page).toHaveURL(/days=7/);
+  await expect(page.getByText("7일 매출")).toBeVisible();
   await page.getByRole("link", { name: "주문", exact: true }).click();
+  // 주문 목록은 CSV 파일로 내려받을 수 있다(브라우저 안에서 만든 파일).
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "CSV로 내려받기" }).click();
+  expect((await download).suggestedFilename()).toMatch(/^01-orders-30d-\d{4}-\d{2}-\d{2}\.csv$/);
+  await expect(
+    page.getByRole("status").filter({ hasText: "CSV 파일로 내려받았습니다" }),
+  ).toBeVisible();
   const select = page.getByLabel("ord-0010 상태 바꾸기");
   await select.selectOption("cancelled");
   await page.getByRole("button", { name: "저장 · ord-0010" }).click();
@@ -246,6 +260,18 @@ test("관리: 데모 관리자는 대시보드·주문 상태 변경을 쓸 수 
   // 바꾼 상태는 브라우저 데모 DB에 남아 새로 고쳐도 그대로다.
   await page.reload();
   await expect(page.getByLabel("ord-0010 상태 바꾸기")).toHaveValue("cancelled");
+
+  // 상품 재고를 0으로 고치면 상품 상세가 "품절"로 보이고 담기 버튼이 잠긴다.
+  await page.getByRole("link", { name: "상품", exact: true }).click();
+  const stock = page.getByLabel("오르빗 01 블랙 재고");
+  await stock.fill("0");
+  await page.getByRole("button", { name: "저장 · 오르빗 01 블랙" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "오르빗 01 블랙 재고를 0개로" }),
+  ).toBeVisible();
+  await page.goto("/shop/products/orbit-01-black");
+  await expect(page.getByText("품절", { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "장바구니 담기" })).toBeDisabled();
 });
 
 test("손님은 관리 화면을 볼 수 없다", async ({ page }) => {

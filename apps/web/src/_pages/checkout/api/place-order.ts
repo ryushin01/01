@@ -8,11 +8,12 @@
  */
 import { findProduct, salePrice } from "@01/catalog";
 import { cartTotals } from "@/entities/cart";
+import { stockOverrides } from "@/entities/product/index.server";
 import { currentUser } from "@/shared/auth/index.server";
 import { getDb, schema } from "@/shared/db";
 import { mockGateway } from "../model/payment";
 import { digitsOnly, newOrderId, type PlaceOrderResult, placeOrderSchema } from "../model/schema";
-import { shortOfStock } from "../model/stock";
+import { shortOfStock, stockFinder } from "../model/stock";
 
 export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   // 1) 로그인 확인
@@ -26,7 +27,10 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   const totals = cartTotals(lines);
   if (totals.count === 0) return { ok: false, error: "empty" };
   // 재고보다 많이 담았으면 결제를 시도하기 전에 막는다(화면의 품절 표시는 믿지 않는다).
-  if (shortOfStock(lines).length > 0) return { ok: false, error: "stock" };
+  // 관리자가 고친 재고(DB)가 있으면 그 값으로 본다.
+  if (shortOfStock(lines, stockFinder(await stockOverrides())).length > 0) {
+    return { ok: false, error: "stock" };
+  }
 
   // 4) 시험 결제. 실제 대행사를 붙이면 mockGateway 자리만 바뀐다.
   const orderId = newOrderId();

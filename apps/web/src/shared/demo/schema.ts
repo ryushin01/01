@@ -58,6 +58,12 @@ export const demoDbSchema = z.object({
   version: z.literal(1),
   users: z.array(demoUserSchema).check(z.maxLength(500)),
   orders: z.array(demoOrderSchema).check(z.maxLength(2000)),
+  // 관리자가 고친 상품 재고(slug → 개수). 없는 상품은 코드의 재고를 쓴다.
+  // 이 칸이 생기기 전에 저장한 데모 DB도 그대로 읽히게 기본값을 빈 객체로 둔다.
+  stock: z._default(
+    z.record(z.string().check(z.regex(/^[a-z0-9-]{1,80}$/)), z.int().check(z.gte(0), z.lte(9999))),
+    {},
+  ),
 });
 export type DemoDb = z.infer<typeof demoDbSchema>;
 

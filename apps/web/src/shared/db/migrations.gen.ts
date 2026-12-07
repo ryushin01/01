@@ -23,5 +23,11 @@ export const MIGRATIONS: ReadonlyArray<{ name: string; statements: readonly stri
       "CREATE INDEX \"payments_order_idx\" ON \"payments\" USING btree (\"order_id\");",
       "CREATE INDEX \"session_user_idx\" ON \"session\" USING btree (\"user_id\");"
     ]
+  },
+  {
+    "name": "0001_early_mandarin",
+    "statements": [
+      "CREATE TABLE \"product_stock\" (\n\t\"slug\" text PRIMARY KEY NOT NULL,\n\t\"stock\" integer NOT NULL,\n\t\"updated_at\" timestamp DEFAULT now() NOT NULL\n);"
+    ]
   }
 ];

@@ -16,13 +16,16 @@ import {
   pick,
   productImagePath,
   salePrice,
+  stockOf,
 } from "@/entities/product";
+import { stockOverrides } from "@/entities/product/index.server";
 import { WishButton } from "@/features/wishlist";
 import { isDemo } from "@/shared/config";
 import { siteUrl } from "@/shared/config/index.server";
 import { JsonLdScript, pageMetadata, productJsonLd } from "@/shared/seo";
 import { AddToCart } from "./add-to-cart";
 import { RecentProducts } from "./recent-products";
+import { StockText } from "./stock-text";
 import { TrackView } from "./track-view";
 import { TryOn } from "./try-on";
 
@@ -59,6 +62,8 @@ export async function ProductPage({ params }: Props) {
   const locale = await getLocale();
   const t = await getTranslations("product");
   const tc = await getTranslations();
+  // 지금 재고: 서버 모드는 관리자가 고친 값(DB)까지 반영한다. 정적 데모는 빌드 때 DB가 없으므로 코드의 값으로 그리고, 브라우저가 덮어쓴다.
+  const stock = stockOf(product, isDemo ? {} : await stockOverrides());
   const name = pick(product.name, locale);
   // 함께 하면 좋은 상품 네 개: 이 상품과 어울리는 카테고리, 같은 자리·스타일을 기준으로 추천한다.
   const pairs = recommend({
@@ -143,13 +148,12 @@ export async function ProductPage({ params }: Props) {
                 </Badge>
               ))}
             </HStack>
-            <Text as="dt" color="fg.muted">
-              {t("stock", { count: product.stock })}
-            </Text>
+            {/* 재고: 관리자가 고친 값을 반영한다(공개 데모는 브라우저에서 읽으므로 클라이언트 컴포넌트) */}
+            <StockText slug={product.slug} stock={stock} />
             <dd />
           </Box>
-          {/* 재고가 0이면 담기 버튼을 잠근다. */}
-          <AddToCart slug={product.slug} name={name} disabled={product.stock === 0} />
+          {/* 재고가 0이면 담기 버튼을 잠근다(AddToCart 안에서). */}
+          <AddToCart slug={product.slug} name={name} stock={stock} />
           {/* 찜 버튼. 상세에서는 그림 위가 아니라 담기 버튼 아래에 둔다. */}
           <HStack gap="2">
             <WishButton slug={product.slug} name={name} />

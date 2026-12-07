@@ -5,6 +5,7 @@ import NextLink from "next/link";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { cartActions, MAX_QUANTITY } from "@/entities/cart";
+import { useStock } from "../model/use-stock";
 
 /**
  * 수량 선택과 "장바구니 담기" 버튼. 담으면 아래에 안내와 장바구니로 가는 링크가 나타난다.
@@ -12,13 +13,16 @@ import { cartActions, MAX_QUANTITY } from "@/entities/cart";
 export function AddToCart({
   slug,
   name,
-  disabled,
+  stock,
 }: {
   slug: string;
   name: string;
-  disabled?: boolean;
+  // 서버가 아는 재고. 공개 데모에서는 관리자가 고친 재고(데모 DB)로 덮어쓴다.
+  stock: number;
 }) {
   const t = useTranslations("product");
+  // 재고가 0이면 담기 버튼을 잠근다.
+  const disabled = useStock(slug, stock) === 0;
   // 고른 수량, 한 번이라도 담았는지
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);

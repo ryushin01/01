@@ -3,6 +3,7 @@
  */
 import { findProduct } from "@01/catalog";
 import type { CartLine } from "@/entities/cart";
+import { stockOf } from "@/entities/product";
 
 /**
  * 재고보다 많이 담은 줄의 상품 slug 목록. 비어 있으면 모두 살 수 있다.
@@ -23,4 +24,14 @@ export function shortOfStock(
     if (product && quantity > product.stock) short.push(slug);
   }
   return short;
+}
+
+/**
+ * 관리자가 고친 재고(overrides)를 반영해 상품의 재고를 찾는 함수를 만든다. shortOfStock의 `find` 자리에 넘긴다.
+ */
+export function stockFinder(overrides: Readonly<Record<string, number>>) {
+  return (slug: string): { stock: number } | undefined => {
+    const product = findProduct(slug);
+    return product ? { stock: stockOf(product, overrides) } : undefined;
+  };
 }

@@ -251,6 +251,14 @@ export const ko = {
     pairs: "함께 하면 좋은 상품",
     reasons: { pairs: "함께 매치", occasion: "자리에 맞음", style: "스타일 일치", deal: "할인 중" },
     imageAlt: "{name} 상품 이미지(3D 렌더)",
+    zoom: {
+      open: "{name} 그림 크게 보기",
+      title: "{name} 그림",
+      close: "닫기",
+      actual: "원래 크기로 보기",
+      fit: "화면에 맞추기",
+      region: "확대한 그림, 화살표 키로 움직입니다",
+    },
     goCart: "장바구니 보기",
     wishHint: "찜해 두고 나중에 보기",
     tryOn: {

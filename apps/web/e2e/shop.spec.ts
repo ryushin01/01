@@ -114,6 +114,28 @@ test("상품 찾기: 가격대·스타일로 거르고, 찜하고, 검색하고,
   expect(errors).toEqual([]);
 });
 
+test("상품 그림 크게 보기: 열고, 원래 크기로 바꾸고, Esc로 닫으면 버튼으로 초점이 돌아온다", async ({
+  page,
+}) => {
+  await page.goto("/shop/products/orbit-01-black");
+  const open = page.getByRole("button", { name: /그림 크게 보기$/ });
+  await open.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  // 원래 크기(800px)로 바꾸면 그림이 800px 너비가 된다.
+  await dialog.getByRole("button", { name: "원래 크기로 보기" }).click();
+  await expect(dialog.getByRole("button", { name: "화면에 맞추기" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  expect(await dialog.getByRole("img").evaluate((img) => img.getBoundingClientRect().width)).toBe(
+    800,
+  );
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(open).toBeFocused();
+});
+
 test("구매 흐름: 담기 → 데모 손님 로그인 → 시험 결제 → 주문 상세", async ({ page }) => {
   const errors = collectPageErrors(page);
   await page.goto("/shop/products/orbit-01-black");

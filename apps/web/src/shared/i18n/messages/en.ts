@@ -328,6 +328,10 @@ export const en: Messages = {
     declined: "The card was declined (test decline card). Please use another card.",
     emptyCart: "Your cart is empty.",
     outOfStock: "Some items exceed the available stock. Please reduce the quantity in your cart.",
+    summary: "Order summary",
+    productDiscount: "Item discount",
+    couponDiscount: "Coupon ({code})",
+    payTotal: "Total",
     coupon: {
       title: "Coupon",
       code: "Coupon code (optional)",

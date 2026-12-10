@@ -31,28 +31,33 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   const totals = priced.amounts;
   if (totals.count === 0) return { ok: false, error: "empty" };
   const db = await getDb();
-  // 쿠폰은 손님마다 한 번만. "이 손님 + 이 쿠폰 + 취소되지 않은 주문"이 있으면 거절한다(데모의 couponUsedBy와 같은 조건).
-  if (totals.coupon) {
-    const used = await db
-      .select({ id: schema.orders.id })
-      .from(schema.orders)
-      .where(
-        and(
-          eq(schema.orders.userId, user.id),
-          eq(schema.orders.couponCode, totals.coupon.code),
-          ne(schema.orders.status, "cancelled"),
-        ),
-      )
-      .limit(1);
-    if (used.length > 0) return { ok: false, error: "couponUsed" };
-  }
-  // 적립금: 이 손님의 잔액(취소하지 않은 주문의 적립 - 사용)과 최소 결제 금액 안에서만 쓴다.
-  if (points > 0) {
-    const mine = await db.select().from(schema.orders).where(eq(schema.orders.userId, user.id));
-    if (points > maxUsablePoints(pointsBalance(mine, user.id), totals.total)) {
-      return { ok: false, error: "points" };
+  // 쿠폰 1회·적립금 잔액 확인. 결제 전에 한 번 보고, 저장 트랜잭션 안에서 한 번 더 본다
+  // (같은 손님이 주문 둘을 동시에 넣어 같은 쿠폰·적립금을 두 번 쓰지 못하게).
+  const reuse = async (q: Pick<typeof db, "select">): Promise<"couponUsed" | "points" | null> => {
+    // 쿠폰은 손님마다 한 번만. "이 손님 + 이 쿠폰 + 취소되지 않은 주문"이 있으면 거절한다(데모의 couponUsedBy와 같은 조건).
+    if (totals.coupon) {
+      const used = await q
+        .select({ id: schema.orders.id })
+        .from(schema.orders)
+        .where(
+          and(
+            eq(schema.orders.userId, user.id),
+            eq(schema.orders.couponCode, totals.coupon.code),
+            ne(schema.orders.status, "cancelled"),
+          ),
+        )
+        .limit(1);
+      if (used.length > 0) return "couponUsed";
     }
-  }
+    // 적립금: 이 손님의 잔액(취소하지 않은 주문의 적립 - 사용)과 최소 결제 금액 안에서만 쓴다.
+    if (points > 0) {
+      const mine = await q.select().from(schema.orders).where(eq(schema.orders.userId, user.id));
+      if (points > maxUsablePoints(pointsBalance(mine, user.id), totals.total)) return "points";
+    }
+    return null;
+  };
+  const early = await reuse(db);
+  if (early) return { ok: false, error: early };
   const payTotal = totals.total - points;
   // 재고보다 많이 담았으면 결제를 시도하기 전에 막는다(화면의 품절 표시는 믿지 않는다).
   // 관리자가 고친 재고(DB)가 있으면 그 값으로 본다.
@@ -86,7 +91,10 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   }
 
   // 5) 승인: 주문 → 품목 → 결제를 한 트랜잭션으로 저장. 중간에 실패하면 모두 되돌려진다.
-  await db.transaction(async (tx) => {
+  // 결제 사이에 다른 주문이 같은 쿠폰·적립금을 썼다면 저장하지 않는다(시험 결제라 승인 취소는 하지 않음).
+  const conflict = await db.transaction(async (tx) => {
+    const late = await reuse(tx);
+    if (late) return late;
     await tx.insert(schema.orders).values({
       id: orderId,
       userId: user.id,
@@ -134,6 +142,8 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
       cardLast4: charge.cardLast4,
       transactionKey: charge.transactionKey,
     });
+    return null;
   });
+  if (conflict) return { ok: false, error: conflict };
   return { ok: true, orderId };
 }

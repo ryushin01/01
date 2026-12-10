@@ -4,6 +4,7 @@
  */
 export { demoAdminData, demoOrderOf, demoOrdersOf } from "./api/browser-queries";
 export {
+  canCancelKeepingPoints,
   earnedPoints,
   MIN_PAYMENT,
   maxUsablePoints,

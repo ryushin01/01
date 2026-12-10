@@ -7,15 +7,13 @@
  */
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { canCancelKeepingPoints } from "@/entities/order";
 import { getOrderOf } from "@/entities/order/index.server";
 import { currentUser } from "@/shared/auth/index.server";
 import { getDb, schema } from "@/shared/db";
-import { allowedChange, CHANGED_STATUS, parseChange } from "../model/change";
+import { allowedChange, CHANGED_STATUS, type ChangeResult, parseChange } from "../model/change";
 
-export async function requestOrderChange(
-  orderId: unknown,
-  change: unknown,
-): Promise<{ ok: boolean }> {
+export async function requestOrderChange(orderId: unknown, change: unknown): Promise<ChangeResult> {
   const user = await currentUser();
   if (!user) return { ok: false };
   const action = parseChange(change);
@@ -24,11 +22,21 @@ export async function requestOrderChange(
   const order = await getOrderOf(user.id, orderId);
   if (!order || allowedChange(order.status) !== action) return { ok: false };
   const db = await getDb();
-  // 상태 조건을 함께 걸어, 그 사이 관리자가 상태를 바꿨다면 아무것도 바꾸지 않는다.
-  await db
-    .update(schema.orders)
-    .set({ status: CHANGED_STATUS[action] })
-    .where(and(eq(schema.orders.id, orderId), eq(schema.orders.status, order.status)));
+  // 적립금 확인과 상태 변경을 한 트랜잭션으로 묶어, 그 사이 들어온 주문이 같은 적립금을 쓰지 못하게 한다.
+  const result = await db.transaction(async (tx): Promise<ChangeResult> => {
+    if (action === "cancel") {
+      const mine = await tx.select().from(schema.orders).where(eq(schema.orders.userId, user.id));
+      // 이 주문의 적립금을 이미 다른 주문에 썼다면 취소하면 잔액이 음수가 되므로 막는다.
+      if (!canCancelKeepingPoints(mine, user.id, orderId)) return { ok: false, reason: "points" };
+    }
+    // 상태 조건을 함께 걸어, 그 사이 관리자가 상태를 바꿨다면 아무것도 바꾸지 않는다.
+    await tx
+      .update(schema.orders)
+      .set({ status: CHANGED_STATUS[action] })
+      .where(and(eq(schema.orders.id, orderId), eq(schema.orders.status, order.status)));
+    return { ok: true };
+  });
+  if (!result.ok) return result;
   // 이 주문을 보여 주는 화면들이 새 상태로 다시 그려지게 한다.
   revalidatePath(`/orders/${orderId}`);
   revalidatePath("/orders");

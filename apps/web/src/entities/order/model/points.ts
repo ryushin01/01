@@ -38,3 +38,24 @@ export function pointsBalance(
     .filter((order) => order.userId === userId && order.status !== "cancelled")
     .reduce((sum, order) => sum + (order.pointsEarned ?? 0) - (order.pointsUsed ?? 0), 0);
 }
+
+/**
+ * 이 주문을 취소해도 적립금 잔액이 음수가 되지 않는지.
+ * 취소하면 그 주문의 적립이 사라지고 쓴 적립금은 돌아온다. 그 적립을 이미 다른 주문에 썼다면 잔액이 음수가 되므로 막는다.
+ */
+export function canCancelKeepingPoints(
+  orders: ReadonlyArray<{
+    id: string;
+    userId: string;
+    status: string;
+    pointsEarned?: number | null;
+    pointsUsed?: number | null;
+  }>,
+  userId: string,
+  orderId: string,
+): boolean {
+  const after = orders.map((order) =>
+    order.id === orderId ? { ...order, status: "cancelled" } : order,
+  );
+  return pointsBalance(after, userId) >= 0;
+}

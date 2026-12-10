@@ -11,21 +11,21 @@ import { useState, useTransition } from "react";
 import type { OrderStatus } from "@/entities/order";
 import { isDemo } from "@/shared/config";
 import { requestOrderChange } from "../api/request-change";
-import { allowedChange, type OrderChange } from "../model/change";
+import { allowedChange, type ChangeResult, type OrderChange } from "../model/change";
 
 export function OrderActions({ orderId, status }: { orderId: string; status: OrderStatus }) {
   const t = useTranslations("orders.change");
   const router = useRouter();
   // asking: 확인 문구를 보이는 중인지, result: 마지막 요청의 결과(안내 문구용)
   const [asking, setAsking] = useState(false);
-  const [result, setResult] = useState<{ ok: boolean; change: OrderChange } | null>(null);
+  const [result, setResult] = useState<(ChangeResult & { change: OrderChange }) | null>(null);
   const [pending, startTransition] = useTransition();
   const change = allowedChange(status);
 
   function confirm(action: OrderChange) {
     startTransition(async () => {
       const response = await requestOrderChange(orderId, action);
-      setResult({ ok: response.ok, change: action });
+      setResult({ ...response, change: action });
       setAsking(false);
       // 서버 모드: 서버가 새 상태로 다시 그린 화면을 받는다(이 컴포넌트의 상태는 유지된다).
       // 공개 데모는 데모 DB가 바뀌며 바로 다시 그려지므로 새로 고치지 않는다(새로 고치면 화면이 다시 붙어 안내 문구가 사라진다).
@@ -77,7 +77,9 @@ export function OrderActions({ orderId, status }: { orderId: string; status: Ord
       {/* 결과 안내. 성공은 role="status"(조용히 읽음), 실패는 role="alert"(바로 읽음) */}
       {result ? (
         <Text role={result.ok ? "status" : "alert"} color={result.ok ? "success" : "fg.error"}>
-          {result.ok ? t(result.change === "cancel" ? "cancelDone" : "returnDone") : t("failed")}
+          {result.ok
+            ? t(result.change === "cancel" ? "cancelDone" : "returnDone")
+            : t(result.reason === "points" ? "pointsSpent" : "failed")}
         </Text>
       ) : null}
     </Stack>

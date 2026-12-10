@@ -399,6 +399,8 @@ export const en: Messages = {
       returnDone: "Your return request was sent.",
       keep: "Keep order",
       failed: "Couldn't process this. The order status may have changed; please reload.",
+      pointsSpent:
+        "This order can't be cancelled because the points it earned were already used on another order. Please contact support.",
       hint: "You can cancel until the order ships, and request a return after delivery.",
     },
   },

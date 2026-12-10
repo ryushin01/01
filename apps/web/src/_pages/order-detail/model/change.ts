@@ -8,6 +8,9 @@ import type { OrderStatus } from "@/entities/order";
 
 export type OrderChange = "cancel" | "return";
 
+// 변경 결과. reason "points": 이 주문으로 쌓인 적립금을 이미 다른 주문에 써서 취소하면 잔액이 음수가 된다.
+export type ChangeResult = { ok: boolean; reason?: "points" };
+
 export function allowedChange(status: OrderStatus): OrderChange | null {
   if (status === "paid" || status === "preparing") return "cancel";
   if (status === "delivered") return "return";

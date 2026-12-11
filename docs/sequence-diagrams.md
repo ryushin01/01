@@ -69,7 +69,7 @@ sequenceDiagram
         Action-->>Form: { ok: false, error: "declined" }
         Form->>손님: role="alert"로 거절 안내
     else 승인
-        Action->>DB: 한 트랜잭션: orders → order_items → payments
+        Action->>DB: 한 트랜잭션: 재고 재확인 → orders → order_items → payments → product_stock 수량만큼 줄이기(changeStock)
         Action-->>Form: { ok: true, orderId }
         Form->>Form: 장바구니 비우기
         Form->>손님: /orders/<번호>?paid=1 로 이동
@@ -89,7 +89,7 @@ sequenceDiagram
     Form->>Demo: { form, lines }
     Demo->>Store: demoSessionUser()
     Demo->>Demo: 입력 재검사 + 금액 재계산 + 재고 확인(데모 DB의 stock) + 시험 결제(서버 모드와 같은 순서)
-    Demo->>Store: addOrder(주문·품목·결제) → 즉시 localStorage에 저장
+    Demo->>Store: addOrder(주문·품목·결제, 재고를 수량만큼 줄임) → 즉시 localStorage에 저장
     Demo-->>Form: { ok: true, orderId }
     Form->>Pages: /orders/ord-…?paid=1 요청
     Pages-->>Form: _redirects 규칙으로 /orders/_ 화면(200)
@@ -116,7 +116,7 @@ sequenceDiagram
         Action-->>View: { ok: false }
         View-->>손님: role="alert" 안내
     else 할 수 있음
-        Action->>DB: status = cancelled | returning (지금 상태일 때만)
+        Action->>DB: status = cancelled | returning (지금 상태일 때만), 취소면 같은 트랜잭션에서 재고 되돌리기
         Action-->>View: { ok: true }
         View->>View: router.refresh()(서버 모드만)
         View-->>손님: role="status" 안내, 새 상태 표시

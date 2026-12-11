@@ -9,6 +9,7 @@ import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { canCancelKeepingPoints } from "@/entities/order";
 import { getOrderOf } from "@/entities/order/index.server";
+import { changeStock } from "@/entities/product/index.server";
 import { currentUser } from "@/shared/auth/index.server";
 import { getDb, schema } from "@/shared/db";
 import { allowedChange, CHANGED_STATUS, type ChangeResult, parseChange } from "../model/change";
@@ -30,10 +31,13 @@ export async function requestOrderChange(orderId: unknown, change: unknown): Pro
       if (!canCancelKeepingPoints(mine, user.id, orderId)) return { ok: false, reason: "points" };
     }
     // 상태 조건을 함께 걸어, 그 사이 관리자가 상태를 바꿨다면 아무것도 바꾸지 않는다.
-    await tx
+    const changed = await tx
       .update(schema.orders)
       .set({ status: CHANGED_STATUS[action] })
-      .where(and(eq(schema.orders.id, orderId), eq(schema.orders.status, order.status)));
+      .where(and(eq(schema.orders.id, orderId), eq(schema.orders.status, order.status)))
+      .returning({ id: schema.orders.id });
+    // 실제로 취소된 경우에만 재고를 되돌린다(같은 취소가 두 번 와도 한 번만).
+    if (action === "cancel" && changed.length > 0) await changeStock(tx, order.items, 1);
     return { ok: true };
   });
   if (!result.ok) return result;
@@ -41,5 +45,8 @@ export async function requestOrderChange(orderId: unknown, change: unknown): Pro
   revalidatePath(`/orders/${orderId}`);
   revalidatePath("/orders");
   revalidatePath("/admin");
+  if (action === "cancel") {
+    for (const item of order.items) revalidatePath(`/shop/products/${item.productSlug}`);
+  }
   return { ok: true };
 }

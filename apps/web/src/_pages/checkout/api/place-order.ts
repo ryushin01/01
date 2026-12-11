@@ -8,8 +8,9 @@
  */
 import { findProduct, salePrice } from "@01/catalog";
 import { and, eq, ne } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
 import { earnedPoints, maxUsablePoints, pointsBalance } from "@/entities/order";
-import { stockOverrides } from "@/entities/product/index.server";
+import { changeStock, stockOverrides } from "@/entities/product/index.server";
 import { currentUser } from "@/shared/auth/index.server";
 import { getDb, schema } from "@/shared/db";
 import { orderAmounts } from "../model/coupon";
@@ -95,6 +96,8 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   const conflict = await db.transaction(async (tx) => {
     const late = await reuse(tx);
     if (late) return late;
+    // 결제 사이에 다른 주문이 재고를 가져갔을 수 있어 트랜잭션 안에서 다시 확인한다.
+    if (shortOfStock(lines, stockFinder(await stockOverrides(tx))).length > 0) return "stock";
     await tx.insert(schema.orders).values({
       id: orderId,
       userId: user.id,
@@ -142,8 +145,17 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
       cardLast4: charge.cardLast4,
       transactionKey: charge.transactionKey,
     });
+    // 주문과 같은 트랜잭션에서 재고를 줄여, 주문이 저장되지 않으면 재고도 그대로 남는다.
+    await changeStock(
+      tx,
+      lines.map((line) => ({ productSlug: line.slug, quantity: line.quantity })),
+      -1,
+    );
     return null;
   });
   if (conflict) return { ok: false, error: conflict };
+  // 바뀐 재고가 상품 화면·관리 화면에 보이게 한다.
+  for (const line of lines) revalidatePath(`/shop/products/${line.slug}`);
+  revalidatePath("/admin/products");
   return { ok: true, orderId };
 }

@@ -131,4 +131,21 @@ describe("정적 데모 주문(place-order.demo)", () => {
     expect(order?.items[0]?.salePrice).toBe(product ? salePrice(product) : -1);
     expect(order?.payment).toMatchObject({ method: "card", cardLast4: "4242" });
   });
+
+  test("재고: 주문하면 담은 수량만큼 줄고, 남은 재고보다 많이 주문하면 거절하며, 취소하면 되돌아온다", async () => {
+    demoActions.signIn("demo-customer");
+    // 재고를 3으로 정해 두고 2개씩 주문한다(lines는 2개).
+    demoActions.setStock("plain-band-4mm", 3);
+    const stockNow = () => readDemoDb().stock["plain-band-4mm"];
+    const first = await placeOrder({ form, lines });
+    expect(first.ok).toBe(true);
+    expect(stockNow()).toBe(1);
+    // 남은 1개보다 많이 담으면 결제 전에 거절한다.
+    expect(await placeOrder({ form, lines })).toEqual({ ok: false, error: "stock" });
+    if (first.ok) demoActions.setOrderStatus(first.orderId, "cancelled");
+    expect(stockNow()).toBe(3);
+    // 취소를 되돌리면(관리자) 다시 줄어든다.
+    if (first.ok) demoActions.setOrderStatus(first.orderId, "paid");
+    expect(stockNow()).toBe(1);
+  });
 });

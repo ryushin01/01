@@ -9,6 +9,7 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import * as z from "zod/mini";
 import { orderStatusSchema } from "@/entities/order";
+import { changeStock } from "@/entities/product/index.server";
 import { currentUser } from "@/shared/auth/index.server";
 import { getDb, schema } from "@/shared/db";
 
@@ -26,12 +27,28 @@ export async function updateOrderStatus(input: unknown): Promise<{ ok: boolean }
   const parsed = inputSchema.safeParse(input);
   if (!parsed.success) return { ok: false };
   // 3) DB 갱신: UPDATE orders SET status = … WHERE id = …
+  const { orderId, status } = parsed.data;
   const db = await getDb();
-  await db
-    .update(schema.orders)
-    .set({ status: parsed.data.status })
-    .where(eq(schema.orders.id, parsed.data.orderId));
+  const items = await db.transaction(async (tx) => {
+    const [order] = await tx
+      .select({ status: schema.orders.status })
+      .from(schema.orders)
+      .where(eq(schema.orders.id, orderId));
+    if (!order) return [];
+    await tx.update(schema.orders).set({ status }).where(eq(schema.orders.id, orderId));
+    // 취소로 넘어가면 재고를 되돌리고, 취소에서 다른 상태로 되돌리면 다시 줄인다(공개 데모와 같은 규칙).
+    const wasCancelled = order.status === "cancelled";
+    const isCancelled = status === "cancelled";
+    if (wasCancelled === isCancelled) return [];
+    const rows = await tx
+      .select()
+      .from(schema.orderItems)
+      .where(eq(schema.orderItems.orderId, orderId));
+    await changeStock(tx, rows, isCancelled ? 1 : -1);
+    return rows;
+  });
   // 4) /admin의 서버 렌더 결과(캐시)를 버려 다음에 열 때 새 상태가 보이게 한다.
   revalidatePath("/admin");
+  for (const item of items) revalidatePath(`/shop/products/${item.productSlug}`);
   return { ok: true };
 }

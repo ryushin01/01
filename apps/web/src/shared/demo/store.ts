@@ -2,10 +2,24 @@
  * 브라우저 데모 DB의 본체(Valtio 스토어 + localStorage).
  * Valtio의 proxy로 만든 객체는 평범한 객체처럼 `state.x = 1`로 바꾸면 되고, 바뀐 것을 지켜보는 쪽(subscribe·useSnapshot)이 알아챈다.
  */
+import { findProduct } from "@01/catalog";
 import { useEffect } from "react";
 import { proxy, type Snapshot, snapshot, subscribe, useSnapshot } from "valtio";
 import { type DemoDb, type DemoOrder, type DemoUser, parseDemoDb } from "./schema";
 import { buildDemoSeed } from "./seed";
+
+/**
+ * 주문 품목만큼 재고를 줄이거나(sign -1) 되돌린다(sign 1). 고친 적 없는 상품은 상품 목록의 재고에서 시작하고, 0 아래로는 내려가지 않는다.
+ * 서버 모드의 changeStock(entities/product/api/stock.ts)과 같은 규칙이다.
+ */
+function moveStock(db: DemoDb, order: DemoOrder, sign: 1 | -1): void {
+  for (const item of order.items) {
+    const base = db.stock[item.productSlug] ?? findProduct(item.productSlug)?.stock;
+    // 상품 목록에서 사라진 상품은 재고를 따지지 않는다.
+    if (base === undefined) continue;
+    db.stock[item.productSlug] = Math.max(0, base + sign * item.quantity);
+  }
+}
 
 // localStorage 키. 이미 쓰고 있는 사용자의 데이터가 있으므로 이름을 바꾸지 않는다.
 export const DEMO_DB_KEY = "01-demo-db";
@@ -120,6 +134,8 @@ export const demoActions = {
     startDemoSync();
     // unshift: 새 주문을 맨 앞에 넣어 "최근 주문"이 먼저 보인다.
     demoState.db.orders.unshift(order);
+    // 승인된 주문의 품목만큼 재고를 줄인다.
+    moveStock(demoState.db, order, -1);
   },
   // 관리자가 상품 재고를 고친다(이 브라우저의 데모 DB에만 남는다).
   setStock(slug: string, stock: number): void {
@@ -130,6 +146,11 @@ export const demoActions = {
     startDemoSync();
     const order = demoState.db.orders.find((row) => row.id === orderId);
     if (!order) return false;
+    // 취소되면 재고를 되돌리고, 관리자가 취소를 되돌리면 다시 줄인다(취소 ↔ 다른 상태로 넘어갈 때만).
+    const wasCancelled = order.status === "cancelled";
+    const isCancelled = status === "cancelled";
+    if (!wasCancelled && isCancelled) moveStock(demoState.db, order, 1);
+    if (wasCancelled && !isCancelled) moveStock(demoState.db, order, -1);
     order.status = status;
     return true;
   },

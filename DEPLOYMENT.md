@@ -44,7 +44,7 @@ bun run deploy   # = BETTER_AUTH_URL=https://01-shop-ryushin01.pages.dev bun run
 - 배포본 검사: `E2E_BASE_URL=https://01-shop-ryushin01.pages.dev bunx playwright test --project=offline`(그 주소 밖 요청을 끊고 모든 화면 축을 엽니다).
 - 배포가 끝난 직후 1~2분은 엣지에 새 판이 퍼지는 중일 수 있습니다. 배포본 검사가 한 번 실패하면 조금 뒤 다시 돌립니다.
 - 릴리스: 태그·GitHub 릴리스 `vX.Y.Z`(제목도 같음, 대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG의 해당 절). 그 뒤 버전 백업(`bash ~/Documents/Archive/Backup/backup.sh`)을 돌립니다.
-- 화면이 바뀌었으면 README 스크린샷을 다시 찍습니다(`bun run --filter @01/web screenshots`, [development.md](docs/development.md)).
+- 화면이 바뀌었으면 README 스크린샷을 다시 찍습니다(`bun run --filter @01/web screenshots`, [DEVELOPMENT.md](docs/DEVELOPMENT.md)).
 
 ## 되돌리기
 

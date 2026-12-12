@@ -26,7 +26,7 @@ Bun 1.4 workspaces(`apps/web`, `apps/realtime`, `packages/catalog`, `packages/co
 
 ## 결과와 주의
 
-- 서버리스 인스턴스마다 DB가 따로라 데모의 주문·세션은 쿠키로 인스턴스 사이를 잇습니다(`docs/development.md` 인증 절). 데모 데이터는 서버가 다시 시작되면 처음 상태로 돌아갑니다.
+- 서버리스 인스턴스마다 DB가 따로라 데모의 주문·세션은 쿠키로 인스턴스 사이를 잇습니다(`docs/DEVELOPMENT.md` 인증 절). 데모 데이터는 서버가 다시 시작되면 처음 상태로 돌아갑니다.
 - 상시 연결 서버(Socket.IO·MQTT)는 서버리스에 올릴 수 없어 공개 데모의 상담은 브라우저 안 상담 봇이 대신합니다.
 - PGlite의 WASM·데이터 파일 때문에 `next.config.ts`에서 `serverExternalPackages`로 번들에서 뺍니다.
 - 운영처럼 쓰려면 `NEXT_PUBLIC_DEMO=0`과 `BETTER_AUTH_SECRET`이 필요합니다.

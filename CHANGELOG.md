@@ -160,7 +160,7 @@
   - `README.md`: "서버 메모리의 PGlite 시드" 설명을 브라우저 데모 DB로, 저장소에 없는 글꼴(Space Grotesk·Inter) 문구 삭제, 가상 착용·화면 전환·React 19.3 추가, 문서 표에 시퀀스 다이어그램·변경 기록·레퍼런스·AGENTS, 깨진 출처 표 줄 수정, "v1.0.0" 고정 표기 삭제
   - `SECURITY.md`: `Permissions-Policy`가 카메라를 끈다는 설명을 `camera=(self)`로, 보안 헤더를 붙이는 곳(공개 데모는 `out/_headers`)과 공개 데모의 인증·카메라 처리 추가
   - `ROADMAP.md`: 1.3.0에 멈춘 이력을 1.6.1까지, 없는 파일 이름(`.size-limit.json` → `.size-limit.js`), 다음 후보와 하지 않는 것
-  - `docs/development.md`: 준비 절, React 최신 API 표, 주석 규칙(Turbopack 청크·글꼴 부분 집합 주의), 스크린샷 절, 문서만 바뀐 PR의 CI 동작
+  - `docs/DEVELOPMENT.md`: 준비 절, React 최신 API 표, 주석 규칙(Turbopack 청크·글꼴 부분 집합 주의), 스크린샷 절, 문서만 바뀐 PR의 CI 동작
   - `docs/ARCHITECTURE.md`·`DESIGN_SYSTEM.md`: 3D 화면 구조(캔버스 + 겹친 HTML), 이펙트 방식, 화면 전환, 움직임 절
   - `docs/API.md`·`INTEGRATION.md`: 공개 데모 구현과 서버 구현의 차이, 실시간 서버 `GET /health`, 배포 연동, 얼굴 인식 모델
   - `DEPLOYMENT.md`·`docs/RUNBOOK.md`: 되돌리기 절, 릴리스 뒤 백업, 배포 직후 검사 주의, 자주 만나는 상황 6가지
@@ -286,7 +286,7 @@
 
 ### 변경
 
-- README 화면 표에 COURT ZERO 인트로와 새 메인 스크린샷, CI 배지를 `main` 기준으로, `docs/references.md`·`docs/development.md`·`AGENTS.md`의 옛 지구 인트로(Language Explorer) 설명을 지금 인트로·메인에 맞게 고침
+- README 화면 표에 COURT ZERO 인트로와 새 메인 스크린샷, CI 배지를 `main` 기준으로, `docs/references.md`·`docs/DEVELOPMENT.md`·`AGENTS.md`의 옛 지구 인트로(Language Explorer) 설명을 지금 인트로·메인에 맞게 고침
 
 ### 제거
 

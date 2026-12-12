@@ -41,7 +41,7 @@ gh run list --limit 5                                          # 최근 CI
 | 시각 회귀만 실패                          | 기준 이미지(`apps/web/e2e/__screenshots__`)는 Linux CI 결과물로만 바꿈                                                                                                                     |
 | 상품 카드를 눌러도 그림이 이어지지 않음   | 화면 전환(View Transitions)을 지원하지 않는 브라우저이거나 "동작 줄이기"가 켜진 것이 정상. 지원 브라우저인데 안 되면 한 화면에 같은 전환 이름이 두 번 있는지 확인(`ProductCard`의 `morph`) |
 | 3D 화면을 오갈수록 느려짐                 | 화면을 떠날 때 `disposeStage`(`shared/lib/three`)가 불리는지 확인. 새 3D 화면도 이 도우미로 정리                                                                                           |
-| 번들 크기가 주석만 고쳤는데 달라짐        | Turbopack이 주석을 포함한 원본 크기로 청크를 나눔. 실행 코드는 같으므로 `bun run check build`의 합계가 예산 안인지만 확인([development.md](development.md) "주석")                         |
+| 번들 크기가 주석만 고쳤는데 달라짐        | Turbopack이 주석을 포함한 원본 크기로 청크를 나눔. 실행 코드는 같으므로 `bun run check build`의 합계가 예산 안인지만 확인([DEVELOPMENT.md](DEVELOPMENT.md) "주석")                         |
 | 배포 직후 배포본 검사가 한두 개 실패      | 엣지에 새 판이 퍼지는 중일 수 있음. 1~2분 뒤 다시 돌림                                                                                                                                     |
 | 문서만 고친 PR이 병합되지 않음            | 필수 검사 `Lint · Format · Typecheck · Test`가 결과를 냈는지 확인. 잡 이름을 바꾸면 보호 규칙과 어긋나 막힘                                                                                |
 | Dependabot PR이 열려 있음                 | 그대로 병합하지 않음. 같은 변경을 직접 커밋한 PR로 반영하고 Dependabot PR은 닫음                                                                                                           |

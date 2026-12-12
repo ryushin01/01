@@ -49,7 +49,7 @@
 | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | ![예산과 카테고리를 고르는 설문 아래에 추천 결과 8개(목걸이·넥타이·반지 카드와 추천 이유)](docs/images/recommend.png) | ![30일 매출·주문·평균 주문 금액·구매 고객 카드와 일별 매출 선 그래프, 카테고리별 매출 막대 그래프](docs/images/admin.png) |
 
-스크린샷은 `bun run --filter @01/web screenshots`로 다시 찍습니다([docs/development.md](docs/development.md)).
+스크린샷은 `bun run --filter @01/web screenshots`로 다시 찍습니다([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)).
 
 ## 데모 둘러보기
 
@@ -154,13 +154,13 @@ NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 - 접근성: axe로 모든 화면·주요 상태(오류·결과·로그인 뒤·밝은 화면·모바일)를 검사합니다.
 - CI가 실패할 때만 Playwright 리포트·차이 이미지·Lighthouse 결과를 7일 보관으로 올립니다.
 
-환경 변수 이름과 뜻은 `.env.example`에 있습니다. 자세한 구조와 규칙은 [docs/development.md](docs/development.md), 레퍼런스와 상품 조사는 [docs/references.md](docs/references.md)에 있습니다.
+환경 변수 이름과 뜻은 `.env.example`에 있습니다. 자세한 구조와 규칙은 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), 레퍼런스와 상품 조사는 [docs/references.md](docs/references.md)에 있습니다.
 
 ## 문서
 
 | 문서                                                                    | 내용                                                  |
 | ----------------------------------------------------------------------- | ----------------------------------------------------- |
-| [docs/development.md](docs/development.md)                              | 개발 안내(구조·데이터·인증·검사 도구)                 |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)                              | 개발 안내(구조·데이터·인증·검사 도구)                 |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)                            | 구성과 설계 원칙                                      |
 | [docs/sequence-diagrams.md](docs/sequence-diagrams.md)                  | 인트로·주문·상담·가상 착용·화면 전환·배포의 흐름 그림 |
 | [docs/API.md](docs/API.md)                                              | Server Action·Route Handler                           |

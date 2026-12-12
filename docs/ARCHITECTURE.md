@@ -1,6 +1,6 @@
 # 아키텍처
 
-"어떻게 짰는가"보다 "왜 이렇게 나눴는가"를 적습니다. 폴더별 역할과 데이터는 [development.md](development.md), 흐름은 [sequence-diagrams.md](sequence-diagrams.md), 결정 기록은 [adr/](adr/001-bun-workspaces-next-fsd.md)에 있습니다.
+"어떻게 짰는가"보다 "왜 이렇게 나눴는가"를 적습니다. 폴더별 역할과 데이터는 [DEVELOPMENT.md](DEVELOPMENT.md), 흐름은 [sequence-diagrams.md](sequence-diagrams.md), 결정 기록은 [adr/](adr/001-bun-workspaces-next-fsd.md)에 있습니다.
 
 ## 구성
 

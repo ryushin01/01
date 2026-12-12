@@ -1,6 +1,6 @@
 # 01 — 에이전트 작업 안내
 
-이 저장소의 규칙입니다. 자세한 내용은 `README.md`, `docs/development.md`(개발), `docs/ARCHITECTURE.md`·`sequence-diagrams.md`·`API.md`·`INTEGRATION.md`·`DESIGN_SYSTEM.md`, `docs/adr/`(기술 결정), `DEPLOYMENT.md`·`docs/RUNBOOK.md`(배포·운영), `ROADMAP.md`, `SECURITY.md`, `docs/references.md`, `CHANGELOG.md`에 있습니다. `next dev`가 넣던 영어 안내 블록은 `apps/web/next.config.ts`의 `agentRules: false`로 꺼 두었습니다. Next.js 16은 학습 데이터와 API가 다를 수 있으니 코드를 쓰기 전에 `apps/web/node_modules/next/dist/docs/`의 안내를 읽고 지원 중단 안내를 따릅니다.
+이 저장소의 규칙입니다. 자세한 내용은 `README.md`, `docs/DEVELOPMENT.md`(개발), `docs/ARCHITECTURE.md`·`sequence-diagrams.md`·`API.md`·`INTEGRATION.md`·`DESIGN_SYSTEM.md`, `docs/adr/`(기술 결정), `DEPLOYMENT.md`·`docs/RUNBOOK.md`(배포·운영), `ROADMAP.md`, `SECURITY.md`, `docs/references.md`, `CHANGELOG.md`에 있습니다. `next dev`가 넣던 영어 안내 블록은 `apps/web/next.config.ts`의 `agentRules: false`로 꺼 두었습니다. Next.js 16은 학습 데이터와 API가 다를 수 있으니 코드를 쓰기 전에 `apps/web/node_modules/next/dist/docs/`의 안내를 읽고 지원 중단 안내를 따릅니다.
 
 ## 1. 프로젝트 개요
 
@@ -54,7 +54,7 @@
 - TypeScript strict(`noUncheckedIndexedAccess` 포함). `any`·`as` 단언·`@ts-ignore`를 피하고, 외부 입력(폼·URL·저장소·소켓 메시지)은 zod로 검증합니다(브라우저에 실리는 코드는 `zod/mini`: `z.string().check(z.minLength(2))`, `z.optional(…)`).
 - 접근성(WCAG 2.2·KWCAG 2.2): 네이티브 요소, 대비 4.5:1, `:focus-visible`, 조작 크기 24px 이상(주요 버튼 44px), 입력칸 레이블과 `aria-invalid`·`aria-describedby`, 오류 요약 `role="alert"`, 바뀌는 안내 `role="status"`, 본문 바로가기, 페이지별 `<title>`. 3D 캔버스는 장식으로 숨기고 같은 기능을 버튼·링크·목록으로 둡니다. "동작 줄이기"를 존중합니다.
 - 화면 문구는 `shared/i18n/messages/ko.ts`(기준)와 `en.ts`에 함께 넣습니다.
-- 주석: 소스에는 신입 프론트엔드 개발자가 읽을 수 있는 설명 주석이 있습니다(파일 머리말 + 줄 위에 "왜"). 새로 쓰는 주석은 의미 있는 줄에만 달고(뻔한 줄 생략), 데이터·생성 파일은 맨 위 설명만 둡니다. 기존 주석은 그대로 둡니다. 코드를 고치면 그 줄의 주석도 함께 고칩니다. JSX 자식 자리는 `{/* */}`, 속성 줄과 `return (` 바로 아래는 `//`(`docs/development.md` "주석").
+- 주석: 소스에는 신입 프론트엔드 개발자가 읽을 수 있는 설명 주석이 있습니다(파일 머리말 + 줄 위에 "왜"). 새로 쓰는 주석은 의미 있는 줄에만 달고(뻔한 줄 생략), 데이터·생성 파일은 맨 위 설명만 둡니다. 기존 주석은 그대로 둡니다. 코드를 고치면 그 줄의 주석도 함께 고칩니다. JSX 자식 자리는 `{/* */}`, 속성 줄과 `return (` 바로 아래는 `//`(`docs/DEVELOPMENT.md` "주석").
 
 ## 6. Git·PR
 

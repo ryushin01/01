@@ -30,4 +30,4 @@
 - 렌더 중 ref 쓰기와 `useCallback` 고정이 사라졌고, 요소 하나의 동작이 함수 하나에 모였습니다.
 - Effect Event는 이펙트(와 이펙트가 건 타이머·리스너) 안에서만 부릅니다. 클릭 핸들러에는 평범한 함수를 쓰고, 이펙트용으로 따로 감쌉니다(`court-zero-intro.tsx`의 `finish`와 `onEscape`).
 - `<ViewTransition>`은 전환을 지원하지 않는 브라우저에서 그냥 바로 바뀝니다. 기능이 달라지지 않게 장식으로만 씁니다.
-- 새 코드도 이 방식을 따릅니다([development.md](../development.md)의 "React 최신 API").
+- 새 코드도 이 방식을 따릅니다([DEVELOPMENT.md](../DEVELOPMENT.md)의 "React 최신 API").

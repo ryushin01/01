@@ -86,6 +86,7 @@ React 19.3을 쓰며, 이펙트는 아래 방식으로 씁니다(까닭은 [ADR-
 - Effect Event는 이펙트 안에서만 부릅니다. 클릭 핸들러에는 평범한 함수를 씁니다.
 - `<ViewTransition>`의 `name`은 한 화면에서 겹치면 안 됩니다. 같은 상품 카드가 두 번 나올 수 있는 화면은 한쪽에 `morph={false}`를 줍니다(쇼핑몰 지도의 구역 패널).
 - three.js 화면을 새로 만들면 `shared/lib/three`의 `fitToCanvas`(크기 맞추기)·`toCanvasPoint`(3D → 화면 좌표)·`disposeStage`(떠날 때 GPU 자원 해제)를 씁니다.
+- 행성 자리는 `apps/web/public/3d/<자리>.glb|.gltf`를 넣으면 glTF 모델로 바뀝니다. 서버 컴포넌트가 `readModelFiles()`(`shared/lib/three/index.server`)로 폴더를 읽어 넘기고, 클라이언트가 `attachModel`로 기본 행성 메시에 붙입니다(없거나 망가지면 기본 행성). 자리 이름·크기·압축 기준은 [3D_MODELS.md](3D_MODELS.md).
 
 ## 주석
 

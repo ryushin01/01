@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { supportsWebGL, useReducedMotion } from "@/shared/lib";
 import {
+  attachModel,
   createPlanetMaterial,
   createStarfield,
   disposeStage,
@@ -16,8 +17,15 @@ import {
 /**
  * 쇼핑몰 첫 화면 오른쪽의 큰 행성 01과 궤도선·위성(three.js). 장식이라 보조기기에는 숨긴다.
  * labels: 위성 셋 옆에 따라다니는 이름표(HTML 요소를 3D 위치에 맞춰 옮긴다)
+ * modelUrl: 교체용 glTF 모델 주소(public/3d/shop-planet.*). 없거나 망가지면 절차적 행성을 그린다.
  */
-export function HeroPlanet({ labels }: { labels: Array<{ title: string; detail: string }> }) {
+export function HeroPlanet({
+  labels,
+  modelUrl,
+}: {
+  labels: Array<{ title: string; detail: string }>;
+  modelUrl?: string;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const labelRefs = useRef<Array<HTMLDivElement | null>>([]);
   const reducedMotion = useReducedMotion();
@@ -42,6 +50,8 @@ export function HeroPlanet({ labels }: { labels: Array<{ title: string; detail: 
     );
     planet.rotation.z = 0.35;
     scene.add(planet);
+    // 교체용 모델이 있으면 행성 자리에 붙인다(행성의 기울기·자전을 그대로 따른다).
+    const model = attachModel({ target: planet, scene, url: modelUrl, radius: 1.6 });
     scene.add(createStarfield(900, 60, 7));
 
     // 기울어진 궤도선 셋과 그 위를 도는 위성. 궤도마다 그룹을 만들어 그룹째 기울인다(선과 위성이 함께 기운다).
@@ -112,12 +122,17 @@ export function HeroPlanet({ labels }: { labels: Array<{ title: string; detail: 
       if (!reducedMotion) frame = requestAnimationFrame(draw);
     };
     frame = requestAnimationFrame(draw);
+    // 동작 줄이기에서는 한 장면만 그리므로, 모델이 늦게 도착하면 한 번 더 그린다.
+    let alive = true;
+    if (reducedMotion) void model.ready.then(() => alive && renderer.render(scene, camera));
     return () => {
+      alive = false;
+      model.cancel();
       cancelAnimationFrame(frame);
       stopFitting();
       disposeStage(renderer, scene);
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, modelUrl]);
 
   return (
     <Box position="absolute" inset="0" aria-hidden="true">

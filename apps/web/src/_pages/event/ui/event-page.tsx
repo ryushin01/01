@@ -12,6 +12,7 @@ import {
   dealTitleTransitionName,
   productsIn,
 } from "@/entities/product";
+import { readModelFiles } from "@/shared/lib/three/index.server";
 import { pageMetadata } from "@/shared/seo";
 import { EventPlanets } from "./event-planets";
 
@@ -45,7 +46,8 @@ export async function EventPage() {
   });
   return (
     <>
-      <EventPlanets planets={planets} />
+      {/* public/3d의 event-*.glb(.gltf)가 있으면 그 행성 자리에 모델을 그린다(docs/3D_MODELS.md). */}
+      <EventPlanets planets={planets} models={readModelFiles()} />
       {/* 3D 없이도 쓸 수 있는 행성 목록. 3D 지도는 장식이므로 같은 기능(카테고리 할인으로 가기)을 평범한 링크 목록으로도 늘 둔다. */}
       <Stack
         as="section"

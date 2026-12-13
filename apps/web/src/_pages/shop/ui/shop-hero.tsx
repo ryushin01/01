@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { LuArrowDown, LuArrowUpRight } from "react-icons/lu";
 import { CATEGORIES, categorySummary, PRODUCTS } from "@/entities/product";
 import { seoulTime } from "@/shared/lib";
+import { readModelFiles } from "@/shared/lib/three/index.server";
 import { HudFrame } from "@/shared/ui";
 import { HeroPlanet } from "./hero-planet";
 
@@ -47,6 +48,8 @@ export async function ShopHero() {
         opacity={{ base: 0.45, lg: 1 }}
       >
         <HeroPlanet
+          // public/3d/shop-planet.glb(.gltf)가 있으면 기본 행성 대신 그 모델을 그린다(docs/3D_MODELS.md).
+          modelUrl={readModelFiles()["shop-planet"]}
           // 위성 셋에 붙는 이름표(상담·이벤트·추천)
           labels={[
             { title: "CONSULT", detail: tc("suits.planet") },

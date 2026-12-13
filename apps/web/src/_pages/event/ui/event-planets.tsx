@@ -21,10 +21,12 @@ import * as THREE from "three";
 import { CATEGORIES, type Category, productImagePath } from "@/entities/product";
 import { supportsWebGL, useReducedMotion } from "@/shared/lib";
 import {
+  attachModel,
   createPlanetMaterial,
   createStarfield,
   disposeStage,
   fitToCanvas,
+  type ModelFiles,
   PLANET_LOOKS,
   toCanvasPoint,
 } from "@/shared/lib/three";
@@ -167,7 +169,17 @@ function HudRule({ flip = false }: { flip?: boolean }) {
  * 첫 화면(어느 행성이 당신을 부르나요?)에서 스크롤을 내리면 카메라가 물러나며 지도가 열리고,
  * 그때부터 행성에 마우스를 올리거나 초점을 주면 정보 카드가 뜨고, 누르면 그 카테고리의 할인 목록으로 간다.
  */
-export function EventPlanets({ planets }: { planets: PlanetSummary[] }) {
+/**
+ * planets: 카테고리별 할인 요약
+ * models: 교체용 glTF 모델 목록(event-home, event-<카테고리>). 없는 자리는 절차적 행성을 그린다.
+ */
+export function EventPlanets({
+  planets,
+  models = {},
+}: {
+  planets: PlanetSummary[];
+  models?: ModelFiles;
+}) {
   const t = useTranslations("event");
   const tc = useTranslations("categories");
   const reducedMotion = useReducedMotion();
@@ -206,6 +218,8 @@ export function EventPlanets({ planets }: { planets: PlanetSummary[] }) {
   // useEffectEvent로 만든 함수는 언제 불러도 "가장 최근 렌더"의 값을 읽는다. 그래서 이펙트를 다시 돌리지 않아도 된다.
   // (예전에는 렌더 중에 ref에 값을 베껴 뒀는데, 렌더 중에 ref를 바꾸는 것은 React 규칙에 어긋난다.)
   const readFrame = useEffectEvent(() => ({ progress: effectiveProgress, hovered }));
+  // 모델 목록도 같은 방식으로 읽는다(목록 때문에 장면을 다시 만들지 않는다).
+  const readModels = useEffectEvent(() => models);
 
   // 3D 장면을 만들고 그리기 루프를 시작한다. 의존성이 비어 있어 마운트할 때 한 번만 돈다.
   useEffect(() => {
@@ -236,6 +250,11 @@ export function EventPlanets({ planets }: { planets: PlanetSummary[] }) {
     );
     home.position.set(0, -7.2, 0);
     scene.add(home);
+    // 교체용 모델 붙이기(행성의 회전·크기·위치 움직임을 그대로 따른다). 화면을 떠날 때 모두 멈춘다.
+    const modelFiles = readModels();
+    const attached = [
+      attachModel({ target: home, scene, url: modelFiles["event-home"], radius: 3.4 }),
+    ];
     const ringGeometry = new THREE.RingGeometry(3.7, 3.73, 160);
     const homeRing = new THREE.Mesh(
       ringGeometry,
@@ -262,6 +281,14 @@ export function EventPlanets({ planets }: { planets: PlanetSummary[] }) {
       mesh.position.set(layout.x, layout.y, 0);
       scene.add(mesh);
       meshes.set(category, mesh);
+      attached.push(
+        attachModel({
+          target: mesh,
+          scene,
+          url: modelFiles[`event-${category}`],
+          radius: layout.r,
+        }),
+      );
       // 꼭짓점에서 행성으로 내려오는 점선 궤도
       const middle = new THREE.Vector3(layout.x * 0.35, (APEX.y + layout.y) / 2 + 0.6, 0);
       const curve = new THREE.QuadraticBezierCurve3(
@@ -369,6 +396,7 @@ export function EventPlanets({ planets }: { planets: PlanetSummary[] }) {
     frame = requestAnimationFrame(draw);
     // 정리: 루프를 멈추고, 크기 지켜보기를 끊고, GPU 자원을 내린다.
     return () => {
+      for (const model of attached) model.cancel();
       cancelAnimationFrame(frame);
       stopFitting();
       disposeStage(renderer, scene);

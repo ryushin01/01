@@ -1,7 +1,7 @@
 # 01 (제로원) - 궤도 위의 패션 편집숍
 
 [![CI](https://github.com/ryushin01/01/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/01/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.16.0-e0692a)
+![version](https://img.shields.io/badge/version-1.17.0-e0692a)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs)
 ![Bun](https://img.shields.io/badge/Bun-1.4-f9f1e1?logo=bun&logoColor=black)
 
@@ -166,6 +166,7 @@ NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 | [docs/API.md](docs/API.md)                                              | Server Action·Route Handler                           |
 | [docs/INTEGRATION.md](docs/INTEGRATION.md)                              | 인증·실시간 상담 연동                                 |
 | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)                          | 토큰·공용 UI·접근성 기준                              |
+| [docs/3D_MODELS.md](docs/3D_MODELS.md)                                  | 행성 3D 모델 교체(glTF를 `public/3d`에 넣기)          |
 | [DEPLOYMENT.md](DEPLOYMENT.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md)     | 배포·운영                                             |
 | [docs/adr/](docs/adr/001-bun-workspaces-next-fsd.md)                    | 기술 결정 기록                                        |
 | [ROADMAP.md](ROADMAP.md) · [SECURITY.md](SECURITY.md)                   | 로드맵·보안 정책                                      |
@@ -195,4 +196,4 @@ NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 | BlazeFace 얼굴 인식 모델 | Google(TensorFlow.js 모델) | Apache License 2.0           | 선글라스 가상 착용, `apps/web/public/models/blazeface/`(model.json·가중치 약 400KB)                                                                                                                             |
 | 상품 이미지 48장         | 이 저장소(직접 모델링)     | 직접 제작                    | `public/products/*.webp`(three.js 렌더 스튜디오로 생성)                                                                                                                                                         |
 
-행성·지형·별은 모두 셰이더와 잡음 함수로 그려 외부 텍스처가 없습니다.
+행성·지형·별은 모두 셰이더와 잡음 함수로 그려 외부 텍스처가 없습니다. 행성 자리는 `apps/web/public/3d/`에 glTF 모델을 넣어 바꿀 수 있고([docs/3D_MODELS.md](docs/3D_MODELS.md)), 넣은 모델의 출처는 위 표에 한 줄씩 더합니다(지금은 넣은 모델 없음).

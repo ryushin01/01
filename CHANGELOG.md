@@ -2,6 +2,12 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.17.1 - 2026-12-14
+
+### 수정
+
+- CI: 문서(`.md`·`docs/`·`LICENSE`)만 바뀐 PR에서 `static` 잡이 서식 검사까지 건너뛰어, Biome 서식에 맞지 않는 문서가 병합된 뒤 main CI가 깨졌음(#54 → #56). 이제 문서만 바뀐 PR도 설치 뒤 `bun run format:check`를 돌림(무거운 `check static`은 그대로 건너뜀)
+
 ## 1.17.0 - 2026-12-13
 
 ### 추가

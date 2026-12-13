@@ -58,7 +58,8 @@ function LineSvg({
   short: (value: number) => string;
 }) {
   // 안쪽 여백: 왼쪽은 y축 글자, 아래는 x축 글자 자리
-  const pad = { left: 52, right: 12, top: 12, bottom: 28 };
+  // 오른쪽은 가운데 정렬한 마지막 날짜("12-14")의 절반 폭이 잘리지 않게 둔다.
+  const pad = { left: 52, right: 24, top: 12, bottom: 28 };
   const plotW = Math.max(0, width - pad.left - pad.right);
   const plotH = HEIGHT - pad.top - pad.bottom;
   const { top, ticks } = niceScale(Math.max(0, ...rows.map((row) => row.amount)));
@@ -110,7 +111,8 @@ function BarSvg({
   short: (value: number) => string;
 }) {
   // 왼쪽은 카테고리 이름, 아래는 금액 눈금 자리
-  const pad = { left: 88, right: 16, top: 8, bottom: 24 };
+  // 오른쪽은 가운데 정렬한 마지막 금액 눈금("3000만", "30000k")의 절반 폭이 잘리지 않게 둔다.
+  const pad = { left: 88, right: 32, top: 8, bottom: 24 };
   const plotW = Math.max(0, width - pad.left - pad.right);
   const plotH = HEIGHT - pad.top - pad.bottom;
   const { top, ticks } = niceScale(Math.max(0, ...rows.map((row) => row.amount)));

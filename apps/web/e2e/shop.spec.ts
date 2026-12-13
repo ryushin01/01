@@ -315,6 +315,26 @@ test("관리: 데모 관리자는 대시보드·주문 상태 변경을 쓸 수 
   await expect(page.getByRole("button", { name: "장바구니 담기" })).toBeDisabled();
 });
 
+test("관리: 대시보드 차트의 축 눈금 글자가 차트 밖으로 잘리지 않는다", async ({ page }) => {
+  // README 스크린샷과 같은 1440×900에서 마지막 눈금(날짜·금액)이 오른쪽 여백을 넘던 문제를 막는다.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await demoLogin(page, "admin");
+  const figures = page.getByRole("figure");
+  await expect(figures).toHaveCount(2);
+  await expect(figures.first().locator("svg text").first()).toBeAttached();
+  // 차트는 장식(aria-hidden)이라 역할로 찾을 수 없어, 그림 안 SVG 글자의 상자를 SVG 너비와 비교한다.
+  const overflow = await page.evaluate(() =>
+    [...document.querySelectorAll("figure svg")].flatMap((svg) => {
+      const width = svg.getBoundingClientRect().width;
+      return [...svg.querySelectorAll("text")]
+        .map((text) => ({ label: text.textContent, box: text.getBBox() }))
+        .filter(({ box }) => box.x < 0 || box.x + box.width > width)
+        .map(({ label }) => label);
+    }),
+  );
+  expect(overflow).toEqual([]);
+});
+
 test("손님은 관리 화면을 볼 수 없다", async ({ page }) => {
   await demoLogin(page, "customer");
   await page.goto("/admin");

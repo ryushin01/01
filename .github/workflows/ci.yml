@@ -52,28 +52,28 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      # 문서(.md·docs/·LICENSE)만 바뀐 PR이면 검사할 코드가 없어 아래 단계를 건너뛴다(잡은 성공으로 끝나 필수 검사를 채움).
+      # 문서(.md·docs/·LICENSE)만 바뀐 PR이면 무거운 검사 대신 서식 검사만 한다(Biome이 .md도 검사함, 잡은 필수 검사를 채움).
+      # 전에는 설치부터 모두 건너뛰어 서식이 틀린 문서가 그대로 병합되고 main CI가 깨졌다(#54 → #56).
       - id: code
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ] && ! git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -v -E '(\.md$|^docs/|^LICENSE$)' | grep -q .; then
-            echo "run=false" >> "$GITHUB_OUTPUT"; echo "문서만 바뀌어 검사를 건너뜁니다."
+            echo "run=false" >> "$GITHUB_OUTPUT"; echo "문서만 바뀌어 서식 검사만 합니다."
           else
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi
-      - if: steps.code.outputs.run == 'true'
-        uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
-      - if: steps.code.outputs.run == 'true'
-        uses: actions/cache@v6
+      - uses: actions/cache@v6
         with:
           path: ~/.bun/install/cache
           key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
           restore-keys: bun-${{ runner.os }}-
-      - if: steps.code.outputs.run == 'true'
-        run: bun install --frozen-lockfile
+      - run: bun install --frozen-lockfile
       - if: steps.code.outputs.run == 'true'
         run: bun run check static
+      - if: steps.code.outputs.run != 'true'
+        run: bun run format:check
 
   build:
     name: Build · 번들 크기

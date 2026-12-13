@@ -14,14 +14,12 @@
 ## 목차
 
 - [핵심 화면](#핵심-화면)
-- [데모 둘러보기](#데모-둘러보기)
-- [오프라인 동작](#오프라인-동작)
+- [주요 기능](#주요-기능)
 - [기술 스택](#기술-스택)
-- [실행 방법](#실행-방법)
-- [품질 검사](#품질-검사)
+- [시작하기](#시작하기)
+- [프로젝트 구조](#프로젝트-구조)
 - [문서](#문서)
-- [디자인 레퍼런스](#디자인-레퍼런스)
-- [출처(서드파티 고지)](#출처서드파티-고지)
+- [출처](#출처)
 
 ## 핵심 화면
 
@@ -51,7 +49,7 @@
 
 스크린샷은 `bun run --filter @01/web screenshots`로 다시 찍습니다([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)).
 
-## 데모 둘러보기
+### 데모 둘러보기
 
 | 화면 축   | 주소                             | 들어가는 방법                                                                                           |
 | --------- | -------------------------------- | ------------------------------------------------------------------------------------------------------- |
@@ -67,7 +65,7 @@
 - 시험 결제: 승인 `4242 4242 4242 4242`, 거절 `4000 0000 0000 0002`, 유효기간은 미래 날짜, CVC는 아무 세 자리. 계좌이체·간편결제는 늘 승인됩니다.
 - 데모 데이터: 처음 열면 이 브라우저에 시드(데모 계정 2개, 가상 손님 10명, 지난 30일 주문 72건)를 저장합니다. 새로 고쳐도 남고, 화면 위 안내 띠의 **데모 데이터 초기화**를 누르면 처음 상태로 돌아갑니다.
 
-**되는 것**
+## 주요 기능
 
 - 상품 48개(카테고리 6개 × 8개) 목록·정렬·가격대·스타일 거르기·검색·상세(그림 크게 보기·원래 크기 800px), 찜·최근 본 상품(브라우저 저장), 장바구니(브라우저 저장), 주문서 검증, 쿠폰(데모 코드 WELCOME10·ZERO01), 시험 결제(승인·거절), 주문 내역·상세, 주문 취소(보내기 전)·교환 반품 신청(배송 완료 뒤)
 - 데모 계정 로그인과 이메일 가입·로그인, 관리자만 보이는 대시보드(직접 그린 SVG 차트, 7·30·90일)·주문 상태 변경·주문 CSV 내려받기·상품 판매량·재고 편집. 공개 데모는 브라우저 데모 DB로, 서버 모드(`NEXT_PUBLIC_DEMO=0`)는 Better Auth + PGlite로 같은 화면이 동작합니다.
@@ -77,23 +75,11 @@
 - 상품 카드를 누르면 상품 그림이 상세 화면의 자리로 커지며 이어집니다(화면 전환을 지원하는 브라우저)
 - 한국어·영어 전환(next-intl), 어두운·밝은 화면(next-themes), "동작 줄이기" 설정 존중
 
-**안 되는 것(데모의 한계)**
+### 안 되는 것(데모의 한계)
 
 - 실제 결제·배송·이메일 발송은 없습니다. 결제 대행 연결부(`PaymentGateway`)만 있고 지금은 시험 결제만 구현했습니다.
 - 공개 데모(정적 사이트)는 서버가 없어 Socket.IO·MQTT 서버 대신 브라우저 안 상담 봇이 답합니다. 상담원(사람) 연결은 안내 문구만 있습니다.
 - 데모 데이터는 이 브라우저에만 남아 다른 기기·브라우저와 공유되지 않습니다(관리자가 바꾼 주문 상태도 그 브라우저에서만 보임).
-
-## 오프라인 동작
-
-네트워크가 없어도 모든 화면이 비거나 깨지지 않게 했습니다.
-
-- `.env` 없이 `bun install` → `bun run dev`(또는 `bun run build` → `bun run preview`)만으로 시드 데이터와 함께 모든 화면이 뜹니다. `NEXT_PUBLIC_DEMO`를 비워 두면 데모 모드가 켜져 "손님으로 둘러보기"·"관리자로 둘러보기"와 관리 대시보드 시드까지 그대로 보입니다(`NEXT_PUBLIC_DEMO=0`일 때만 꺼짐). 데모는 서버 없이 브라우저 데모 DB(localStorage + 시드)로, 서버 모드는 프로세스 안의 PGlite로 돌아 외부 DB가 필요 없습니다.
-- 글꼴(Chakra Petch·구름 산스·Albert Sans·Wanted Sans·Oxanium), 상품 이미지, 행성·지형 셰이더가 모두 저장소 안에 있습니다. 외부 CDN·웹 폰트·지도 타일을 쓰지 않습니다.
-- 실시간 상담 서버(Socket.IO·MQTT)가 없거나 3초 안에 닿지 않으면 `role="status"`로 "○○ 서버에 연결할 수 없습니다" 안내를 띄우고, 빈 대화창 대신 데모 대화(질문 → 추천 답)를 보여 준 뒤 브라우저 안 상담 봇이 이어서 답합니다.
-- 선글라스 가상 착용의 얼굴 인식 모델(BlazeFace)과 TensorFlow.js가 저장소 안에 있어 오프라인에서도 됩니다. 카메라 영상은 브라우저 안에서만 처리하고 보내지 않습니다.
-- 결제는 네트워크를 쓰지 않는 시험 결제라 오프라인에서도 같습니다. WebGL이 없으면 3D 대신 정적인 화면과 목록을 보여 줍니다.
-- Playwright `offline` 프로젝트가 localhost 밖 요청을 모두 끊은 채 모든 라우트(COURT ZERO 인트로·메인, 쇼핑몰 지도, 카테고리 6개·상품 상세, 이벤트 지도·행성 6개, 장바구니, 상담·데모 대화, 추천·결과, 로그인·가입, 404, 영어 화면)와 데모 입장 두 가지(손님: 장바구니 → 시험 결제 → 주문 상세·목록, 관리자: 대시보드·주문·상품)를 열어 내용, 오류 화면·끝나지 않는 로딩(`aria-busy`), 깨진 그림, 외부 요청, 페이지 오류, axe를 검사합니다.
-- 배포본도 같은 검사를 돌릴 수 있습니다: `E2E_BASE_URL=https://01-shop-ryushin01.pages.dev bunx playwright test --project=offline`(그 주소 밖 요청을 끊음).
 
 ## 기술 스택
 
@@ -108,7 +94,7 @@
 | 품질            | Biome(린트·서식, 접근성 규칙), Stylelint(CSS), Husky + lint-staged(커밋 전 검사), Steiger(FSD 구조), Bun test + Testing Library(happy-dom), Playwright + axe                   |
 | 글꼴            | 쇼핑몰 Chakra Petch(영문)·구름 산스(한글), 관리 Albert Sans(영문)·Wanted Sans(한글), Oxanium(이벤트 HUD)                                                                       |
 
-## 실행 방법
+## 시작하기
 
 ```bash
 bun install
@@ -144,7 +130,7 @@ NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 | `bun run --filter @01/web products:render` | 상품 이미지 48장 다시 렌더                                |
 | `bun run --filter @01/web screenshots`     | README 스크린샷(`docs/images/`) 다시 찍기                 |
 
-## 품질 검사
+### 품질 검사
 
 `bun run check`가 CI와 같은 검사를 한 번에 돌립니다. CI(`.github/workflows/ci.yml`)도 같은 스크립트를 단계별로 부릅니다(`bun run check static|build|e2e|vitals|lighthouse-collect|lighthouse-assert`). PR에서는 바뀐 워크스페이스(와 그것을 쓰는 워크스페이스)만 검사하고, 웹이 안 바뀌면 빌드 뒤 단계를 건너뜁니다.
 
@@ -155,6 +141,31 @@ NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 - CI가 실패할 때만 Playwright 리포트·차이 이미지·Lighthouse 결과를 7일 보관으로 올립니다.
 
 환경 변수 이름과 뜻은 `.env.example`에 있습니다. 자세한 구조와 규칙은 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), 레퍼런스와 상품 조사는 [docs/references.md](docs/references.md)에 있습니다.
+
+### 오프라인 동작
+
+네트워크가 없어도 모든 화면이 비거나 깨지지 않게 했습니다.
+
+- `.env` 없이 `bun install` → `bun run dev`(또는 `bun run build` → `bun run preview`)만으로 시드 데이터와 함께 모든 화면이 뜹니다. `NEXT_PUBLIC_DEMO`를 비워 두면 데모 모드가 켜져 "손님으로 둘러보기"·"관리자로 둘러보기"와 관리 대시보드 시드까지 그대로 보입니다(`NEXT_PUBLIC_DEMO=0`일 때만 꺼짐). 데모는 서버 없이 브라우저 데모 DB(localStorage + 시드)로, 서버 모드는 프로세스 안의 PGlite로 돌아 외부 DB가 필요 없습니다.
+- 글꼴(Chakra Petch·구름 산스·Albert Sans·Wanted Sans·Oxanium), 상품 이미지, 행성·지형 셰이더가 모두 저장소 안에 있습니다. 외부 CDN·웹 폰트·지도 타일을 쓰지 않습니다.
+- 실시간 상담 서버(Socket.IO·MQTT)가 없거나 3초 안에 닿지 않으면 `role="status"`로 "○○ 서버에 연결할 수 없습니다" 안내를 띄우고, 빈 대화창 대신 데모 대화(질문 → 추천 답)를 보여 준 뒤 브라우저 안 상담 봇이 이어서 답합니다.
+- 선글라스 가상 착용의 얼굴 인식 모델(BlazeFace)과 TensorFlow.js가 저장소 안에 있어 오프라인에서도 됩니다. 카메라 영상은 브라우저 안에서만 처리하고 보내지 않습니다.
+- 결제는 네트워크를 쓰지 않는 시험 결제라 오프라인에서도 같습니다. WebGL이 없으면 3D 대신 정적인 화면과 목록을 보여 줍니다.
+- Playwright `offline` 프로젝트가 localhost 밖 요청을 모두 끊은 채 모든 라우트(COURT ZERO 인트로·메인, 쇼핑몰 지도, 카테고리 6개·상품 상세, 이벤트 지도·행성 6개, 장바구니, 상담·데모 대화, 추천·결과, 로그인·가입, 404, 영어 화면)와 데모 입장 두 가지(손님: 장바구니 → 시험 결제 → 주문 상세·목록, 관리자: 대시보드·주문·상품)를 열어 내용, 오류 화면·끝나지 않는 로딩(`aria-busy`), 깨진 그림, 외부 요청, 페이지 오류, axe를 검사합니다.
+- 배포본도 같은 검사를 돌릴 수 있습니다: `E2E_BASE_URL=https://01-shop-ryushin01.pages.dev bunx playwright test --project=offline`(그 주소 밖 요청을 끊음).
+
+## 프로젝트 구조
+
+```
+apps/
+├─ web/        쇼핑몰·이벤트·상담·추천·관리 (Next.js, FSD: _app · _pages · widgets · features · entities · shared)
+└─ realtime/   실시간 상담 서버 (Socket.IO + Aedes MQTT 브로커)
+packages/
+├─ catalog/    상품·추천 규칙
+└─ consult/    메시지 스키마·상담 봇 (웹과 실시간 서버가 함께 씀)
+scripts/       검사·커버리지 스크립트
+docs/          문서와 스크린샷
+```
 
 ## 문서
 
@@ -173,16 +184,7 @@ NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 | [CHANGELOG.md](CHANGELOG.md) · [docs/references.md](docs/references.md) | 버전 기록 · 디자인 레퍼런스와 상품 조사               |
 | [AGENTS.md](AGENTS.md)                                                  | 에이전트·기여자를 위한 작업 규칙                      |
 
-## 디자인 레퍼런스
-
-화면 구성·연출·인터랙션·색감은 아래 사이트를 사용 허락을 받고 참고해 직접 구현했습니다. LokAI 메인의 장식 그래픽(SVG 5장)만 그대로 받아 저장소에 넣었고, 그 밖의 코드·이미지·영상·글꼴 파일은 가져오지 않았습니다(글꼴은 아래 출처의 OFL 글꼴).
-
-- 인트로: [Jordan Brand Court Zero](https://www.cssdesignawards.com/sites/jordan-brand-court-zero/29021/) 시작 화면(COURT ZERO)
-- 메인: [LokAI](https://lokai.tech/en)
-- 이벤트: [Astral Frontier](https://theastralfrontier.com/) ([CSS Design Awards](https://www.cssdesignawards.com/sites/astral-frontier/47074/))
-- 쇼핑몰 메인: [Window to Mars](https://www.windowtomars.com/)
-
-## 출처(서드파티 고지)
+## 출처
 
 | 자료                     | 저작자                     | 라이선스                     | 쓰는 곳                                                                                                                                                                                                         |
 | ------------------------ | -------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -197,3 +199,12 @@ NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 | 상품 이미지 48장         | 이 저장소(직접 모델링)     | 직접 제작                    | `public/products/*.webp`(three.js 렌더 스튜디오로 생성)                                                                                                                                                         |
 
 행성·지형·별은 모두 셰이더와 잡음 함수로 그려 외부 텍스처가 없습니다. 행성 자리는 `apps/web/public/3d/`에 glTF 모델을 넣어 바꿀 수 있고([docs/3D_MODELS.md](docs/3D_MODELS.md)), 넣은 모델의 출처는 위 표에 한 줄씩 더합니다(지금은 넣은 모델 없음).
+
+### 디자인 레퍼런스
+
+화면 구성·연출·인터랙션·색감은 아래 사이트를 사용 허락을 받고 참고해 직접 구현했습니다. LokAI 메인의 장식 그래픽(SVG 5장)만 그대로 받아 저장소에 넣었고, 그 밖의 코드·이미지·영상·글꼴 파일은 가져오지 않았습니다(글꼴은 위 표의 OFL 글꼴).
+
+- 인트로: [Jordan Brand Court Zero](https://www.cssdesignawards.com/sites/jordan-brand-court-zero/29021/) 시작 화면(COURT ZERO)
+- 메인: [LokAI](https://lokai.tech/en)
+- 이벤트: [Astral Frontier](https://theastralfrontier.com/) ([CSS Design Awards](https://www.cssdesignawards.com/sites/astral-frontier/47074/))
+- 쇼핑몰 메인: [Window to Mars](https://www.windowtomars.com/)

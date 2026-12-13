@@ -19,6 +19,7 @@
 - [시작하기](#시작하기)
 - [프로젝트 구조](#프로젝트-구조)
 - [문서](#문서)
+- [웹 폰트](#웹-폰트)
 - [출처](#출처)
 
 ## 핵심 화면
@@ -184,17 +185,22 @@ docs/          문서와 스크린샷
 | [CHANGELOG.md](CHANGELOG.md) · [docs/references.md](docs/references.md) | 버전 기록 · 디자인 레퍼런스와 상품 조사               |
 | [AGENTS.md](AGENTS.md)                                                  | 에이전트·기여자를 위한 작업 규칙                      |
 
+## 웹 폰트
+
+| 글꼴         | 저작자            | 라이선스                  | 쓰는 곳                                                                                                        |
+| ------------ | ----------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Chakra Petch | Cadson Demak      | SIL Open Font License 1.1 | 쇼핑몰·인트로·메인 영문·숫자 글꼴(라틴 400–700, `apps/web/src/shared/ui/font-files`)                           |
+| Oxanium      | Severin Meyer     | SIL Open Font License 1.1 | 이벤트 행성 지도 HUD 글꼴                                                                                      |
+| 구름 산스    | 구름(goorm)       | SIL Open Font License 1.1 | 쇼핑몰·인트로·메인 한글 글꼴(눈누 웹폰트 파일)                                                                 |
+| Albert Sans  | Andreas Hirsch 외 | SIL Open Font License 1.1 | 관리(`/admin`) 영문·숫자 글꼴(가변, 라틴)                                                                      |
+| Wanted Sans  | Wanted Lab        | SIL Open Font License 1.1 | 관리(`/admin`) 한글 글꼴(쓰는 글자만 남긴 가변 부분 집합, `apps/web/scripts/fonts/build-wanted.py`, 눈누 1269) |
+
 ## 출처
 
 | 자료                     | 저작자                     | 라이선스                     | 쓰는 곳                                                                                                                                                                                                         |
 | ------------------------ | -------------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 01 로고(빨간 원형 "1")   | 아는 디자이너(이름 비공개) | 선물로 받아 사용 허락을 받음 | 원본 `apps/web/scripts/brand/logo-original.jpg` → 흰 바탕·그림자를 걷어 낸 벡터 `public/brand/logo.svg`, `favicon.ico`, `icon.png`, `apple-icon.png`, OG·트위터 이미지(`bun run --filter @01/web brand`로 생성) |
-| Chakra Petch             | Cadson Demak               | SIL Open Font License 1.1    | 쇼핑몰·인트로·메인 영문·숫자 글꼴(라틴 400–700, `apps/web/src/shared/ui/font-files`)                                                                                                                            |
 | 메인 장식 그래픽 5장     | LokAI(lokai.tech)          | 사용 허락을 받음             | `apps/web/public/images/elements/element-{4,5,6,7,9}.svg`, 메인 히어로·가로 스크롤 장식                                                                                                                         |
-| Oxanium                  | Severin Meyer              | SIL Open Font License 1.1    | 이벤트 행성 지도 HUD 글꼴                                                                                                                                                                                       |
-| 구름 산스                | 구름(goorm)                | SIL Open Font License 1.1    | 쇼핑몰·인트로·메인 한글 글꼴(눈누 웹폰트 파일)                                                                                                                                                                  |
-| Albert Sans              | Andreas Hirsch 외          | SIL Open Font License 1.1    | 관리(`/admin`) 영문·숫자 글꼴(가변, 라틴)                                                                                                                                                                       |
-| Wanted Sans              | Wanted Lab                 | SIL Open Font License 1.1    | 관리(`/admin`) 한글 글꼴(쓰는 글자만 남긴 가변 부분 집합, `apps/web/scripts/fonts/build-wanted.py`, 눈누 1269)                                                                                                  |
 | BlazeFace 얼굴 인식 모델 | Google(TensorFlow.js 모델) | Apache License 2.0           | 선글라스 가상 착용, `apps/web/public/models/blazeface/`(model.json·가중치 약 400KB)                                                                                                                             |
 | 상품 이미지 48장         | 이 저장소(직접 모델링)     | 직접 제작                    | `public/products/*.webp`(three.js 렌더 스튜디오로 생성)                                                                                                                                                         |
 
@@ -202,7 +208,7 @@ docs/          문서와 스크린샷
 
 ### 디자인 레퍼런스
 
-화면 구성·연출·인터랙션·색감은 아래 사이트를 사용 허락을 받고 참고해 직접 구현했습니다. LokAI 메인의 장식 그래픽(SVG 5장)만 그대로 받아 저장소에 넣었고, 그 밖의 코드·이미지·영상·글꼴 파일은 가져오지 않았습니다(글꼴은 위 표의 OFL 글꼴).
+화면 구성·연출·인터랙션·색감은 아래 사이트를 사용 허락을 받고 참고해 직접 구현했습니다. LokAI 메인의 장식 그래픽(SVG 5장)만 그대로 받아 저장소에 넣었고, 그 밖의 코드·이미지·영상·글꼴 파일은 가져오지 않았습니다(글꼴은 위 [웹 폰트](#웹-폰트)의 OFL 글꼴).
 
 - 인트로: [Jordan Brand Court Zero](https://www.cssdesignawards.com/sites/jordan-brand-court-zero/29021/) 시작 화면(COURT ZERO)
 - 메인: [LokAI](https://lokai.tech/en)

@@ -6,7 +6,8 @@
  * 화면이 붙은 뒤에만 저장값을 읽으며, 다른 탭에서 바뀌면 다시 읽는다. 서버가 없어도(공개 데모·오프라인) 동작한다.
  */
 import { useEffect } from "react";
-import { proxy, subscribe, useSnapshot } from "valtio";
+import { proxy, useSnapshot } from "valtio";
+import { createStorageSync } from "./storage-sync";
 
 // 저장값은 사용자가 고칠 수 있으므로 읽을 때 모양을 확인한다. slug는 소문자·숫자·하이픈 80자까지.
 const SLUG = /^[a-z0-9-]{1,80}$/;
@@ -25,45 +26,15 @@ function isSlugList(value: unknown): value is string[] {
 export function createSlugListStore(key: string, max: number) {
   // proxy: 값이 바뀌면 이 값을 읽는 컴포넌트가 다시 그려지는 Valtio 상태
   const state = proxy<{ slugs: string[] }>({ slugs: [] });
-  // 저장소 연결을 한 번만 하려는 표시, 저장소에서 읽는 중이라는 표시(읽은 값을 되쓰지 않게)
-  let started = false;
-  let syncing = false;
-
-  function load(): void {
-    syncing = true;
-    try {
-      const raw = window.localStorage.getItem(key);
+  // 저장값 읽기·바로 저장·다른 탭과 맞추기는 장바구니와 같은 공용 코드가 한다.
+  const start = createStorageSync(state, {
+    key,
+    load: (raw) => {
       const parsed: unknown = raw ? JSON.parse(raw) : [];
       state.slugs = isSlugList(parsed) ? parsed.slice(0, max) : [];
-    } catch {
-      // 저장값이 깨졌거나 저장소를 쓸 수 없으면 빈 목록으로 시작한다.
-      state.slugs = [];
-    }
-    syncing = false;
-  }
-
-  function start(): void {
-    if (started || typeof window === "undefined") return;
-    started = true;
-    load();
-    subscribe(
-      state,
-      () => {
-        if (syncing) return;
-        try {
-          window.localStorage.setItem(key, JSON.stringify(state.slugs));
-        } catch {
-          // 저장 공간이 없거나 막혀 있어도 화면은 계속 쓸 수 있게 둔다.
-        }
-      },
-      // true: 바뀌는 즉시 알린다(기본은 한 틱 뒤에 묶어서 알림).
-      true,
-    );
-    // storage 이벤트는 "다른 탭"이 저장소를 바꿨을 때만 온다.
-    window.addEventListener("storage", (event) => {
-      if (event.key === key) load();
-    });
-  }
+    },
+    dump: () => JSON.stringify(state.slugs),
+  });
 
   return {
     state,

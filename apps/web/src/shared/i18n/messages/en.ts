@@ -403,6 +403,13 @@ export const en: Messages = {
         "This order can't be cancelled because the points it earned were already used on another order. Please contact support.",
       hint: "You can cancel until the order ships, and request a return after delivery.",
     },
+    reorder: {
+      button: "Add these items again",
+      added: "Added {count} item(s) to your cart.",
+      skipped: "{count} item(s) can't be bought right now and were left out.",
+      none: "None of these items can be bought right now.",
+      toCart: "View cart",
+    },
   },
   event: {
     hudLeft: "EXPLORERS PATH",

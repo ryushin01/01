@@ -1,11 +1,13 @@
 /**
  * 주문 상세 화면의 "그리는 부분". 데이터는 props로 받아 서버 모드와 정적 데모가 함께 쓴다.
  */
-import { Badge, Box, Heading, HStack, Stack, Text } from "@chakra-ui/react";
+import { Badge, Box, Heading, HStack, Link, Stack, Text } from "@chakra-ui/react";
+import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import type { OrderStatus, PaymentMethod } from "@/entities/order";
 import { findProduct, formatKrw, pick } from "@/entities/product";
 import { OrderActions } from "./order-actions";
+import { ReorderButton } from "./reorder-button";
 
 /**
  * 이 화면이 필요로 하는 주문의 모양. 서버 DB 행과 데모 DB 행 모두 이 모양을 채운다(구조가 맞으면 통과하는 것이 TypeScript의 방식이다).
@@ -77,7 +79,17 @@ export function OrderDetailView({ order, paid }: { order: OrderDetail; paid: boo
           return (
             <HStack as="li" key={item.id} justify="space-between" borderBottomWidth="1px" py="2">
               <Text>
-                {product ? pick(product.name, locale) : item.name} × {item.quantity}
+                {/* 지금도 파는 상품이면 이름이 상품 상세로 가는 링크다(지워진 상품은 글자만). */}
+                {product ? (
+                  <Link asChild textDecoration="underline">
+                    <NextLink href={`/shop/products/${product.slug}`}>
+                      {pick(product.name, locale)}
+                    </NextLink>
+                  </Link>
+                ) : (
+                  item.name
+                )}{" "}
+                × {item.quantity}
               </Text>
               <Text>{formatKrw(item.salePrice * item.quantity, locale)}</Text>
             </HStack>
@@ -143,6 +155,8 @@ export function OrderDetailView({ order, paid }: { order: OrderDetail; paid: boo
       </Text>
       {/* 지금 상태에서 손님이 할 수 있는 변경(취소·교환 반품 신청) */}
       <OrderActions orderId={order.id} status={order.status} />
+      {/* 이 주문의 품목을 장바구니에 다시 담기 */}
+      <ReorderButton items={order.items} />
     </Stack>
   );
 }

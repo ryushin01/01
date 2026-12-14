@@ -197,6 +197,18 @@ test("구매 흐름: 담기 → 데모 손님 로그인 → 시험 결제 → �
   await expect(page.getByText("취소", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "주문 취소" })).toHaveCount(0);
 
+  // 같은 상품 다시 담기: 주문 품목이 장바구니에 다시 들어가고 결과를 알린다.
+  await page.getByRole("button", { name: "같은 상품 다시 담기" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "1개 품목을 장바구니에 담았습니다" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "장바구니 1개" })).toBeVisible();
+  // 품목 이름은 상품 상세로 가는 링크다.
+  await expect(page.getByRole("link", { name: "오르빗 01 블랙" })).toHaveAttribute(
+    "href",
+    /\/shop\/products\/orbit-01-black\/?$/,
+  );
+
   // 주문 내역에도 바뀐 상태가 보인다.
   await page.goto("/orders");
   await expect(page.getByRole("table")).toContainText("취소");

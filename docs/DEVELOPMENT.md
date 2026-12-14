@@ -14,7 +14,7 @@ bun run check static   # 린트·서식·타입·단위 테스트
 
 ## 클라이언트 상태(Valtio)
 
-장바구니(`entities/cart/model/store.ts`)가 Valtio `proxy` 스토어입니다. 컴포넌트는 `useCart()`(내부 `useSnapshot`)로 읽고 `cartActions.add·set·clear`로 바꿉니다(순수 계산은 `cart.ts`). 영속화는 `subscribe`가 같은 키 `01-cart`에 같은 형식(`CartLine[]` JSON)으로 저장하고, 다른 탭의 `storage` 이벤트를 다시 읽으므로 기존 사용자 데이터가 그대로 읽힙니다. 서버에서는 값을 바꾸는 코드가 없어 요청 사이에 공유돼도 늘 빈 목록이고, 브라우저가 마운트한 뒤 저장값을 읽어 채우므로 hydration 경고가 없습니다. 새 전역 상태는 서버 요청 사이에 공유되지 않는 클라이언트 전용 값에만 같은 방식으로 둡니다.
+장바구니(`entities/cart/model/store.ts`)가 Valtio `proxy` 스토어입니다. 컴포넌트는 `useCart()`(내부 `useSnapshot`)로 읽고 `cartActions.add·set·clear`로 바꿉니다(순수 계산은 `cart.ts`). 영속화는 `subscribe`가 같은 키 `01-cart`에 같은 형식(`CartLine[]` JSON)으로 저장하고, 다른 탭의 `storage` 이벤트를 다시 읽으므로 기존 사용자 데이터가 그대로 읽힙니다. 저장값 읽기·변경 즉시 저장·다른 탭과 맞추기는 `shared/lib/storage`의 `createStorageSync`가 하고, 찜·최근 본 상품 스토어(`createSlugListStore`)도 같은 함수를 씁니다(1.18.0). 서버에서는 값을 바꾸는 코드가 없어 요청 사이에 공유돼도 늘 빈 목록이고, 브라우저가 마운트한 뒤 저장값을 읽어 채우므로 hydration 경고가 없습니다. 새 전역 상태는 서버 요청 사이에 공유되지 않는 클라이언트 전용 값에만 같은 방식으로 둡니다.
 
 ## 저장소 구조
 

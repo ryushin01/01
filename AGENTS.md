@@ -60,7 +60,7 @@
 
 - GitHub Flow: `main`에 직접 커밋·푸시하지 않고 최신 `main`에서 `feat/…`, `fix/…`, `docs/…` 등 브랜치를 만들어 PR로만 병합합니다. PR 본문에 무엇·왜·검사 결과를 적습니다.
 - 커밋: Conventional Commits `<타입>: <한국어 요약>`, 버전을 올리는 커밋은 요약 뒤에 `x.y.z`를 붙입니다(예: `feat: 패션 쇼핑몰 01 첫 버전 1.0.0`). 본문은 `-` 목록.
-- 기여자는 ryushin01만 남깁니다. 작성자는 `ryushin0 <141554987+ryushin01@users.noreply.github.com>`, 이 저장소는 백엔드 코드(인증·DB·실시간 서버)가 있어 끝에 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` 한 줄만 넣습니다. Actions가 커밋하면 작성자를 ryushin01로 둡니다. Dependabot PR은 같은 변경을 ryushin01 커밋으로 다시 만들어 병합합니다.
+- 기여자는 ryushin01만 남깁니다. 작성자는 `ryushin0 <141554987+ryushin01@users.noreply.github.com>`, 이 저장소는 백엔드 코드(인증·DB·실시간 서버)가 있어 끝에 `Co-Authored-By: <실제로 작업한 모델> <noreply@anthropic.com>`(모델 이름은 고정하지 않고 그 커밋을 만든 모델로 적음, 예: `Claude Fable 5.2`) 한 줄만 넣습니다. Actions가 커밋하면 작성자를 ryushin01로 둡니다. Dependabot PR은 같은 변경을 ryushin01 커밋으로 다시 만들어 병합합니다.
 - 버전: SemVer. 루트와 모든 워크스페이스 `package.json`의 `version`, README 배지를 같이 맞춥니다. 문서만 바뀐 PR은 버전을 올리지 않습니다.
 - 변경 기록: Keep a Changelog, `## x.y.z - YYYY-MM-DD` 아래 추가·변경·수정·제거. 병합은 squash, CI가 통과하면 바로 병합(CodeRabbit은 기다리지 않음).
 

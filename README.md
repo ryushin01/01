@@ -173,12 +173,12 @@ docs/          문서와 스크린샷
 | 문서                                                                    | 내용                                                  |
 | ----------------------------------------------------------------------- | ----------------------------------------------------- |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)                              | 개발 안내(구조·데이터·인증·검사 도구)                 |
+| [docs/3D_MODELS.md](docs/3D_MODELS.md)                                  | 행성 3D 모델 교체(glTF를 `public/3d`에 넣기)          |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)                            | 구성과 설계 원칙                                      |
 | [docs/sequence-diagrams.md](docs/sequence-diagrams.md)                  | 인트로·주문·상담·가상 착용·화면 전환·배포의 흐름 그림 |
+| [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)                          | 토큰·공용 UI·접근성 기준                              |
 | [docs/API.md](docs/API.md)                                              | Server Action·Route Handler                           |
 | [docs/INTEGRATION.md](docs/INTEGRATION.md)                              | 인증·실시간 상담 연동                                 |
-| [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)                          | 토큰·공용 UI·접근성 기준                              |
-| [docs/3D_MODELS.md](docs/3D_MODELS.md)                                  | 행성 3D 모델 교체(glTF를 `public/3d`에 넣기)          |
 | [DEPLOYMENT.md](DEPLOYMENT.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md)     | 배포·운영                                             |
 | [docs/adr/](docs/adr/001-bun-workspaces-next-fsd.md)                    | 기술 결정 기록                                        |
 | [ROADMAP.md](ROADMAP.md) · [SECURITY.md](SECURITY.md)                   | 로드맵·보안 정책                                      |

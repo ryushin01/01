@@ -2,6 +2,13 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.18.1 - 2026-12-22
+
+### 수정
+
+- 보안 헤더: 운영 응답에 `Strict-Transport-Security`가 빠져 있었음. `securityHeaders()`가 운영(`dev: false`)에서 `max-age=31536000; includeSubDomains`를 돌려주어 정적 데모의 `out/_headers`와 서버 모드 `next.config.ts`에 함께 붙음. 개발 서버(http)에는 붙이지 않고 `preload`는 넣지 않음
+- 테스트: 운영에 HSTS가 있고 개발 서버에는 없는지 보는 단위 테스트
+
 ## 1.18.0 - 2026-12-14
 
 ### 추가

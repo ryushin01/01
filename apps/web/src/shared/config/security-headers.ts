@@ -67,6 +67,11 @@ export function securityHeaders({ dev, realtimeUrls }: HeaderInput) {
     { key: "X-Frame-Options", value: "DENY" },
     // 카메라는 우리 출처만(선글라스 가상 착용), 마이크·위치는 모두 끔
     { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
+    // 운영은 1년 동안 HTTPS로만 접속하게 한다. 개발 서버(http://localhost)에 남지 않게 dev에서는 빼고,
+    // preload는 되돌리기 어려워 넣지 않는다.
+    ...(dev
+      ? []
+      : [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }]),
   ];
 }
 

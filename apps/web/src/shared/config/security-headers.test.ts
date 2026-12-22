@@ -17,6 +17,15 @@ test("운영 헤더: 카메라는 이 사이트만(선글라스 가상 착용), 
   expect(dev?.value).toContain("connect-src 'self'  ws:");
 });
 
+test("운영은 HSTS로 HTTPS만 쓰게 하고(preload 없음), 개발 서버(http)에는 붙이지 않는다", () => {
+  const prod = new Map(
+    securityHeaders({ dev: false, realtimeUrls: [] }).map((item) => [item.key, item.value]),
+  );
+  expect(prod.get("Strict-Transport-Security")).toBe("max-age=31536000; includeSubDomains");
+  const dev = securityHeaders({ dev: true, realtimeUrls: [] }).map((item) => item.key);
+  expect(dev).not.toContain("Strict-Transport-Security");
+});
+
 test("실시간 상담 서버 주소가 있으면 그 출처와 웹소켓 출처를 연결 허용에 더한다", () => {
   const [csp] = securityHeaders({
     dev: false,

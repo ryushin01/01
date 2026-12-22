@@ -2,6 +2,13 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.18.2 - 2026-12-22
+
+### 변경
+
+- 의존성 부·수 버전 묶음 갱신(Dependabot #68의 19건을 ryushin01 커밋으로 다시 만듦): Next.js·`@next/bundle-analyzer` 16.5.3, next-intl 4.17.4, Better Auth 1.7.30, PGlite 0.6.3, React Hook Form 7.93.0, `@hookform/resolvers` 7.0.22, Lenis 1.3.31, MQTT.js 5.18.0, Aedes 1.3.0, TypeScript 7.1.2, Biome 2.6.11, lint-staged 17.7.0, Playwright 1.66.1, `@lhci/cli` 0.18.0, `@testing-library/user-event` 14.6.15, `@types/node` 26.6.12, `@types/react` 19.3.4. 주 버전 올림은 없음
+- Biome 2.6.11의 새 서식(짧은 유니온 타입을 한 줄로)에 맞춰 `_pages/checkout/model/coupon.ts`의 `CouponResult` 줄바꿈만 바뀜(동작 같음)
+
 ## 1.18.1 - 2026-12-22
 
 ### 수정

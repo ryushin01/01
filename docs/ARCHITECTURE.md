@@ -16,13 +16,37 @@ packages/catalog: 상품 48개·가격·추천(웹과 실시간 서버가 같은
 - `apps/realtime`: Socket.IO(:4001)와 Aedes MQTT 브로커(ws :4002, tcp :1883). 공개 데모에는 올리지 않습니다.
 - `packages/catalog`·`packages/consult`: 웹과 실시간 서버가 함께 쓰는 순수 규칙(상품·추천, 메시지 스키마·상담 봇).
 
+## 라우트 지도
+
+`apps/web/src/app/`의 라우트 파일은 아래 페이지 슬라이스(`src/_pages/<슬라이스>`)를 다시 내보내기만 합니다. `(site)`는 주소에 나타나지 않는 묶음 폴더입니다.
+
+| 주소                                       | 페이지 슬라이스  | 화면                                               |
+| ------------------------------------------ | ---------------- | -------------------------------------------------- |
+| `/`                                        | `home`           | 인트로(첫 방문)·메인                               |
+| `/shop`                                    | `shop`           | 쇼핑몰 행성·지형 지도                              |
+| `/shop/category/[category]`                | `category`       | 카테고리별 상품 목록                               |
+| `/shop/products/[slug]`                    | `product`        | 상품 상세                                          |
+| `/shop/search`                             | `search`         | 상품 검색                                          |
+| `/shop/wishlist`                           | `wishlist`       | 찜 목록                                            |
+| `/cart`                                    | `cart`           | 장바구니                                           |
+| `/checkout`                                | `checkout`       | 결제(로그인 필요)                                  |
+| `/orders`                                  | `orders`         | 주문 목록(로그인 필요)                             |
+| `/orders/[id]`                             | `order-detail`   | 주문 상세·취소·교환·반품 신청                      |
+| `/event`                                   | `event`          | 이벤트 행성 지도                                   |
+| `/event/[category]`                        | `event-deals`    | 행성(카테고리)별 할인 목록                         |
+| `/consult`                                 | `consult`        | 상담                                               |
+| `/recommend`                               | `recommend`      | 추천                                               |
+| `/login`·`/signup`                         | `login`·`signup` | 로그인(데모 입장 버튼)·가입                        |
+| `/admin`·`/admin/orders`·`/admin/products` | `admin`          | 관리(대시보드·주문·상품 재고, 관리자만)            |
+| `/api/auth/[...all]`                       | (`shared/auth`)  | Better Auth 핸들러(`route.server.ts`, 서버 모드만) |
+
 ## 웹 앱 설계 원칙
 
 - **FSD 층 규칙**: `_app → _pages → widgets → features → entities → shared`. 위 층만 아래 층을 가져오고, 슬라이스 밖에서는 공개 API(`index.ts`, 서버 전용은 `index.server.ts`)로만 가져옵니다. Steiger(`bun run lint:fsd`)가 검사합니다.
 - **라우트는 얇게**: `src/app/`의 파일은 `_pages`를 다시 내보내기만 합니다. 한 화면에서만 쓰는 UI·Server Action·모델은 그 페이지 슬라이스에 두고, 두 곳 이상이면 `widgets`·`features`로 올립니다.
 - **Server/Client 경계**: 서버에서 읽는 데이터(상품, 주문, 세션)는 서버 컴포넌트·Server Action에서 가져오고, 상호작용(장바구니, 3D, 폼)만 클라이언트 컴포넌트입니다. Chakra 테마(`createSystem`은 클라이언트 참조)는 서버 컴포넌트에서 가져오지 않고, 스타일은 `EmotionRegistry`가 `<head>`로 보냅니다.
 - **데모/서버 분기(같은 공개 API, 빌드가 고름)**: 공개 데모(`NEXT_PUBLIC_DEMO`가 비었거나 `1`)는 `output: "export"`로 서버 없이 내보냅니다. 정적 내보내기는 서버 액션·요청을 읽는 라우트가 있으면 빌드가 실패하므로,
-  - 서버 액션 파일(`place-order.ts`·`update-status.ts`·`demo-sign-in.ts`·`set-locale.ts`)과 Better Auth 클라이언트(`shared/auth/client.ts`) 옆에 같은 이름·같은 내보내기의 `*.demo.ts`(브라우저 데모 DB)를 두고, 데모 빌드가 그것을 먼저 고릅니다(`turbopack.resolveExtensions`). 화면 컴포넌트의 `import`는 그대로입니다.
+  - 서버 액션 파일(`place-order.ts`·`request-change.ts`·`update-status.ts`·`update-stock.ts`·`demo-sign-in.ts`·`set-locale.ts`)과 Better Auth 클라이언트(`shared/auth/client.ts`) 옆에 같은 이름·같은 내보내기의 `*.demo.ts`(브라우저 데모 DB)를 두고, 데모 빌드가 그것을 먼저 고릅니다(`turbopack.resolveExtensions`). 화면 컴포넌트의 `import`는 그대로입니다.
   - 요청을 읽는 라우트(Better Auth 핸들러)는 `route.server.ts`로 두어 서버 모드에서만 라우트가 됩니다(`pageExtensions`).
   - 세션·DB를 읽던 서버 컴포넌트(주문·주문 상세·결제·관리·로그인)는 `isDemo`(빌드 때 박힘)로 갈라 데모에서는 같은 화면 컴포넌트(`*-view.tsx`)를 브라우저 데이터로 그리는 클라이언트 컴포넌트(`demo-*.tsx`)를 냅니다. `?sort=`·`?page=`는 데모에서 `useSearchParams`로 읽습니다.
   - 언어는 서버 모드가 쿠키로, 데모는 빌드마다 하나로 정하고(`DEMO_LOCALE`) 영어판을 `/en`(basePath)에 따로 내보냅니다.

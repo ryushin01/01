@@ -50,6 +50,34 @@ bun run deploy   # = BETTER_AUTH_URL=https://01-shop-ryushin01.pages.dev bun run
 
 Cloudflare 대시보드에서 직전 배포로 롤백하거나 직전 릴리스 태그를 받아 `bun run deploy`를 돌립니다. 절차는 [docs/RUNBOOK.md](docs/RUNBOOK.md)의 "롤백"에 있습니다. Vercel로 되돌릴 수 있는 마지막 서버 판은 v1.4.0입니다(v1.5.0부터 공개 데모가 정적 사이트).
 
+## DB 마이그레이션(서버 모드)
+
+서버·DB(`apps/web/src/shared/db/`, `apps/web/drizzle/`, `migrations.gen.ts`, `apps/realtime`)를 바꾸는 PR은 배포 전 대표 승인 대상입니다(`AGENTS.md` 8절). 공개 데모(정적)는 서버 DB가 없고 브라우저 데모 DB(`shared/demo`)만 쓰므로 아래 절차가 해당하지 않습니다.
+
+### 만들기
+
+1. `apps/web/src/shared/db/schema.ts`를 고칩니다.
+2. `bun run --filter @01/web db:generate`를 돌립니다. `drizzle-kit generate`가 `apps/web/drizzle/<번호>_<이름>.sql`과 `drizzle/meta/`를 만들고, 이어서 `scripts/embed-migrations.ts`가 그 SQL을 번들에 넣을 모듈 `src/shared/db/migrations.gen.ts`로 옮깁니다.
+3. `drizzle/`의 새 SQL, `drizzle/meta/`, `migrations.gen.ts`를 같은 커밋에 넣습니다. 이미 병합된 마이그레이션 SQL은 고치지 않습니다(적용 기록이 이름으로만 남아 바뀐 내용이 다시 적용되지 않음).
+
+### 운영에 적용(자동)
+
+따로 돌리는 명령은 없습니다. 서버 모드(`NEXT_PUBLIC_DEMO=0`) 프로세스가 DB를 처음 열 때(`getDb()` → `shared/db/client.ts`) `shared/db/migrate.ts`가 `_migrations` 표에 없는 마이그레이션만 이름순으로 적용합니다. 마이그레이션 하나는 트랜잭션 하나라 중간에 실패하면 그 마이그레이션은 통째로 되돌려지고 DB 요청이 오류가 납니다(다음 요청 때 다시 시도). 즉 새 판을 띄우고 첫 DB 요청이 들어오는 순간 운영 DB가 바뀝니다.
+
+### 적용 전 확인
+
+- `drizzle/`의 SQL과 `migrations.gen.ts`를 함께 커밋했는지(`migrations.gen.ts`가 빠지면 새 SQL이 적용되지 않음).
+- 생성된 SQL을 직접 읽어 파괴적 변경(`DROP TABLE`·`DROP COLUMN`, 열 형식 변경, 기존 행이 있는데 기본값 없는 `NOT NULL` 추가)이 있는지. 있으면 PR 본문에 적고 대표 승인을 받습니다. 열 이름 바꾸기·삭제는 한 번에 하지 않고 "새 열 추가 → 코드 전환 → 옛 열 삭제"로 나눕니다.
+- 운영 데이터 백업: 서버 프로세스를 멈춘 뒤 `PGLITE_DATA_DIR`(기본 `.pglite`) 폴더를 통째로 복사합니다(PGlite는 프로세스 안 DB라 도는 중에 복사하면 깨질 수 있음).
+- 로컬에서 백업 사본으로 서버 모드를 띄워(`NEXT_PUBLIC_DEMO=0`, `PGLITE_DATA_DIR=<사본>`) 적용이 끝나는지와 주요 화면(로그인·주문·관리)을 확인합니다.
+
+### 되돌리기
+
+down 마이그레이션은 없습니다(`migrate.ts`는 앞으로만 적용). 되돌릴 때는 아래 가운데 하나를 씁니다.
+
+- **앞으로 고치기(기본)**: `schema.ts`를 원하는 상태로 다시 고치고 `db:generate`로 새 마이그레이션을 만들어 배포합니다. 적용된 마이그레이션 SQL·`_migrations` 행은 지우지 않습니다.
+- **백업 복원(데이터가 망가졌을 때)**: 서버를 멈추고 `PGLITE_DATA_DIR`을 적용 전 백업으로 바꾼 뒤, 그 마이그레이션이 들어가기 전 판(직전 릴리스 태그)의 코드로 다시 띄웁니다. 새 판 코드로 띄우면 같은 마이그레이션이 다시 적용됩니다. 백업 뒤에 생긴 데이터는 잃으므로 대표 승인을 받습니다.
+
 ## 제한
 
 - Cloudflare Pages 무료: 배포 한 번에 파일 2만 개, 파일 하나 25 MiB까지. 지금 한 번에 약 1,200개입니다.

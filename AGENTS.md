@@ -80,6 +80,7 @@
 - 실존 브랜드의 상표·제품명·제품 사진을 쓰지 않습니다. 새 그림·텍스처는 직접 만들거나 퍼블릭 도메인·CC0만 쓰고 README 출처에 적습니다. 로고는 아는 디자이너가 선물한 것(사용 허락)이며 출처를 바닥글·README·`docs/references.md`에 둡니다. 로고 원본을 바꾸면 `bun run --filter @01/web brand`로 로고 SVG·파비콘·OG 이미지를 다시 만듭니다.
 - `next/image`는 최적화를 끄고(`unoptimized`) 미리 줄인 WebP를 씁니다(정적 내보내기에는 이미지 최적화 서버가 없음).
 - 먼저 묻기: 새 런타임 의존성, 빌드·배포 설정(`next.config.ts`, `scripts/build.ts`, 워크플로) 변경. 절대 금지: `biome-ignore`·`--no-verify`로 검사 우회, `main` 직접 푸시.
+- 서버·DB를 바꾸는 PR(`apps/web/src/shared/db/`, `apps/web/drizzle/`, `migrations.gen.ts`, `apps/realtime`)은 배포 전 대표 승인 대상입니다. 무인으로 병합·배포하지 않고, 마이그레이션 절차와 되돌리는 방법은 `DEPLOYMENT.md` "DB 마이그레이션"을 따릅니다.
 - 상태(CI·배포·릴리스·주소)는 명령 결과(`gh run`, `curl` 등)로 확인한 것만 말합니다.
 
 ## 9. 공통 규칙

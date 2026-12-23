@@ -1,6 +1,6 @@
 {
   "name": "@01/catalog",
-  "version": "1.18.1",
+  "version": "1.18.2",
   "private": true,
   "type": "module",
   "exports": {
@@ -15,6 +15,6 @@
   },
   "devDependencies": {
     "@types/bun": "latest",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }

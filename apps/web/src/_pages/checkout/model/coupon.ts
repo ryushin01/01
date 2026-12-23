@@ -29,8 +29,7 @@ export function normalizeCouponCode(code: string): string {
 
 // 쿠폰 확인 결과: 성공이면 할인 금액, 실패면 사유(없는 쿠폰 · 최소 금액 미달)
 export type CouponResult =
-  | { ok: true; code: string; discount: number }
-  | { ok: false; reason: "unknown" | "minimum" };
+  { ok: true; code: string; discount: number } | { ok: false; reason: "unknown" | "minimum" };
 
 /**
  * 상품 할인가 합계(goods)에 쿠폰을 건다. 비율 할인은 100원 아래를 버리고, 할인이 합계보다 크지 않게 한다.

@@ -2,8 +2,8 @@
  * CI와 같은 검사를 로컬에서 한 번에 돌린다. CI(.github/workflows/ci.yml)도 이 스크립트를 단계별로 부른다.
  *
  *   bun run check               모든 단계(static → build → e2e → perf)
- *   bun run check static        린트·서식·타입·단위 테스트(커버리지 기준 포함)
- *   bun run check build         웹 빌드 + 번들 크기(size-limit)
+ *   bun run check static        린트·서식·DB 마이그레이션 산출물·타입·단위 테스트(커버리지 기준 포함)
+ *   bun run check build         데모 짝(*.demo.ts) + 웹 빌드 + 번들 크기(size-limit)
  *   bun run check e2e [프로젝트…] [--shard=1/2]  Playwright(기본: chromium·offline, Linux면 시각 회귀까지)
  *   bun run check perf          3D Web Vitals·프레임(vitals) + Lighthouse CI(lighthouse [경로…] [--runs=N], 파일로만 저장)
  *                               CI는 lighthouse-collect(화면·회차별 병렬) → lighthouse-assert(한 번에 판정)로 나눠 부른다.
@@ -14,7 +14,7 @@
  * build는 서버 모드(NEXT_PUBLIC_DEMO=0)가 그대로 빌드되는지 본 뒤 공개 데모(정적, out/)를 빌드한다.
  * e2e·perf는 이미 빌드된 out/이 있으면(E2E_SKIP_BUILD=1) 다시 빌드하지 않는다.
  */
-import { appendFileSync, existsSync, rmSync } from "node:fs";
+import { appendFileSync, existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 
 // 저장소 맨 위 폴더와 웹 앱 폴더. import.meta.dir은 이 파일이 있는 폴더다.
@@ -114,13 +114,65 @@ const PACKAGE_NAMES: Record<Workspace, string> = {
 };
 
 /**
- * static 단계: 린트 · 서식 · CSS 린트 · FSD 구조 · 타입 · 단위 테스트(커버리지 기준 포함)
+ * db:generate가 만드는 파일(drizzle/ 전체와 migrations.gen.ts)의 경로 → 내용
+ */
+function migrationFiles(): Map<string, string> {
+  const paths = readdirSync(resolve(WEB, "drizzle"), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => resolve(entry.parentPath, entry.name));
+  const embedded = resolve(WEB, "src/shared/db/migrations.gen.ts");
+  if (existsSync(embedded)) paths.push(embedded);
+  return new Map(paths.map((path) => [path.replace(`${ROOT}/`, ""), readFileSync(path, "utf8")]));
+}
+
+/**
+ * 스키마(schema.ts)와 마이그레이션 산출물이 맞는지 본다: db:generate를 돌려 파일이 달라지면 실패.
+ * git diff 대신 실행 앞뒤를 견준다. 새로 생긴 SQL도 잡고, 아직 커밋하지 않은 정상 산출물은 통과시키려는 것.
+ */
+function checkMigrations(): void {
+  console.log("\n▶ bun run db:generate  (apps/web, 산출물이 스키마와 맞는지 확인)");
+  const before = migrationFiles();
+  // 입력을 막고 출력을 파이프로 받아, drizzle-kit이 되물을 일이 생겨도 기다리지 않고 끝나게 한다.
+  const result = Bun.spawnSync(["bun", "run", "db:generate"], {
+    cwd: WEB,
+    stdin: "ignore",
+    stdout: "pipe",
+    stderr: "pipe",
+  });
+  const output = `${result.stdout}${result.stderr}`;
+  console.log(output);
+  const after = migrationFiles();
+  const changed = [...new Set([...before.keys(), ...after.keys()])].filter(
+    (path) => before.get(path) !== after.get(path),
+  );
+  // drizzle-kit은 되묻지 못해 멈춘 때(열 이름 변경 등)에도 종료 코드 0으로 끝난다. "바뀐 것 없음"이라는 출력까지 봐야 한다.
+  const upToDate = result.exitCode === 0 && output.includes("No schema changes");
+  if (upToDate && changed.length === 0) return;
+
+  console.error("✖ 실패: DB 스키마와 마이그레이션 산출물이 맞지 않습니다.");
+  if (changed.length) {
+    console.error(`달라진 파일:\n${changed.map((path) => `  - ${path}`).join("\n")}`);
+  } else {
+    console.error("db:generate가 끝까지 돌지 못했습니다(위 출력 확인).");
+  }
+  console.error(
+    "고치기: 터미널에서 `bun run --filter @01/web db:generate`를 돌리고 apps/web/drizzle/과 migrations.gen.ts를 스키마와 함께 커밋하세요." +
+      "\n되묻는 변경(열 이름 바꾸기 등)이면 apps/web 폴더에서 `bun run db:generate`로 돌려 답합니다.",
+  );
+  process.exit(1);
+}
+
+/**
+ * static 단계: 린트 · 서식 · CSS 린트 · FSD 구조 · DB 마이그레이션 산출물 · 타입 · 단위 테스트(커버리지 기준 포함)
  */
 function staticStage(affected: Workspace[]) {
   run(["bunx", "biome", "lint", "."]);
   run(["bunx", "biome", "format", "."]);
   run(["bun", "run", "lint:css"]);
-  if (affected.includes("apps/web")) run(["bun", "run", "lint:fsd"], WEB);
+  if (affected.includes("apps/web")) {
+    run(["bun", "run", "lint:fsd"], WEB);
+    checkMigrations();
+  }
   run(["bunx", "tsc", "--noEmit", "-p", "scripts"]);
   for (const workspace of affected) {
     run(["bun", "run", "--filter", PACKAGE_NAMES[workspace], "typecheck"]);
@@ -129,9 +181,11 @@ function staticStage(affected: Workspace[]) {
 }
 
 /**
- * build 단계: 서버 모드가 그대로 빌드되는지 본 뒤 공개 데모(정적)를 빌드하고 번들 크기를 잰다.
+ * build 단계: 데모 짝(*.demo.ts)이 다 있는지, 서버 모드가 그대로 빌드되는지 본 뒤 공개 데모(정적)를 빌드하고 번들 크기를 잰다.
  */
 function buildStage() {
+  // 짝이 없어도 번들은 만들어지는 모듈(인증 클라이언트)이 있어, 빌드에만 기대지 않고 먼저 시험으로 확인한다.
+  run(["bun", "test", "src/shared/config/build-modes.test.ts"], WEB);
   run(["bun", "run", "build"], WEB, { NEXT_PUBLIC_DEMO: "0" });
   run(["bun", "run", "build"], WEB, { NEXT_PUBLIC_DEMO: "1" });
   run(["bunx", "size-limit"], WEB);

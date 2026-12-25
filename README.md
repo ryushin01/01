@@ -133,7 +133,7 @@ NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 
 ### 품질 검사
 
-`bun run check`가 CI와 같은 검사를 한 번에 돌립니다. CI(`.github/workflows/ci.yml`)도 같은 스크립트를 단계별로 부릅니다(`bun run check static|build|e2e|vitals|lighthouse-collect|lighthouse-assert`). PR에서는 바뀐 워크스페이스(와 그것을 쓰는 워크스페이스)만 검사하고, 웹이 안 바뀌면 빌드 뒤 단계를 건너뜁니다.
+`bun run check`가 CI와 같은 검사를 한 번에 돌립니다. CI(`.github/workflows/ci.yml`)도 같은 스크립트를 단계별로 부릅니다(`bun run check static|build|e2e|vitals|lighthouse-collect|lighthouse-assert`). PR에서는 바뀐 워크스페이스(와 그것을 쓰는 워크스페이스)만 검사하고, 웹이 안 바뀌면 빌드 뒤 단계를 건너뜁니다. DB 스키마와 마이그레이션 산출물이 어긋나면 `static`이, 데모 짝(`*.demo.ts`)이 빠지면 `build`가 실패합니다.
 
 커버리지·시각 회귀·성능·접근성 기준과 CI 결과물 보관은 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)의 "품질 검사 기준"에 있습니다.
 

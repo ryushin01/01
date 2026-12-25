@@ -1,7 +1,7 @@
 /**
  * 빌드 모드 규칙을 지키는지 저장소의 파일을 직접 읽어 검사하는 테스트.
  * 정적 데모는 서버 액션·요청을 읽는 라우트가 있으면 빌드가 실패한다. 그래서
- * 1) "use server" 파일마다 같은 이름·같은 내보내기의 .demo 짝이 있는지
+ * 1) "use server" 파일과 서버에 기대는 클라이언트 모듈마다 같은 이름·같은 내보내기의 .demo 짝이 있는지
  * 2) 라우트 핸들러가 route.server.ts인지  3) next.config.ts가 모드별로 맞는 값을 내는지
  * 를 확인한다. 새 서버 액션을 만들고 짝을 빠뜨리면 이 테스트가 먼저 알려 준다.
  */
@@ -33,14 +33,20 @@ const read = (file: string) => readFileSync(`${SRC}/${file}`, "utf8");
 const exportedNames = (code: string) =>
   [...code.matchAll(/export (?:async )?(?:function|const) (\w+)/g)].map((match) => match[1]).sort();
 
-describe("서버 액션마다 정적 데모용 구현이 있다", () => {
+/**
+ * "use server"가 없지만 서버에 기대는 모듈. 자동으로 찾을 수 없으니 새로 만들면 여기에 더한다.
+ * 짝이 빠져도 번들은 그대로 만들어져(서버용 모듈이 대신 들어감) 빠진 것을 알기 어려우므로 여기서 확인한다.
+ */
+const SERVER_BACKED_MODULES = ["shared/auth/client.ts"];
+
+describe("서버 액션·서버에 기대는 모듈마다 정적 데모용 구현이 있다", () => {
   const actions = sourceFiles().filter((file) => /^"use server";/m.test(read(file)));
 
   test("서버 액션 파일을 찾는다", () => {
     expect(actions.length).toBeGreaterThanOrEqual(4);
   });
 
-  for (const file of actions) {
+  for (const file of [...actions, ...SERVER_BACKED_MODULES]) {
     test(`${file} ↔ .demo`, () => {
       const demoFile = file.replace(/\.ts$/, ".demo.ts");
       const demo = read(demoFile);

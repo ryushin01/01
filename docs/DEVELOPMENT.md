@@ -7,7 +7,7 @@
 ```bash
 bun install            # Bun 1.4. Husky 훅도 함께 설치됨
 bun run dev:web        # http://localhost:3000 (.env 없이 데모 모드)
-bun run check static   # 린트·서식·타입·단위 테스트
+bun run check static   # 린트·서식·마이그레이션 산출물·타입·단위 테스트
 ```
 
 환경 변수 이름과 뜻은 `.env.example`에 있고, 없어도 모든 화면이 뜹니다.
@@ -45,10 +45,23 @@ packages/
 
 ## 데이터
 
-- DB는 PGlite(프로세스 안 Postgres) + Drizzle ORM입니다. 표는 Better Auth 기본 표, `orders`·`order_items`·`payments`, 관리자가 고친 재고 `product_stock`입니다(상품 자체는 코드에 있음). 스키마는 `shared/db/schema.ts`, 바꾸면 `bun run --filter @01/web db:generate`로 마이그레이션 SQL(`drizzle/`)과 번들용 모듈(`migrations.gen.ts`)을 함께 만듭니다.
+- DB는 PGlite(프로세스 안 Postgres) + Drizzle ORM입니다. 표는 Better Auth 기본 표, `orders`·`order_items`·`payments`, 관리자가 고친 재고 `product_stock`입니다(상품 자체는 코드에 있음). 스키마는 `shared/db/schema.ts`이고, 바꿀 때는 아래 "스키마 변경 절차"를 따릅니다.
 - 데모 모드(`NEXT_PUBLIC_DEMO`가 비었거나 `1`, `.env` 없이 받아서 실행하면 이 모드): 서버 없이 정적으로 내보내고, 계정·세션·주문은 브라우저 데모 DB(`shared/demo`, localStorage `01-demo-db`·`01-demo-session`)에 둡니다. 처음 열면 시드(`shared/demo/seed.ts`: 데모 계정 2개, 가상 손님 10명, 지난 30일 주문 72건, 같은 시드라 매번 같은 값)를 저장하고, 안내 띠의 "데모 데이터 초기화"로 되돌립니다. 데모/서버 분기는 [ARCHITECTURE.md](ARCHITECTURE.md)의 "데모/서버 분기".
 - 데모가 아닐 때(`NEXT_PUBLIC_DEMO=0`): `PGLITE_DATA_DIR`(기본 `.pglite`)에 저장하고 시드를 넣지 않습니다. `ADMIN_EMAILS`에 적은 이메일로 가입하면 관리자가 됩니다.
 - 상품은 코드(`packages/catalog`)에 있습니다. 주문 품목은 당시 가격을 함께 저장합니다. 금액은 서버(`placeOrder`)가 상품 목록과 쿠폰 규칙(`_pages/checkout/model/coupon.ts`)으로 다시 계산하며 브라우저가 보낸 금액은 쓰지 않습니다.
+
+### 스키마 변경 절차
+
+1. `apps/web/src/shared/db/schema.ts`를 고칩니다.
+2. `bun run --filter @01/web db:generate`로 마이그레이션 SQL·스냅샷(`apps/web/drizzle/`, `meta/` 포함)과 번들용 모듈(`migrations.gen.ts`)을 만듭니다. 열 이름 바꾸기처럼 `drizzle-kit`이 되묻는 변경은 `apps/web` 폴더에서 `bun run db:generate`로 돌려 터미널에서 답합니다.
+3. 스키마와 산출물을 같은 커밋에 넣습니다.
+4. 데모 짝을 맞춥니다.
+   - 서버 액션(`"use server"`)을 만들거나 내보내기를 바꾸면 옆의 `*.demo.ts`도 같은 이름·같은 내보내기로 맞춥니다.
+   - 저장하는 모양이 바뀌면 브라우저 데모 DB(`shared/demo`의 스토어·시드)도 맞춥니다.
+   - `"use server"`가 없지만 서버에 기대는 모듈(예: `shared/auth/client.ts`)은 자동으로 찾지 못합니다. `*.demo.ts` 짝을 두고 `shared/config/build-modes.test.ts`의 `SERVER_BACKED_MODULES`에 더합니다.
+5. `bun run check static`(산출물이 스키마와 맞는지)과 `bun run check build`(데모 짝과 서버·정적 빌드)로 확인합니다. CI도 같은 명령으로 검사합니다.
+
+`check static`은 `db:generate`를 직접 돌려 파일이 달라지면 실패합니다. 이때 만들어진 파일은 작업 폴더에 남으므로, 내용을 확인해 커밋하거나 되돌립니다. DB를 바꾸는 PR의 승인, 운영 적용, 되돌리기는 [DEPLOYMENT.md](../DEPLOYMENT.md)의 "DB 마이그레이션(서버 모드)"에 있습니다.
 
 ## 인증
 

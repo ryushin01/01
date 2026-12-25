@@ -7,7 +7,7 @@
 
 선글라스·슈트·넥타이·팔찌·반지·목걸이를 파는 가상의 패션 쇼핑몰입니다. 붉은 HUD 원이 그려지는 첫 방문 인트로(COURT ZERO)와 스크롤로 펼쳐지는 메인, 휠을 내리면 열리는 행성 이벤트, 실시간 상담(Socket.IO·MQTT), 시험 결제, 스타일 추천, 관리 대시보드까지 한 저장소(Bun workspaces)에 담았습니다.
 
-**[데모 바로 보기](https://01-shop-ryushin01.pages.dev/)** · 로그인 화면에서 **손님으로 둘러보기** 또는 **관리자로 둘러보기**를 누르면 가입 없이 들어갑니다. 공개 데모는 서버 없이 정적으로 내보낸 사이트(Cloudflare Pages)이고, 계정·로그인·주문은 이 브라우저(localStorage)에만 남습니다(새로 고쳐도 유지, 위 안내 띠의 "데모 데이터 초기화"로 처음 상태). 영어판은 `/en` 아래에 있습니다.
+**[데모 바로 보기](https://01-shop-ryushin01.pages.dev/)** · 로그인 화면의 **손님으로 둘러보기**·**관리자로 둘러보기**로 가입 없이 들어갑니다. 공개 데모는 서버 없는 정적 사이트(Cloudflare Pages)이고, 계정·주문은 이 브라우저(localStorage)에만 남습니다. 영어판은 `/en`입니다.
 
 > **프로젝트 상태:** 실제 서비스 런칭을 가정해 다듬은 **포트폴리오 프로젝트**입니다(지금 버전은 위 배지와 [CHANGELOG.md](CHANGELOG.md)). 상품·주문·계정은 모두 가상이며, 결제는 실제 키 없이 시험 모드로만 동작합니다. 실존 브랜드의 상표·제품명·제품 사진은 쓰지 않았고, 상품 이미지는 직접 모델링한 3D 렌더입니다.
 
@@ -135,25 +135,20 @@ NEXT_PUBLIC_MQTT_URL=ws://localhost:4002
 
 `bun run check`가 CI와 같은 검사를 한 번에 돌립니다. CI(`.github/workflows/ci.yml`)도 같은 스크립트를 단계별로 부릅니다(`bun run check static|build|e2e|vitals|lighthouse-collect|lighthouse-assert`). PR에서는 바뀐 워크스페이스(와 그것을 쓰는 워크스페이스)만 검사하고, 웹이 안 바뀌면 빌드 뒤 단계를 건너뜁니다.
 
-- 커버리지: Bun test `--coverage`. 로직 계층(패키지·실시간 서버 전체, 웹은 `ui/`·`.tsx`를 뺀 모델·API·설정·DB·인증)은 80% 이상, 전체는 지금 값 아래로 못 내려갑니다(`scripts/coverage-thresholds.json`). CI 요약에 표가 나옵니다.
-- 시각 회귀: Playwright `toHaveScreenshot`으로 주요 화면 11개를 데스크톱·모바일에서 비교합니다(동작 줄이기, 애니메이션 멈춤, 3D 캔버스·현재 시각 가림). 기준 이미지(`apps/web/e2e/__screenshots__`)는 Linux CI에서 만들었고 Linux에서만 비교합니다.
-- 성능: size-limit(클라이언트 JS·글꼴 크기), Lighthouse CI(데스크톱, 결과는 파일로만 저장), 3D 화면 Web Vitals(LCP·CLS)·초당 프레임(`e2e/perf.spec.ts`). 기준은 측정값에 맞췄습니다.
-- 접근성: axe로 모든 화면·주요 상태(오류·결과·로그인 뒤·밝은 화면·모바일)를 검사합니다.
-- CI가 실패할 때만 Playwright 리포트·차이 이미지·Lighthouse 결과를 7일 보관으로 올립니다.
+커버리지·시각 회귀·성능·접근성 기준과 CI 결과물 보관은 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)의 "품질 검사 기준"에 있습니다.
 
 환경 변수 이름과 뜻은 `.env.example`에 있습니다. 자세한 구조와 규칙은 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), 레퍼런스와 상품 조사는 [docs/references.md](docs/references.md)에 있습니다.
 
 ### 오프라인 동작
 
-네트워크가 없어도 모든 화면이 비거나 깨지지 않게 했습니다.
+네트워크가 없어도 모든 화면이 비거나 깨지지 않습니다.
 
-- `.env` 없이 `bun install` → `bun run dev`(또는 `bun run build` → `bun run preview`)만으로 시드 데이터와 함께 모든 화면이 뜹니다. `NEXT_PUBLIC_DEMO`를 비워 두면 데모 모드가 켜져 "손님으로 둘러보기"·"관리자로 둘러보기"와 관리 대시보드 시드까지 그대로 보입니다(`NEXT_PUBLIC_DEMO=0`일 때만 꺼짐). 데모는 서버 없이 브라우저 데모 DB(localStorage + 시드)로, 서버 모드는 프로세스 안의 PGlite로 돌아 외부 DB가 필요 없습니다.
-- 글꼴(Chakra Petch·구름 산스·Albert Sans·Wanted Sans·Oxanium), 상품 이미지, 행성·지형 셰이더가 모두 저장소 안에 있습니다. 외부 CDN·웹 폰트·지도 타일을 쓰지 않습니다.
-- 실시간 상담 서버(Socket.IO·MQTT)가 없거나 3초 안에 닿지 않으면 `role="status"`로 "○○ 서버에 연결할 수 없습니다" 안내를 띄우고, 빈 대화창 대신 데모 대화(질문 → 추천 답)를 보여 준 뒤 브라우저 안 상담 봇이 이어서 답합니다.
-- 선글라스 가상 착용의 얼굴 인식 모델(BlazeFace)과 TensorFlow.js가 저장소 안에 있어 오프라인에서도 됩니다. 카메라 영상은 브라우저 안에서만 처리하고 보내지 않습니다.
-- 결제는 네트워크를 쓰지 않는 시험 결제라 오프라인에서도 같습니다. WebGL이 없으면 3D 대신 정적인 화면과 목록을 보여 줍니다.
-- Playwright `offline` 프로젝트가 localhost 밖 요청을 모두 끊은 채 모든 라우트(COURT ZERO 인트로·메인, 쇼핑몰 지도, 카테고리 6개·상품 상세, 이벤트 지도·행성 6개, 장바구니, 상담·데모 대화, 추천·결과, 로그인·가입, 404, 영어 화면)와 데모 입장 두 가지(손님: 장바구니 → 시험 결제 → 주문 상세·목록, 관리자: 대시보드·주문·상품)를 열어 내용, 오류 화면·끝나지 않는 로딩(`aria-busy`), 깨진 그림, 외부 요청, 페이지 오류, axe를 검사합니다.
-- 배포본도 같은 검사를 돌릴 수 있습니다: `E2E_BASE_URL=https://01-shop-ryushin01.pages.dev bunx playwright test --project=offline`(그 주소 밖 요청을 끊음).
+- `.env` 없이 `bun install` → `bun run dev:web`(또는 `bun run build` → `bun run preview`)만으로 시드와 함께 모든 화면이 뜹니다.
+- 글꼴·상품 이미지·셰이더·얼굴 인식 모델이 모두 저장소 안에 있고, 외부 CDN·웹 폰트·지도 타일을 쓰지 않습니다.
+- 상담 서버가 없거나 3초 안에 닿지 않으면 안내를 띄우고 브라우저 안 상담 봇이 답합니다. WebGL이 없으면 3D 대신 정적인 화면과 목록을 보여 줍니다.
+- 검사: `bunx playwright test --project=offline`(배포본은 앞에 `E2E_BASE_URL=https://01-shop-ryushin01.pages.dev`).
+
+자세한 대체 방식과 검사 범위는 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)의 "오프라인·데모 설계"에 있습니다.
 
 ## 프로젝트 구조
 

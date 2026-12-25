@@ -18,6 +18,8 @@ concurrency:
 jobs:
   deploy:
     name: Cloudflare Pages
+    # 손으로 실행(workflow_dispatch)할 때 다른 브랜치를 골라도 운영에 올라가지 않게 main에서만 배포
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment:

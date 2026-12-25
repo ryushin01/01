@@ -16,7 +16,7 @@
 bun run deploy   # = BETTER_AUTH_URL=https://01-shop-ryushin01.pages.dev bun run build → wrangler pages deploy out --project-name 01-shop-ryushin01 --branch main
 ```
 
-`main`에 푸시(병합)되면 `.github/workflows/deploy.yml`이 같은 명령을 돕니다. 저장소 시크릿 `CLOUDFLARE_API_TOKEN`(Workers·Pages 편집 권한)과 `CLOUDFLARE_ACCOUNT_ID`를 쓰고, 없으면 배포를 건너뜁니다. 손으로 다시 올리려면 Actions에서 Deploy를 실행(`workflow_dispatch`)하거나, `wrangler login`(OAuth)이 된 Mac에서 `bun run deploy`를 돌립니다.
+`main`에 푸시(병합)되면 `.github/workflows/deploy.yml`이 같은 명령을 돕니다. 저장소 시크릿 `CLOUDFLARE_API_TOKEN`(Workers·Pages 편집 권한)과 `CLOUDFLARE_ACCOUNT_ID`를 쓰고, 없으면 배포를 건너뜁니다. 손으로 다시 올리려면 Actions에서 Deploy를 `main`으로 실행(`workflow_dispatch`, 다른 브랜치를 고르면 배포 잡이 건너뜀)하거나, `wrangler login`(OAuth)이 된 Mac에서 `bun run deploy`를 돌립니다.
 
 ## 환경 변수(이름만, 예시는 `.env.example`)
 

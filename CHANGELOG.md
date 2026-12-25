@@ -2,6 +2,12 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.18.3 - 2026-12-25
+
+### 변경
+
+- 의존성 부·수 버전 묶음 갱신(Dependabot #77의 7건을 ryushin01 커밋으로 다시 만듦): Better Auth 1.7.31, React Hook Form 7.94.0, `@hookform/resolvers` 7.0.24, Lenis 1.3.32, Steiger 0.11.0, `@feature-sliced/steiger-plugin` 0.9.0, `@types/bun` 1.5.0. 주 버전 올림은 없음
+
 ## 1.18.2 - 2026-12-22
 
 ### 변경

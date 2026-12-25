@@ -14,7 +14,10 @@ bun run check static   # 린트·서식·타입·단위 테스트
 
 ## 클라이언트 상태(Valtio)
 
-장바구니(`entities/cart/model/store.ts`)가 Valtio `proxy` 스토어입니다. 컴포넌트는 `useCart()`(내부 `useSnapshot`)로 읽고 `cartActions.add·set·clear`로 바꿉니다(순수 계산은 `cart.ts`). 영속화는 `subscribe`가 같은 키 `01-cart`에 같은 형식(`CartLine[]` JSON)으로 저장하고, 다른 탭의 `storage` 이벤트를 다시 읽으므로 기존 사용자 데이터가 그대로 읽힙니다. 저장값 읽기·변경 즉시 저장·다른 탭과 맞추기는 `shared/lib/storage`의 `createStorageSync`가 하고, 찜·최근 본 상품 스토어(`createSlugListStore`)도 같은 함수를 씁니다(1.18.0). 서버에서는 값을 바꾸는 코드가 없어 요청 사이에 공유돼도 늘 빈 목록이고, 브라우저가 마운트한 뒤 저장값을 읽어 채우므로 hydration 경고가 없습니다. 새 전역 상태는 서버 요청 사이에 공유되지 않는 클라이언트 전용 값에만 같은 방식으로 둡니다.
+- 장바구니(`entities/cart/model/store.ts`)는 Valtio `proxy` 스토어입니다. `useCart()`(내부 `useSnapshot`)로 읽고 `cartActions.add·set·clear`로 바꿉니다(순수 계산은 `cart.ts`).
+- 저장: 키 `01-cart`, 형식 `CartLine[]` JSON(바꾸지 않음, 기존 사용자 데이터가 그대로 읽힘). 저장값 읽기·바로 저장·다른 탭(`storage` 이벤트)과 맞추기는 `shared/lib/storage`의 `createStorageSync`가 하고, 찜·최근 본 상품 스토어(`createSlugListStore`)도 같은 함수를 씁니다(1.18.0).
+- 서버에서는 값을 바꾸지 않아 늘 빈 목록이고, 브라우저가 마운트한 뒤 저장값을 읽어 채우므로 hydration 경고가 없습니다.
+- 새 전역 상태도 서버 요청 사이에 공유되지 않는 클라이언트 전용 값에만 같은 방식으로 둡니다.
 
 ## 저장소 구조
 
@@ -33,8 +36,8 @@ packages/
 
 - `app/`: Next.js 라우트. `_pages`를 다시 내보내기만 합니다. `(site)` 묶음은 머리글·바닥글·데모 안내가 있는 쇼핑몰 틀, `/`(인트로)만 전체 화면입니다.
 - `_pages/`: 화면마다 한 슬라이스. 한 화면에서만 쓰는 UI·Server Action·모델은 그 슬라이스에 둡니다(예: 결제 `_pages/checkout`, 상담 `_pages/consult`, 행성 지도 `_pages/shop`).
-- `widgets/`: 머리글·바닥글·데모 안내(여러 화면 공용)
-- `features/`: `sign-in`(로그인·가입·데모 입장·로그아웃), `preferences`(언어·테마)
+- `widgets/`: 머리글(`site-header`)·바닥글(`site-footer`)·데모 안내(`demo-banner`)·상품 격자(`product-grid`). 여러 화면 공용
+- `features/`: `sign-in`(로그인·가입·데모 입장·로그아웃), `preferences`(언어·테마), `wishlist`(찜)
 - `entities/`: `product`(카드·가격), `cart`(Valtio 장바구니 스토어, 브라우저 저장), `order`(상태·집계·조회)
 - `shared/`: `auth`(Better Auth·데모 세션), `db`(PGlite·Drizzle, 서버 모드), `demo`(공개 데모의 브라우저 데모 DB·시드), `config`(환경 변수·보안 헤더), `i18n`(next-intl 메시지), `lib`(`useMediaQuery`·`useReducedMotion`·서울 시각·WebGL 확인, three.js 도우미는 `lib/three`로 따로 가져옴), `seo`(메타데이터·JSON-LD·sitemap), `ui`(Chakra 테마·글꼴·Emotion 레지스트리), `testing`
 
@@ -63,8 +66,14 @@ packages/
 
 ## 인트로·메인(`_pages/home`)과 3D 화면
 
-- 인트로 COURT ZERO(`court-zero-intro.tsx`): 첫 방문에만 `/` 위에 뜨는 `role="dialog"`("01 시작 화면")입니다. 겹겹의 붉은 원 HUD, 가운데를 가르는 흰 선, COURT ZERO 글자, 육각 START 버튼이 Web Animations·CSS로 그려지고 약 4초 뒤 48개 조각이 흩어지며 메인이 드러납니다. START·`연출 건너뛰기`·`01 소개`·Escape로 바로 넘어갈 수 있고, 같은 탭에서는 한 번만 보입니다(`sessionStorage`의 `zero1-intro`). "동작 줄이기"에서는 건너뜁니다. 인트로는 서버가 그린 HTML로 먼저 보이므로, React가 붙기 전에 누른 Escape는 첫 그림 전에 도는 판별 스크립트(`INTRO_BOOT_SCRIPT`)가 받아 `data-intro`를 `done`으로 바꿉니다.
-- 메인 `/`(`home-page.tsx`): LokAI 구성입니다. 큰 제목, 끌고 크기를 바꾸는 상담 창(`hero-chat.tsx`, 자동 대화), 마우스를 따라 켜지는 격자 조각(`grid-hover.tsx`), 부드러운 스크롤(Lenis), 카테고리 카드 6장, 추천 상품 3점, 바닥 메뉴. 쇼핑몰·이벤트·상담·추천·관리로 가는 진입이 메뉴·히어로·카드·바닥 메뉴에 있습니다. 장식 SVG 5장(`public/images/elements`)과 글꼴(Chakra Petch·구름 산스)은 저장소 안에 있습니다. 스타일은 CSS 모듈이고 Stylelint가 검사합니다. 이 두 화면은 three.js를 쓰지 않습니다.
+- 인트로 COURT ZERO(`court-zero-intro.tsx`): 첫 방문에만 `/` 위에 뜨는 `role="dialog"`("01 시작 화면")입니다.
+  - 연출: 겹겹의 붉은 원 HUD, 가운데를 가르는 흰 선, COURT ZERO 글자, 육각 START 버튼을 Web Animations·CSS로 그리고 약 4초 뒤 48개 조각이 흩어지며 메인이 드러납니다.
+  - 넘기기: START·`연출 건너뛰기`·`01 소개`·Escape. 같은 탭에서는 한 번만 보이고(`sessionStorage`의 `zero1-intro`), "동작 줄이기"에서는 건너뜁니다.
+  - 서버가 그린 HTML로 먼저 보이므로, React가 붙기 전에 누른 Escape는 첫 그림 전에 도는 판별 스크립트(`INTRO_BOOT_SCRIPT`)가 받아 `data-intro`를 `done`으로 바꿉니다.
+- 메인 `/`(`home-page.tsx`): LokAI 구성입니다. 이 두 화면은 three.js를 쓰지 않습니다.
+  - 구성: 큰 제목, 끌고 크기를 바꾸는 상담 창(`hero-chat.tsx`, 자동 대화), 마우스를 따라 켜지는 격자 조각(`grid-hover.tsx`), 부드러운 스크롤(Lenis), 카테고리 카드 6장, 추천 상품 3점, 바닥 메뉴
+  - 쇼핑몰·이벤트·상담·추천·관리로 가는 진입이 메뉴·히어로·카드·바닥 메뉴에 있습니다.
+  - 장식 SVG 5장(`public/images/elements`)과 글꼴(Chakra Petch·구름 산스)은 저장소 안에 있고, 스타일은 CSS 모듈(Stylelint 검사)입니다.
 - 쇼핑몰(`_pages/shop`): 행성 01(절차적 셰이더)과 궤도선의 첫 화면, 잡음·크레이터·협곡으로 만든 지형 지도. 끌기·휠·방향키·+/−로 움직이고, 착륙 지점 표식은 실제 `<button>`입니다.
 - 이벤트(`_pages/event`): 220vh 구간을 스크롤하는 동안 카메라가 물러나며 행성 지도가 열립니다(진행도 65% 이후에만 행성을 고를 수 있음). 행성 단추는 실제 링크이고 Tab으로 고를 수 있습니다. 아래에 3D 없이 쓰는 행성 목록이 늘 있습니다.
 - WebGL이 없으면 쇼핑몰·이벤트 화면은 정적인 화면과 목록을 보여 줍니다.
@@ -93,7 +102,6 @@ React 19.3을 쓰며, 이펙트는 아래 방식으로 씁니다(까닭은 [ADR-
 소스에는 신입 프론트엔드 개발자가 읽을 수 있는 설명 주석을 답니다(1.6.1에서 전체에 적용).
 
 - 기준(2026-12-08): 로직·화면 코드는 의미 있는 줄(왜·규칙·주의점·낯선 문법)에만 줄 위에 답니다. 단순 대입·단순 import·이름만 봐도 아는 줄에는 달지 않습니다. 데이터·생성 파일(시드, JSON, `drizzle/`, `migrations.gen.ts` 등)은 파일 맨 위 설명만 둡니다. 이미 있는 주석은 그대로 두고, 새로 쓰거나 고치는 코드에만 적용합니다.
-
 - 파일 맨 위: 이 파일이 무엇이고 왜 있는지. 처음 나오는 기술 낱말은 한 줄로 풀어 씁니다.
 - 줄 위: 하는 일보다 **왜 그렇게 하는지**(접근성, 성능, 보안, 하이드레이션, 겪었던 함정).
 - JSX 안에서는 자식 자리에 `{/* … */}`, 속성 줄과 `return (` 바로 아래에는 `// …`를 씁니다(`return (` 바로 아래에 `{/* */}`를 쓰면 문법 오류).
@@ -141,12 +149,22 @@ bun run --filter @01/web screenshots            # 배포본으로 찍으려면 �
 
 Chakra UI 3의 스타일 엔진(Emotion)이 서버에서 만든 `<style>`이 본문에 섞이면 하이드레이션 불일치(React #418)가 납니다. `shared/ui/emotion-registry.tsx`가 `useServerInsertedHTML`로 스타일을 `<head>`에 보냅니다. 이 파일만 Biome의 `noDangerouslySetInnerHtml`을 끕니다(`biome.json` overrides, 내용은 Emotion이 만든 CSS뿐).
 
+## 품질 검사 기준
+
+`bun run check`와 CI가 함께 지키는 기준입니다(낮추지 않음).
+
+- 커버리지: Bun test `--coverage`. 로직 계층(패키지·실시간 서버 전체, 웹은 `ui/`·`.tsx`를 뺀 모델·API·설정·DB·인증)은 80% 이상, 전체는 지금 값 아래로 못 내려갑니다(`scripts/coverage-thresholds.json`). CI 요약에 표가 나옵니다.
+- 시각 회귀: Playwright `toHaveScreenshot`으로 주요 화면 11개를 데스크톱·모바일에서 비교합니다(동작 줄이기, 애니메이션 멈춤, 3D 캔버스·현재 시각 가림). 기준 이미지(`apps/web/e2e/__screenshots__`)는 Linux CI에서 만들었고 Linux에서만 비교합니다.
+- 성능: size-limit(클라이언트 JS·글꼴 크기), Lighthouse CI(데스크톱, 결과는 파일로만 저장), 3D 화면 Web Vitals(LCP·CLS)·초당 프레임(`e2e/perf.spec.ts`). 기준은 측정값에 맞췄습니다.
+- 접근성: axe로 모든 화면·주요 상태(오류·결과·로그인 뒤·밝은 화면·모바일)를 검사합니다.
+- CI가 실패할 때만 Playwright 리포트·차이 이미지·Lighthouse 결과를 7일 보관으로 올립니다.
+
 ## 테스트
 
 - 단위·컴포넌트: Bun test(`*.test.ts(x)`), 컴포넌트는 happy-dom + Testing Library(`shared/testing/renderWithProviders`)
 - 실시간 서버: `apps/realtime/src/server.test.ts`가 빈 포트에 서버를 띄워 Socket.IO·MQTT(ws·tcp) 응답과 권한을 검사
 - E2E: `apps/web/e2e`, 공개 데모와 같은 정적 빌드(`out/`)를 `scripts/serve-static.ts`가 Pages처럼(`_headers`·`_redirects`·404) 띄워 검사. `chromium`(흐름·axe·키보드·동작 줄이기), `offline`(localhost 밖 요청 차단), `visual-desktop`·`visual-mobile`(시각 회귀, Linux만), `perf`(3D Web Vitals·프레임)
-- 시각 회귀 기준 이미지 바꾸기: Linux CI의 `E2E(visual)` 잡이 실패하면 올리는 `playwright-visual` 아티팩트의 `e2e/__screenshots__`를 받아 커밋합니다(또는 Playwright 공식 Docker 이미지 `mcr.microsoft.com/playwright:v<버전>-noble`에서 `--update-snapshots`). macOS에서 만든 이미지는 쓰지 않습니다.
+- 시각 회귀 기준 이미지 바꾸기: Linux CI의 `E2E(visual-perf)` 잡이 실패하면 올리는 `playwright-visual-perf` 아티팩트의 `e2e/__screenshots__`를 받아 커밋합니다(또는 Playwright 공식 Docker 이미지 `mcr.microsoft.com/playwright:v<버전>-noble`에서 `--update-snapshots`). macOS에서 만든 이미지는 쓰지 않습니다.
 - CI 빌드 시간: Bun 설치 캐시·`.next/cache`·Playwright 브라우저 캐시, `concurrency`로 이전 실행 취소, 빌드 결과(정적 `out/`)를 아티팩트로 넘겨 E2E 4개 잡(시각 회귀 잡이 3D 성능도)·Lighthouse 수집 10개 잡(병렬)이 다시 씀. 토큰이 필요한 원격 캐시는 쓰지 않습니다.
 - 문서만 바뀐 경우: `main`에 push할 때는 CI를 건너뛰고(`paths-ignore`), PR에서는 필수 검사 잡(`Lint · Format · Typecheck · Test`)이 검사 단계를 건너뛴 채 성공으로 끝납니다(필수 검사가 결과를 내야 병합할 수 있음). 이 잡의 이름은 `main` 보호 규칙에 걸려 있으므로 바꾸지 않습니다.
 - 필수 검사 설계(E2E): 핵심 흐름은 `e2e/shop.spec.ts`(인트로 → 메인 → 쇼핑몰, 구매 흐름 담기 → 데모 손님 로그인 → 시험 결제 → 주문 상세, 관리자 주문 상태 변경, 손님의 관리 화면 차단)와 `e2e/offline.spec.ts`(바깥 요청 없이 모든 화면·구매·관리 흐름), `e2e/a11y.spec.ts`(axe·키보드)가 지킵니다. 로컬에서는 `bun run build` 뒤 `bun run test:e2e -- --project=chromium --project=offline`으로 돌립니다(macOS에서는 시각 회귀를 빼고 돌림).

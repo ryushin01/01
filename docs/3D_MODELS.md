@@ -54,7 +54,7 @@ npx @gltf-transform/cli optimize 원본.glb apps/web/public/3d/shop-planet.glb \
 ## 출처 기록
 
 - 새 모델은 직접 만들었거나 퍼블릭 도메인·CC0(또는 사용 허락을 받은 것)만 씁니다. 실존 브랜드의 상표·제품 모양은 쓰지 않습니다(`AGENTS.md` 8절).
-- 넣은 모델은 README의 "출처(서드파티 고지)" 표에 한 줄(자료·저작자·라이선스·쓰는 곳 `apps/web/public/3d/<파일>`)을 더합니다. CC BY처럼 저작자 표시가 필요한 라이선스면 원본 주소도 적습니다.
+- 넣은 모델은 README의 "출처" 표에 한 줄(자료·저작자·라이선스·쓰는 곳 `apps/web/public/3d/<파일>`)을 더합니다. CC BY처럼 저작자 표시가 필요한 라이선스면 원본 주소도 적습니다.
 
 ## 코드 위치
 

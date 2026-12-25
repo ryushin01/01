@@ -2,6 +2,12 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.18.4 - 2026-12-25
+
+### 변경
+
+- 의존성 부·수 버전 묶음 갱신(Dependabot #89의 5건을 ryushin01 커밋으로 다시 만듦): three.js 0.188.0, `@types/three` 0.188.0, PGlite 0.6.4, `@hookform/resolvers` 7.0.25, lint-staged 17.7.1. 주 버전 올림은 없음
+
 ## 1.18.3 - 2026-12-25
 
 ### 변경

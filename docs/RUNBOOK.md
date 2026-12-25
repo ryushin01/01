@@ -44,6 +44,7 @@ gh run list --limit 5                                          # 최근 CI
 | 번들 크기가 주석만 고쳤는데 달라짐        | Turbopack이 주석을 포함한 원본 크기로 청크를 나눔. 실행 코드는 같으므로 `bun run check build`의 합계가 예산 안인지만 확인([DEVELOPMENT.md](DEVELOPMENT.md) "주석")                         |
 | 배포 직후 배포본 검사가 한두 개 실패      | 엣지에 새 판이 퍼지는 중일 수 있음. 1~2분 뒤 다시 돌림                                                                                                                                     |
 | 문서만 고친 PR이 병합되지 않음            | 필수 검사 `Lint · Format · Typecheck · Test`가 결과를 냈는지 확인. 잡 이름을 바꾸면 보호 규칙과 어긋나 막힘                                                                                |
+| 필수 검사가 실패해 병합이 막힘            | `Lint · Format · Typecheck · Test`는 앞 잡의 결과를 모아 판정만 함. `정적 검사`·`Build · 번들 크기`·`E2E(…)` 가운데 어느 잡이 실패했는지 먼저 보고 그 잡의 로그를 확인                     |
 | Dependabot PR이 열려 있음                 | 그대로 병합하지 않음. 같은 변경을 직접 커밋한 PR로 반영하고 Dependabot PR은 닫음                                                                                                           |
 
 ## 사후 기록

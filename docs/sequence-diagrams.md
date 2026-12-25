@@ -229,7 +229,9 @@ sequenceDiagram
     participant Build as scripts/build.ts
     participant CF as Cloudflare Pages
     개발자->>GH: PR 생성
-    GH->>CI: 바뀐 워크스페이스 판별 → static → build → E2E·Lighthouse
+    GH->>CI: 바뀐 워크스페이스 판별 → static, build → E2E·Lighthouse
+    CI->>CI: required가 static·build·E2E 결과를 모아 판정(Lighthouse 제외)
+    CI-->>GH: 필수 검사 Lint · Format · Typecheck · Test 결과(실패면 병합이 막힘)
     CI-->>개발자: 검사 결과
     개발자->>GH: squash 병합
     GH->>Deploy: push(main)

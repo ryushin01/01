@@ -1,7 +1,7 @@
 name: Deploy
 
 # main에 병합되면 공개 데모(정적 사이트)를 빌드해 Cloudflare Pages(https://01-shop-ryushin01.pages.dev/)에 올립니다.
-# 저장소 시크릿 CLOUDFLARE_API_TOKEN(Workers·Pages 편집 권한)·CLOUDFLARE_ACCOUNT_ID가 없으면 배포를 건너뜁니다.
+# 저장소 시크릿 CLOUDFLARE_API_TOKEN(Workers·Pages 편집 권한)·CLOUDFLARE_ACCOUNT_ID가 없으면 무엇이 없는지 알리고 실패합니다. production 환경은 main에서만 쓸 수 있습니다.
 on:
   push:
     branches: [main]
@@ -30,17 +30,20 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - name: 시크릿 확인
-        id: secret
+        # 시크릿 없이 초록색으로 끝나면 배포된 것처럼 보이므로 실패로 끝냄(값은 찍지 않고 이름만 알림)
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "Cloudflare 시크릿이 없어 배포를 건너뜁니다."; echo "ok=0" >> "$GITHUB_OUTPUT"; else echo "ok=1" >> "$GITHUB_OUTPUT"; fi
+          missing=""
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"
+          if [ -n "$missing" ]; then
+            echo "::error title=배포하지 못함::저장소 시크릿이 없습니다:$missing. 운영은 이전 판 그대로입니다."
+            echo "배포하지 못함: 저장소 시크릿이 없습니다:$missing" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
       - uses: actions/checkout@v7
-        if: steps.secret.outputs.ok == '1'
       - uses: oven-sh/setup-bun@v2
-        if: steps.secret.outputs.ok == '1'
         with:
           bun-version-file: package.json
-      - if: steps.secret.outputs.ok == '1'
-        run: bun install --frozen-lockfile
+      - run: bun install --frozen-lockfile
       - name: 빌드·배포
-        if: steps.secret.outputs.ok == '1'
         run: bun run deploy

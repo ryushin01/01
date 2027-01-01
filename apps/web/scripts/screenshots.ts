@@ -57,7 +57,12 @@ async function shot(page: Page, name: string): Promise<void> {
   await page.getByRole("button", { name: "눌러서 시작" }).click();
   await page.waitForTimeout(2500);
   await shot(page, "shop-hero");
-  // 색으로 늘어놓은 전체
+}
+
+// 사진 벽을 색으로 늘어놓은 전체
+{
+  const page = await open("/shop");
+  await page.getByRole("button", { name: "눌러서 시작" }).click();
   await page.getByRole("button", { name: "색", exact: true }).click();
   await page.getByRole("button", { name: "전체 보기" }).click();
   await page.waitForTimeout(2500);

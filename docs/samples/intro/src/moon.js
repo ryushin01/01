@@ -26,6 +26,7 @@ import {
 } from "three/tsl";
 import * as THREE from "three/webgpu";
 import { noiseTexture } from "./hero.js";
+import { createPack } from "./pack.js";
 
 const smooth = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -269,7 +270,7 @@ export async function createMoon() {
   suit.setIndex(take(Uint32Array, corners, 1));
   const cloth = new THREE.MeshPhysicalNodeMaterial({ metalness: 0 });
   const tint = attribute("tint", "vec4");
-  // 태극기: 등짐 위쪽(기관 마크가 붙는 자리)과 왼쪽 어깨. 옷의 자리를 재어 그 위에 그려 넣음
+  // 태극기: 왼쪽 어깨. 옷의 자리를 재어 그 위에 그려 넣음
   const flag = await load.loadAsync("/moon/taegukgi.svg");
   flag.colorSpace = THREE.SRGBColorSpace;
   flag.anisotropy = 16;
@@ -282,7 +283,6 @@ export async function createMoon() {
     }
     return box;
   };
-  const pack = reach((v) => v.z > 0.3 && v.y > 1);
   const arm = reach((v) => v.x < -0.2 && v.y > 1.4 && v.y < 1.5);
   const sew = (u, v, width, facing) => {
     const at = vec2(u.div(width).add(0.5), v.div((width * 2) / 3).add(0.5));
@@ -293,12 +293,6 @@ export async function createMoon() {
       .and(at.y.lessThan(1));
     return { at, inside };
   };
-  const back = sew(
-    positionLocal.x.sub((pack.min.x + pack.max.x) / 2),
-    positionLocal.y.sub(pack.max.y - 0.16),
-    0.2,
-    normalLocal.z.greaterThan(0.6).and(positionLocal.z.greaterThan(pack.max.z - 0.05)),
-  );
   const shoulder = sew(
     positionLocal.z.sub((arm.min.z + arm.max.z) / 2),
     positionLocal.y.sub(1.47),
@@ -306,11 +300,7 @@ export async function createMoon() {
     normalLocal.x.lessThan(-0.35).and(positionLocal.x.lessThan(-0.15)),
   );
   const weave = texture(fine, positionLocal.xy.mul(5).add(positionLocal.z)).r;
-  const dyed = select(
-    back.inside,
-    texture(flag, back.at).rgb,
-    select(shoulder.inside, texture(flag, shoulder.at).rgb, tint.rgb.pow(2.2)),
-  );
+  const dyed = select(shoulder.inside, texture(flag, shoulder.at).rgb, tint.rgb.pow(2.2));
   cloth.colorNode = dyed
     .mul(weave.mul(0.08).add(0.8));
   cloth.roughnessNode = tint.a;
@@ -329,6 +319,8 @@ export async function createMoon() {
   man.rotation.y = 0;
   man.position.y = ground(0, 0) - 0.008;
   man.castShadow = man.receiveShadow = true;
+  const torso = reach((v) => Math.abs(v.x - 0.05) < 0.14 && v.y > 1.15 && v.y < 1.5);
+  man.add(createPack(fine, broad, { x: 0.05, back: torso.max.z, chest: torso.min.z }));
   scene.add(man);
 
   // ── 빛: 공기가 없어 해는 세고 그늘은 검다. 땅이 되비친 빛과 지구빛만 조금

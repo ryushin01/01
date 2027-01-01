@@ -79,11 +79,15 @@ packages/
 
 ## 인트로·메인(`_pages/home`)과 3D 화면
 
-- 인트로 COURT ZERO(`court-zero-intro.tsx`): 첫 방문에만 `/` 위에 뜨는 `role="dialog"`("01 시작 화면")입니다.
-  - 연출: 겹겹의 붉은 원 HUD, 가운데를 가르는 흰 선, COURT ZERO 글자, 육각 START 버튼을 Web Animations·CSS로 그리고 약 4초 뒤 48개 조각이 흩어지며 메인이 드러납니다.
-  - 넘기기: START·`연출 건너뛰기`·`01 소개`·Escape. 같은 탭에서는 한 번만 보이고(`sessionStorage`의 `zero1-intro`), "동작 줄이기"에서는 건너뜁니다.
+- 인트로(`descent-intro.tsx`): 첫 방문에만 `/` 위에 뜨는 `role="dialog"`("01 시작 화면")입니다.
+  - 차례: 원이 채워지며 3·2·1 → 달에 선 우주인과 지구 → 지구로 다가가 구름 아래 광화문 → 매장 옥상의 망원경 → 1층 입구 → `/shop`. 대화상자 안의 스크롤 하나로 앞뒤로 움직입니다.
+  - 장면(`lib/descent/`): three.js WebGPU판(WebGPU가 없으면 WebGL2)과 TSL 셰이더입니다. 노드를 이어 붙이는 코드라 이 폴더만 자바스크립트(`.mjs`)이고, 밖에서 쓰는 모양은 `scene.d.mts`에 적습니다. 첫 방문에만 따로 받는 조각이며 `.size-limit.js`에서 따로 잽니다.
+  - 자료(`public/intro/`): 달 지형·우주복·지도·지구 그림·매장 건물·망원경. 출처는 README에 있습니다.
+  - 지역: `config/region.ts`의 `INTRO_REGION` 한 곳에서 정합니다(지도 자료와 매장 자리, 이름은 번역 파일의 `intro.regions`).
+  - 대체: 그래픽 장치가 없거나(소프트웨어 WebGL) 데이터 절약 모드, 3D를 받지 못했을 때, 열린 뒤 2초 동안 초당 12장을 못 그리면 장면에서 뽑은 그림 6장(`still-*.webp`)이 스크롤을 따라 바뀝니다.
+  - 넘기기: `건너뛰기`·Escape는 메인으로, 끝까지 내려가면 `/shop`으로 갑니다. 같은 탭에서는 한 번만(`sessionStorage`의 `zero1-intro`), 다른 날 다시 오면 원만 1초쯤 짧게(`localStorage`의 `zero1-intro-seen`) 보이고, "동작 줄이기"에서는 건너뜁니다.
   - 서버가 그린 HTML로 먼저 보이므로, React가 붙기 전에 누른 Escape는 첫 그림 전에 도는 판별 스크립트(`INTRO_BOOT_SCRIPT`)가 받아 `data-intro`를 `done`으로 바꿉니다.
-- 메인 `/`(`home-page.tsx`): LokAI 구성입니다. 이 두 화면은 three.js를 쓰지 않습니다.
+- 메인 `/`(`home-page.tsx`): LokAI 구성입니다. 메인은 three.js를 쓰지 않습니다.
   - 구성: 큰 제목, 끌고 크기를 바꾸는 상담 창(`hero-chat.tsx`, 자동 대화), 마우스를 따라 켜지는 격자 조각(`grid-hover.tsx`), 부드러운 스크롤(Lenis), 카테고리 카드 6장, 추천 상품 3점, 바닥 메뉴
   - 쇼핑몰·이벤트·상담·추천·관리로 가는 진입이 메뉴·히어로·카드·바닥 메뉴에 있습니다.
   - 장식 SVG 5장(`public/images/elements`)과 글꼴(Chakra Petch·구름 산스)은 저장소 안에 있고, 스타일은 CSS 모듈(Stylelint 검사)입니다.

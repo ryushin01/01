@@ -50,7 +50,7 @@ for (const [path, budget] of Object.entries(budgets)) {
       }).observe({ type: "layout-shift", buffered: true });
     });
     await page.goto(path, { waitUntil: "load" });
-    // 메인(/)은 3D가 없어 인트로(COURT ZERO)가 떠 있는 동안을 잰다.
+    // 메인(/)은 인트로가 떠 있는 동안을 잰다(소프트웨어 WebGL에서는 3D 대신 그림이 뜬다).
     if (path === "/")
       await expect(page.getByRole("dialog", { name: "01 시작 화면" })).toBeVisible();
     else await expect(page.locator("canvas").first()).toBeAttached();

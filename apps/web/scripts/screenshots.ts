@@ -36,11 +36,11 @@ async function shot(page: Page, name: string): Promise<void> {
   await page.close();
 }
 
-// 인트로(첫 방문): 원이 다 그려지고 START가 나온 때
+// 인트로(첫 방문): 원이 걷히고 달의 첫 장면이 밝아진 때
 {
   const page = await open("/", { intro: true });
-  await page.getByRole("button", { name: "START" }).waitFor();
-  await page.waitForTimeout(2600);
+  await page.getByText("아래로 굴리기").waitFor();
+  await page.waitForTimeout(7000);
   await shot(page, "intro");
 }
 

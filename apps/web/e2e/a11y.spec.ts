@@ -25,7 +25,7 @@ const PUBLIC_PAGES = [
 for (const path of PUBLIC_PAGES) {
   test(`axe: ${path}`, async ({ page }) => {
     await page.goto(path);
-    if (path === "/") await page.getByRole("button", { name: "연출 건너뛰기" }).click();
+    if (path === "/") await page.getByRole("button", { name: "건너뛰기" }).click();
     await expect(page.locator("main").first()).toBeVisible();
     await expectNoAxeViolations(page, { ignoreContrast: path === "/event" });
   });
@@ -64,7 +64,7 @@ test("동작 줄이기: 인트로를 건너뛰고 바로 메인이 뜬다", asyn
   await context.close();
 });
 
-test("axe: 인트로(COURT ZERO) 화면", async ({ page }) => {
+test("axe: 인트로 화면", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("dialog", { name: "01 시작 화면" })).toBeVisible();
   await expectNoAxeViolations(page);

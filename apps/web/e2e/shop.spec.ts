@@ -6,23 +6,27 @@
 import { expect, test } from "@playwright/test";
 import { collectPageErrors, demoLogin, expectNoAxeViolations, skipIntro } from "./helpers";
 
-test("인트로: COURT ZERO가 끝나면 메인이 드러나고 쇼핑몰로 들어간다", async ({ page }) => {
+test("인트로: 3·2·1 뒤 끝까지 굴려 내려가면 쇼핑몰로 들어간다", async ({ page }) => {
   const errors = collectPageErrors(page);
   await page.goto("/");
   const intro = page.getByRole("dialog", { name: "01 시작 화면" });
   await expect(intro).toBeVisible();
-  await expect(intro.getByRole("heading", { name: "COURT ZERO" })).toBeVisible();
-  // 약 4초 연출 뒤 조각이 흩어지며 자동으로 메인으로 넘어간다(Playwright의 expect는 조건이 맞을 때까지 기다려 준다).
-  await expect(intro).toBeHidden({ timeout: 15_000 });
-  await expect(page.getByRole("heading", { level: 1, name: "01" })).toBeVisible();
-  await page.getByRole("link", { name: "쇼핑몰 둘러보기" }).first().click();
-  await expect(page).toHaveURL(/\/shop$/);
+  await expect(intro.getByRole("heading", { level: 1, name: "01 제로원" })).toBeVisible();
+  // 로딩이 걷혀 아래로 굴릴 수 있게 된 뒤, 키보드 End로 끝까지 내려간다.
+  await expect(intro).toHaveCSS("overflow-y", "auto", { timeout: 20_000 });
+  await intro.press("End");
+  await expect(page).toHaveURL(/\/shop$/, { timeout: 15_000 });
+  await expect(intro).toHaveCount(0);
+  // 뒤로 가도 인트로가 다시 뜨지 않고 메인이 보인다.
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1, name: "01", exact: true })).toBeVisible();
+  await expect(intro).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
-test("인트로: 연출 건너뛰기로 바로 메인을 쓰고, 다시 오면 인트로가 없다", async ({ page }) => {
+test("인트로: 건너뛰기로 바로 메인을 쓰고, 다시 오면 인트로가 없다", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "연출 건너뛰기" }).click();
+  await page.getByRole("button", { name: "건너뛰기", exact: true }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page
     .getByRole("navigation", { name: "주 메뉴" })
@@ -32,6 +36,13 @@ test("인트로: 연출 건너뛰기로 바로 메인을 쓰고, 다시 오면 �
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "01" })).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("인트로: 다른 날 다시 오면 짧게 보이고 메인으로 넘어간다", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("zero1-intro-seen", "1"));
+  await page.goto("/");
+  await expect(page.getByRole("dialog")).toHaveCount(0, { timeout: 8000 });
+  await expect(page.getByRole("heading", { level: 1, name: "01" })).toBeVisible();
 });
 
 test("메인: 모든 화면 축으로 가는 진입이 있다", async ({ page }) => {

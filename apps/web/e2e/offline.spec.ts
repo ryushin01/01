@@ -101,12 +101,14 @@ for (const screen of PUBLIC_SCREENS) {
   });
 }
 
-test("오프라인: 인트로(COURT ZERO)가 끝나면 메인이 바깥 요청 없이 뜬다", async ({ page }) => {
+test("오프라인: 인트로와 메인이 바깥 요청 없이 뜬다", async ({ page }) => {
   const external = blockExternal(page);
   await page.goto("/");
   const intro = page.getByRole("dialog", { name: "01 시작 화면" });
   await expect(intro).toBeVisible();
-  await expect(intro).toBeHidden({ timeout: 20_000 });
+  await expect(intro).toHaveCSS("overflow-y", "auto", { timeout: 20_000 });
+  await intro.getByRole("button", { name: "건너뛰기" }).click();
+  await expect(intro).toHaveCount(0);
   await expect(page.getByRole("link", { name: "쇼핑몰 둘러보기" }).first()).toBeVisible();
   await expectSettled(page);
   await expectNoAxeViolations(page);

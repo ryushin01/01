@@ -50,7 +50,7 @@ export function collectPageErrors(page: Page): string[] {
 }
 
 /**
- * 첫 방문 인트로(COURT ZERO)를 이미 본 상태로 시작한다(메인 화면만 검사할 때).
+ * 첫 방문 인트로를 이미 본 상태로 시작한다(메인 화면만 검사할 때).
  * addInitScript는 페이지의 스크립트보다 먼저 실행된다.
  */
 export async function skipIntro(page: Page) {

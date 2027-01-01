@@ -4,7 +4,7 @@
  * 요소는 역할과 이름으로 찾는다(getByRole). 화면 문구가 바뀌면 테스트도 함께 고친다.
  */
 import { expect, test } from "@playwright/test";
-import { collectPageErrors, demoLogin, skipIntro } from "./helpers";
+import { collectPageErrors, demoLogin, expectNoAxeViolations, skipIntro } from "./helpers";
 
 test("인트로: COURT ZERO가 끝나면 메인이 드러나고 쇼핑몰로 들어간다", async ({ page }) => {
   const errors = collectPageErrors(page);
@@ -325,6 +325,58 @@ test("관리: 데모 관리자는 대시보드·주문 상태 변경을 쓸 수 
   await page.goto("/shop/products/orbit-01-black");
   await expect(page.getByText("품절", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "장바구니 담기" })).toBeDisabled();
+});
+
+test("관리: 상품 이름과 정가를 고치면 목록·상세·장바구니에 보이고, 잘못 적으면 그 칸에 까닭이 이어진다", async ({
+  page,
+}) => {
+  await demoLogin(page, "admin");
+  // 이미 끝난 주문의 내용을 적어 두었다가 편집 뒤와 견준다.
+  await page.goto("/orders/ord-0010");
+  const order = page.getByRole("main");
+  await expect(order.getByRole("heading", { level: 1 })).toBeVisible();
+  const before = await order.innerText();
+
+  await page.goto("/admin/products");
+  const name = page.getByLabel("오르빗 01 블랙 이름", { exact: true });
+  const price = page.getByLabel("오르빗 01 블랙 정가(원)", { exact: true });
+  const save = page.getByRole("button", { name: "오르빗 01 블랙 이름·정가 저장" });
+  await name.fill(" ");
+  await price.fill("-5000");
+  await save.click();
+  await expect(name).toBeFocused();
+  await expect(name).toHaveAttribute("aria-invalid", "true");
+  await expect(name).toHaveAccessibleDescription("이름을 1~60자로 적어 주세요.");
+  await expect(price).toHaveAccessibleDescription(/정가를 1~10,000,000 사이의 정수/);
+  await expectNoAxeViolations(page);
+
+  await name.fill("오르빗 새벽 에디션");
+  await price.fill("백만 원");
+  await save.click();
+  await expect(price).toBeFocused();
+  await price.fill("1000000");
+  await save.click();
+  await expect(
+    page
+      .getByRole("status")
+      .filter({ hasText: "오르빗 새벽 에디션의 이름과 정가를 저장했습니다." }),
+  ).toBeVisible();
+
+  // 상품 목록(카테고리)과 상세, 장바구니에 새 이름과 정가가 보인다.
+  await page.goto("/shop/category/sunglasses");
+  const card = page.getByRole("main").getByRole("link", { name: /오르빗 새벽 에디션/ });
+  await expect(card).toContainText("1,000,000");
+  await card.click();
+  await expect(page.getByRole("heading", { level: 1, name: "오르빗 새벽 에디션" })).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("1,000,000");
+  await page.getByRole("button", { name: "장바구니 담기" }).click();
+  await page.goto("/cart");
+  await expect(page.getByRole("link", { name: "오르빗 새벽 에디션" })).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("1,000,000");
+
+  await page.goto("/orders/ord-0010");
+  await expect(order.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect.poll(() => order.innerText()).toBe(before);
 });
 
 test("관리: 대시보드 차트의 축 눈금 글자가 차트 밖으로 잘리지 않는다", async ({ page }) => {

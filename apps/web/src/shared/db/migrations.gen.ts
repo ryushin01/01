@@ -43,5 +43,11 @@ export const MIGRATIONS: ReadonlyArray<{ name: string; statements: readonly stri
       "ALTER TABLE \"orders\" ADD COLUMN \"points_used\" integer DEFAULT 0 NOT NULL;",
       "ALTER TABLE \"orders\" ADD COLUMN \"points_earned\" integer DEFAULT 0 NOT NULL;"
     ]
+  },
+  {
+    "name": "0004_glorious_leech",
+    "statements": [
+      "CREATE TABLE \"product_overrides\" (\n\t\"slug\" text PRIMARY KEY NOT NULL,\n\t\"name\" text NOT NULL,\n\t\"price\" integer NOT NULL,\n\t\"updated_at\" timestamp DEFAULT now() NOT NULL\n);"
+    ]
   }
 ];

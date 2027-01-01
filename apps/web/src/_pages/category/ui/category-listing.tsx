@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * 카테고리 상품 목록과 정렬·가격대·스타일 메뉴. 서버 모드와 정적 데모가 함께 쓴다(조건 값만 다른 곳에서 온다).
  */
@@ -5,7 +7,13 @@ import { STYLES, type Style } from "@01/catalog";
 import { Box, HStack, Link, Stack, Text } from "@chakra-ui/react";
 import NextLink from "next/link";
 import { useTranslations } from "next-intl";
-import { type Category, type ProductSort, productsIn, sortProducts } from "@/entities/product";
+import {
+  type Category,
+  type ProductSort,
+  productsIn,
+  sortProducts,
+  useCatalog,
+} from "@/entities/product";
 import { ProductGrid } from "@/widgets/product-grid";
 import { filterProducts, listingQuery, PRICE_RANGES, type PriceRange } from "../model/filter";
 
@@ -80,7 +88,10 @@ export function CategoryListing({
   const t = useTranslations("category");
   const ts = useTranslations("styles");
   // 거른 뒤에 정렬한다.
-  const products = sortProducts(filterProducts(productsIn(category), { price, style }), sort);
+  const products = sortProducts(
+    filterProducts(productsIn(category, useCatalog()), { price, style }),
+    sort,
+  );
   // 한 조건만 바꾼 주소를 만든다. 나머지 조건은 지금 값을 그대로 둔다.
   const href = (change: { sort?: ProductSort; price?: PriceRange; style?: Style | null }) =>
     `/shop/category/${category}${listingQuery({ sort, price, style, ...change })}`;

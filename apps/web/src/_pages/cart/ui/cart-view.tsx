@@ -17,7 +17,14 @@ import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { LuMinus, LuPlus, LuX } from "react-icons/lu";
 import { cartActions, cartTotals, useCart } from "@/entities/cart";
-import { findProduct, formatKrw, pick, productImagePath, salePrice } from "@/entities/product";
+import {
+  findProduct,
+  formatKrw,
+  pick,
+  productImagePath,
+  salePrice,
+  useCatalog,
+} from "@/entities/product";
 
 /**
  * 장바구니 내용: 왼쪽에 담은 상품 목록(수량 조절·삭제), 오른쪽에 금액 요약과 주문하기 버튼.
@@ -28,7 +35,8 @@ export function CartView() {
   const locale = useLocale();
   // useCart: 장바구니 줄 목록(서버 렌더와 마운트 전에는 빈 목록). 금액은 상품 목록에서 다시 계산한다.
   const lines = useCart();
-  const totals = cartTotals(lines);
+  const catalog = useCatalog();
+  const totals = cartTotals(lines, catalog);
   // 빈 장바구니 안내. role="status"라 "마지막 상품을 지웠을 때"도 스크린 리더가 알려 준다.
   if (totals.count === 0) {
     return (
@@ -46,7 +54,7 @@ export function CartView() {
       <Stack as="ul" listStyleType="none" gap="3">
         {lines.map((line) => {
           // 목록에서 사라진 상품(이름이 바뀌었거나 지워진 것)은 건너뛴다.
-          const product = findProduct(line.slug);
+          const product = findProduct(line.slug, catalog);
           if (!product) return null;
           const name = pick(product.name, locale);
           return (

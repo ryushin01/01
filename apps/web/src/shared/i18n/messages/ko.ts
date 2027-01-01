@@ -530,6 +530,13 @@ export const ko = {
       saveStock: "저장",
       stockSaved: "{name} 재고를 {count}개로 바꿨습니다.",
       stockInvalid: "0~{max} 사이의 정수를 넣어 주세요.",
+      nameLabel: "{name} 이름",
+      priceLabel: "{name} 정가(원)",
+      saveProductLabel: "{name} 이름·정가 저장",
+      productSaved: "{name}의 이름과 정가를 저장했습니다.",
+      productFailed: "저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.",
+      nameInvalid: "이름을 1~{max}자로 적어 주세요.",
+      priceInvalid: "정가를 1~{max, number} 사이의 정수(숫자만)로 적어 주세요.",
     },
   },
 } as const;

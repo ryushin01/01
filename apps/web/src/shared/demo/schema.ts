@@ -70,6 +70,17 @@ export const demoDbSchema = z.object({
     z.record(z.string().check(z.regex(/^[a-z0-9-]{1,80}$/)), z.int().check(z.gte(0), z.lte(9999))),
     {},
   ),
+  // 관리자가 고친 상품 이름·정가(slug → 값). 재고와 같은 까닭으로 기본값은 빈 객체다.
+  edits: z._default(
+    z.record(
+      z.string().check(z.regex(/^[a-z0-9-]{1,80}$/)),
+      z.object({
+        name: z.string().check(z.minLength(1), z.maxLength(60)),
+        price: z.int().check(z.gte(1), z.lte(10_000_000)),
+      }),
+    ),
+    {},
+  ),
 });
 export type DemoDb = z.infer<typeof demoDbSchema>;
 

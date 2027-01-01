@@ -18,23 +18,29 @@ export function salePrice(product: Pick<Product, "price" | "discountRate">): num
 /**
  * slug로 상품 하나를 찾는다. 없으면 undefined라, 부르는 쪽이 "없을 때"를 반드시 처리하게 된다.
  */
-export function findProduct(slug: string): Product | undefined {
-  return PRODUCTS.find((product) => product.slug === slug);
+export function findProduct(
+  slug: string,
+  catalog: readonly Product[] = PRODUCTS,
+): Product | undefined {
+  return catalog.find((product) => product.slug === slug);
 }
 
 /**
  * 한 카테고리의 상품 전부
  */
-export function productsIn(category: Category): Product[] {
-  return PRODUCTS.filter((product) => product.category === category);
+export function productsIn(category: Category, catalog: readonly Product[] = PRODUCTS): Product[] {
+  return catalog.filter((product) => product.category === category);
 }
 
 /**
  * 이벤트 목록: 할인 중인 상품만, 할인율이 큰 순서.
  * `a - b || 다른 비교`는 앞의 결과가 0(같음)일 때만 뒤의 비교를 쓰는 관용구다. 할인율이 같으면 이름순이라 순서가 늘 같다.
  */
-export function discountedIn(category: Category): Product[] {
-  return productsIn(category)
+export function discountedIn(
+  category: Category,
+  catalog: readonly Product[] = PRODUCTS,
+): Product[] {
+  return productsIn(category, catalog)
     .filter((product) => product.discountRate > 0)
     .sort((a, b) => b.discountRate - a.discountRate || a.slug.localeCompare(b.slug));
 }

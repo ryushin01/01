@@ -1,5 +1,8 @@
+"use client";
+
 import { HStack, Text, VisuallyHidden } from "@chakra-ui/react";
 import { useLocale, useTranslations } from "next-intl";
+import { useEditedProduct } from "../model/edits";
 import { formatKrw, type Product, salePrice } from "../model/product";
 
 /**
@@ -7,9 +10,17 @@ import { formatKrw, type Product, salePrice } from "../model/product";
  * 스크린 리더는 취소선을 읽지 못하므로 VisuallyHidden(눈에는 안 보이고 읽히기만 하는 글)으로
  * "20% 할인", "할인가", "정가"를 덧붙여 어떤 숫자가 무엇인지 알 수 있게 한다.
  */
-export function PriceTag({ product, size = "md" }: { product: Product; size?: "md" | "lg" }) {
+export function PriceTag({
+  product: original,
+  size = "md",
+}: {
+  product: Product;
+  size?: "md" | "lg";
+}) {
   const t = useTranslations("common.price");
   const locale = useLocale();
+  // 관리자가 고친 이름·정가가 있으면 그 값으로 그린다.
+  const product = useEditedProduct(original);
   const sale = salePrice(product);
   const big = size === "lg";
   if (product.discountRate === 0) {

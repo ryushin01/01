@@ -6,11 +6,11 @@
  * 1) 브라우저가 보낸 금액은 믿지 않는다. 받는 것은 "어떤 상품을 몇 개"뿐이고 금액은 서버가 상품 목록으로 다시 계산한다.
  * 2) 결제가 승인된 뒤에만 주문을 남긴다. 주문·품목·결제는 한 트랜잭션으로 묶어 일부만 저장되는 일이 없게 한다.
  */
-import { findProduct, salePrice } from "@01/catalog";
+import { editedCatalog, findProduct, salePrice } from "@01/catalog";
 import { and, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { earnedPoints, maxUsablePoints, pointsBalance } from "@/entities/order";
-import { changeStock, stockOverrides } from "@/entities/product/index.server";
+import { changeStock, productEdits, stockOverrides } from "@/entities/product/index.server";
 import { currentUser } from "@/shared/auth/index.server";
 import { getDb, schema } from "@/shared/db";
 import { orderAmounts } from "../model/coupon";
@@ -27,7 +27,9 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   if (!parsed.success) return { ok: false, error: "invalid" };
   const { form, lines, coupon, points = 0 } = parsed.data;
   // 3) 금액 재계산(쿠폰 포함). 장바구니가 비었으면(모르는 상품뿐이면) 거절
-  const priced = orderAmounts(lines, coupon);
+  // 관리자가 고친 이름·정가(DB)를 얹은 목록으로 계산하고, 품목에도 같은 목록의 값을 적는다.
+  const catalog = editedCatalog(await productEdits());
+  const priced = orderAmounts(lines, coupon, catalog);
   if (!priced.ok) return { ok: false, error: "coupon" };
   const totals = priced.amounts;
   if (totals.count === 0) return { ok: false, error: "empty" };
@@ -119,7 +121,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     await tx.insert(schema.orderItems).values(
       // flatMap으로 "없는 상품은 빈 배열(건너뜀), 있으면 한 줄"을 한 번에 처리한다. 품목에는 지금의 이름·가격을 함께 적는다.
       lines.flatMap((line) => {
-        const product = findProduct(line.slug);
+        const product = findProduct(line.slug, catalog);
         if (!product) return [];
         return [
           {

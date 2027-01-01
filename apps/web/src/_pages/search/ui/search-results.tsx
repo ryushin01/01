@@ -8,7 +8,7 @@ import { Box, Button, chakra, HStack, Input, Text } from "@chakra-ui/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type FormEvent, useId } from "react";
-import { PRODUCTS } from "@/entities/product";
+import { useCatalog } from "@/entities/product";
 import { ProductGrid } from "@/widgets/product-grid";
 import { SEARCH_MAX_LENGTH, searchProducts } from "../model/search";
 
@@ -19,7 +19,7 @@ export function SearchResults() {
   const query = (useSearchParams().get("q") ?? "").trim().slice(0, SEARCH_MAX_LENGTH);
   const inputId = useId();
   // 카테고리의 화면 이름("슈트", "Suits")으로도 찾을 수 있게 번역 문구를 넘긴다.
-  const results = searchProducts(PRODUCTS, query, (category) => tc(`${category}.name`));
+  const results = searchProducts(useCatalog(), query, (category) => tc(`${category}.name`));
 
   function submit(event: FormEvent<HTMLFormElement>) {
     // 기본 동작(페이지를 통째로 다시 받기)을 막고 주소만 바꾼다. 화면은 주소가 바뀐 것을 보고 다시 그려진다.

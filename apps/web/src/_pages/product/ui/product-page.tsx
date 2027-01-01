@@ -1,34 +1,27 @@
 /**
  * 상품 상세 화면(`/shop/products/<slug>`): 큰 그림, 이름·가격·소재, 장바구니 담기, (선글라스) 가상 착용, 함께 하면 좋은 상품.
  */
-import { recommend } from "@01/catalog";
-import { Badge, Box, Grid, Heading, HStack, Link, SimpleGrid, Stack, Text } from "@chakra-ui/react";
+import { applyEdit, recommend } from "@01/catalog";
+import { Heading, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import type { Metadata } from "next";
-import NextLink from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import {
   findProduct,
   PRODUCTS,
-  PriceTag,
   ProductCard,
-  ProductImage,
   pick,
   productImagePath,
   salePrice,
   stockOf,
 } from "@/entities/product";
-import { stockOverrides } from "@/entities/product/index.server";
-import { WishButton } from "@/features/wishlist";
+import { productEdits, stockOverrides } from "@/entities/product/index.server";
 import { isDemo } from "@/shared/config";
 import { siteUrl } from "@/shared/config/index.server";
 import { JsonLdScript, pageMetadata, productJsonLd } from "@/shared/seo";
-import { AddToCart } from "./add-to-cart";
-import { ImageZoom } from "./image-zoom";
+import { ProductDetail } from "./product-detail";
 import { RecentProducts } from "./recent-products";
-import { StockText } from "./stock-text";
 import { TrackView } from "./track-view";
-import { TryOn } from "./try-on";
 
 // Next 16에서는 params가 Promise다.
 interface Props {
@@ -43,8 +36,9 @@ export const generateStaticParams = isDemo
 
 // 탭 제목·설명·공유 카드를 상품 정보로 채운다.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const product = findProduct((await params).slug);
-  if (!product) return {};
+  const original = findProduct((await params).slug);
+  if (!original) return {};
+  const product = isDemo ? original : applyEdit(original, await productEdits());
   const locale = await getLocale();
   const tc = await getTranslations("common");
   return pageMetadata({
@@ -57,9 +51,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export async function ProductPage({ params }: Props) {
-  const product = findProduct((await params).slug);
-  // 없는 상품이면 404. notFound()는 예외를 던지므로 이 줄 뒤에서는 product가 있다고 TypeScript가 안다.
-  if (!product) notFound();
+  const original = findProduct((await params).slug);
+  // 없는 상품이면 404. notFound()는 예외를 던지므로 이 줄 뒤에서는 original이 있다고 TypeScript가 안다.
+  if (!original) notFound();
+  // 구조화 데이터에 넣을 값. 서버 모드는 관리자가 고친 이름·정가를 얹고, 정적 데모는 브라우저가 화면에서 덮어쓴다.
+  const product = isDemo ? original : applyEdit(original, await productEdits());
   const locale = await getLocale();
   const t = await getTranslations("product");
   const tc = await getTranslations();
@@ -90,92 +86,7 @@ export async function ProductPage({ params }: Props) {
           shopName: tc("common.nav.shop"),
         })}
       />
-      {/* 넓은 화면은 좌우 두 칸(그림 | 정보), 좁은 화면은 위아래로 쌓인다. */}
-      <Grid
-        templateColumns={{ base: "1fr", md: "1fr 1fr" }}
-        gap={{ base: "6", md: "12" }}
-        alignItems="start"
-      >
-        {/* priority: 이 화면에서 가장 큰 그림이라 먼저 받는다. 대체 텍스트는 "○○ 상품 사진". */}
-        {/* 그림 위에 "크게 보기" 버튼을 겹친다(ImageZoom이 절대 위치로 오른쪽 위에 놓임). */}
-        <Box position="relative">
-          <ProductImage slug={product.slug} alt={t("imageAlt", { name })} priority />
-          <ImageZoom
-            src={productImagePath(product.slug)}
-            name={name}
-            alt={t("imageAlt", { name })}
-          />
-        </Box>
-        <Stack gap="5">
-          {/* 카테고리로 돌아가는 링크(작은 대문자) */}
-          <Link
-            asChild
-            fontSize="sm"
-            color="accent.fg"
-            letterSpacing="0.16em"
-            textTransform="uppercase"
-          >
-            <NextLink href={`/shop/category/${product.category}`}>
-              {tc(`categories.${product.category}.name`)}
-            </NextLink>
-          </Link>
-          <Heading as="h1" size="3xl" fontWeight="600">
-            {name}
-          </Heading>
-          <Text color="fg.muted">{pick(product.summary, locale)}</Text>
-          <PriceTag product={product} size="lg" />
-          {/* 상품 정보: <dl>의 "이름(dt) - 값(dd)" 짝을 두 칸 격자로 놓는다. */}
-          <Box
-            as="dl"
-            display="grid"
-            gridTemplateColumns="auto 1fr"
-            columnGap="6"
-            rowGap="2"
-            fontSize="sm"
-          >
-            <Text as="dt" color="fg.muted">
-              {t("material")}
-            </Text>
-            <Text as="dd">{pick(product.material, locale)}</Text>
-            <Text as="dt" color="fg.muted">
-              {t("occasions")}
-            </Text>
-            <HStack as="dd" gap="1" wrap="wrap">
-              {product.occasions.map((occasion) => (
-                <Badge key={occasion} variant="outline">
-                  {tc(`occasions.${occasion}`)}
-                </Badge>
-              ))}
-            </HStack>
-            <Text as="dt" color="fg.muted">
-              {t("styles")}
-            </Text>
-            <HStack as="dd" gap="1" wrap="wrap">
-              {product.styles.map((style) => (
-                <Badge key={style} variant="outline">
-                  {tc(`styles.${style}`)}
-                </Badge>
-              ))}
-            </HStack>
-            {/* 재고: 관리자가 고친 값을 반영한다(공개 데모는 브라우저에서 읽으므로 클라이언트 컴포넌트) */}
-            <StockText slug={product.slug} stock={stock} />
-            <dd />
-          </Box>
-          {/* 재고가 0이면 담기 버튼을 잠근다(AddToCart 안에서). */}
-          <AddToCart slug={product.slug} name={name} stock={stock} />
-          {/* 찜 버튼. 상세에서는 그림 위가 아니라 담기 버튼 아래에 둔다. */}
-          <HStack gap="2">
-            <WishButton slug={product.slug} name={name} />
-            <Text fontSize="sm" color="fg.muted">
-              {t("wishHint")}
-            </Text>
-          </HStack>
-          {/* 선글라스만 가상 착용을 보여 준다. render.kind로 좁혔기 때문에 TryOn에 선글라스 값만 넘어간다. */}
-          {product.render.kind === "sunglasses" ? (
-            <TryOn spec={product.render} name={name} />
-          ) : null}
-        </Stack>
-      </Grid>
+      <ProductDetail product={original} stock={stock} />
       {/* 함께 하면 좋은 상품과 추천 이유(어울리는 조합 · 같은 자리 · 같은 스타일 · 할인 중) */}
       <Stack as="section" aria-labelledby="pairs-title" gap="5">
         <Heading as="h2" id="pairs-title" size="xl" fontWeight="600">

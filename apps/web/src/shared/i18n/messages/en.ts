@@ -545,6 +545,13 @@ export const en: Messages = {
       saveStock: "Save",
       stockSaved: "Stock for {name} set to {count}.",
       stockInvalid: "Enter a whole number from 0 to {max}.",
+      nameLabel: "Korean name of {name}",
+      priceLabel: "List price of {name} (KRW)",
+      saveProductLabel: "Save the name and price of {name}",
+      productSaved: "Saved the name and price of {name}.",
+      productFailed: "Could not save. Please try again in a moment.",
+      nameInvalid: "Enter a name of 1 to {max} characters.",
+      priceInvalid: "Enter a whole number from 1 to {max, number}, digits only.",
     },
   },
 };

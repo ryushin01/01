@@ -7,7 +7,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { siteUrl } from "@/shared/config/index.server";
-import { albertSans, chakraPetch, goormSans, oxanium, UiProvider, wantedSans } from "@/shared/ui";
+import { albertSans, chakraPetch, cinzel, goormSans, UiProvider, wantedSans } from "@/shared/ui";
 
 /**
  * <head>에 들어갈 기본 정보(제목·설명·공유 카드). 화면마다 pageMetadata로 일부를 덮어쓴다.
@@ -55,7 +55,7 @@ export async function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${albertSans.variable} ${wantedSans.variable} ${chakraPetch.variable} ${goormSans.variable} ${oxanium.variable}`}
+      className={`${albertSans.variable} ${wantedSans.variable} ${chakraPetch.variable} ${goormSans.variable} ${cinzel.variable}`}
     >
       <body>
         {/* 클라이언트 컴포넌트에서도 useTranslations를 쓸 수 있게 문구를 내려 준다. */}

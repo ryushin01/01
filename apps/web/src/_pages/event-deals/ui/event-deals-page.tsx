@@ -3,6 +3,7 @@
  */
 import { Box, Heading, Link, Stack, Text } from "@chakra-ui/react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -14,9 +15,7 @@ import {
   parseCategory,
 } from "@/entities/product";
 import { isDemo } from "@/shared/config";
-import { PLANET_LOOKS } from "@/shared/lib/three";
 import { pageMetadata } from "@/shared/seo";
-import { HudFrame } from "@/shared/ui";
 import { DealsListing, parsePage } from "./deals-listing";
 import { SearchDealsListing } from "./search-deals-listing";
 
@@ -54,71 +53,62 @@ export async function EventDealsPage({ params, searchParams }: Props) {
   const t = await getTranslations("event");
   const tc = await getTranslations("categories");
   const summary = categorySummary(category);
-  // 그 카테고리 행성의 색(이벤트 지도와 같은 팔레트)으로 배너의 행성을 그린다.
-  const look = PLANET_LOOKS[category];
   const name = tc(`${category}.name`);
-  const planet = tc(`${category}.planet`);
 
   return (
     <Stack gap="10" pb="6">
-      {/* 이벤트 배너 */}
+      {/* 이벤트 배너: 물감이 번진 종이 위에 할인율이 가장 큰 상품 */}
       <Box
         as="section"
         aria-labelledby="deal-banner"
-        bg="#07070a"
-        color="#e9e1d3"
         position="relative"
         overflow="hidden"
+        mt="calc(var(--header-height) * -1)"
+        pt="var(--header-height)"
+        bgImage="radial-gradient(60% 90% at 78% 40%, #f0794a, transparent 70%), radial-gradient(50% 80% at 52% 100%, #fbc98f, transparent 75%), linear-gradient(120deg, #fdf3e4, #fbdcb6)"
       >
-        {/* 배너의 행성: 3D 대신 CSS 그러데이션과 그림자로 그린 원(장식) */}
-        <Box
-          aria-hidden="true"
-          position="absolute"
-          right={{ base: "-30%", md: "6%" }}
-          top="50%"
-          transform="translateY(-50%)"
-          w={{ base: "80vw", md: "420px" }}
-          aspectRatio="1"
-          rounded="full"
-          bgImage={`radial-gradient(circle at 32% 30%, ${look.palette[2]}, ${look.palette[1]} 45%, ${look.palette[0]} 75%)`}
-          boxShadow={`0 0 80px ${look.atmosphere}55, inset -40px -30px 80px rgba(0,0,0,0.65)`}
-          opacity={{ base: 0.45, md: 1 }}
-        />
         <Box
           maxW="7xl"
           mx="auto"
           px={{ base: "4", md: "8" }}
-          py={{ base: "10", md: "16" }}
-          position="relative"
+          py={{ base: "8", md: "14" }}
+          display="grid"
+          gridTemplateColumns={{ base: "1fr", md: "1.2fr 1fr" }}
+          alignItems="center"
+          gap="6"
         >
-          <HudFrame maxW="2xl" color="#e9e1d3" bg="rgba(7,7,10,0.6)">
-            <Stack gap="4">
-              <Text fontFamily="mono" fontSize="xs" letterSpacing="0.3em" color="#8fe39a">
-                {t("bannerEyebrow", { planet: planet.toUpperCase() })}
-              </Text>
-              {/* 화면 전환: 이벤트 화면의 행성 목록 제목에서 이어지는 자리 */}
-              <ViewTransition
-                name={dealTitleTransitionName(category)}
-                share="deal-title"
-                default="none"
+          <Stack gap="4">
+            {/* 화면 전환: 이벤트 화면의 할인 목록 제목에서 이어지는 자리 */}
+            <ViewTransition
+              name={dealTitleTransitionName(category)}
+              share="deal-title"
+              default="none"
+            >
+              <Heading
+                as="h1"
+                id="deal-banner"
+                fontSize={{ base: "4xl", md: "6xl" }}
+                lineHeight="1.1"
+                fontWeight="600"
+                letterSpacing="-0.04em"
+                wordBreak="keep-all"
               >
-                <Heading
-                  as="h1"
-                  id="deal-banner"
-                  fontSize={{ base: "3xl", md: "5xl" }}
-                  fontWeight="800"
-                  textTransform="uppercase"
-                  letterSpacing="0.03em"
-                >
-                  {t("bannerTitle", { category: name, max: summary.maxDiscount })}
-                </Heading>
-              </ViewTransition>
-              <Text color="#c8bfb1">{t("bannerBody", { planet })}</Text>
-              <Link asChild color="#ffb37f" fontSize="sm" textDecoration="underline">
-                <NextLink href="/event">{t("allPlanets")}</NextLink>
-              </Link>
-            </Stack>
-          </HudFrame>
+                {t("bannerTitle", { category: name, max: summary.maxDiscount })}
+              </Heading>
+            </ViewTransition>
+            <Text>{t("bannerBody")}</Text>
+            <Link asChild fontSize="sm" color="fg" textDecoration="underline">
+              <NextLink href="/event">{t("allDeals")}</NextLink>
+            </Link>
+          </Stack>
+          <Image
+            src={`/event/${category}.webp`}
+            alt=""
+            width={900}
+            height={900}
+            priority
+            style={{ width: "min(100%, 380px)", height: "auto", justifySelf: "center" }}
+          />
         </Box>
       </Box>
 

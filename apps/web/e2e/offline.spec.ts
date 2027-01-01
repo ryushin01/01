@@ -78,7 +78,7 @@ const PUBLIC_SCREENS: Screen[] = [
   ]),
   { path: "/shop/products/freshwater-pearl-necklace", text: "담수 진주 목걸이" },
   { path: "/cart", text: "장바구니" },
-  { path: "/event", text: "행성 목록", ignoreContrast: true },
+  { path: "/event", text: "할인 목록", ignoreContrast: true },
   { path: "/consult", text: "선물용 반지 추천해 주세요" },
   { path: "/recommend", text: "어떤 자리인가요?" },
   { path: "/login", text: "손님으로 둘러보기" },

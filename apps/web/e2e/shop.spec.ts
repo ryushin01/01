@@ -338,8 +338,8 @@ test("관리: 상품 이름과 정가를 고치면 목록·상세·장바구니�
   const before = await order.innerText();
 
   await page.goto("/admin/products");
-  const name = page.getByLabel("오르빗 01 블랙 이름");
-  const price = page.getByLabel("오르빗 01 블랙 정가(원)");
+  const name = page.getByLabel("오르빗 01 블랙 이름", { exact: true });
+  const price = page.getByLabel("오르빗 01 블랙 정가(원)", { exact: true });
   const save = page.getByRole("button", { name: "오르빗 01 블랙 이름·정가 저장" });
   await name.fill(" ");
   await price.fill("-5000");

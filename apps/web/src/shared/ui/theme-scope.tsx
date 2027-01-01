@@ -13,14 +13,7 @@ import { themeForPath } from "./theme-palettes";
 export function ThemeScope({ children }: { children: ReactNode }) {
   const theme = themeForPath(usePathname());
   return (
-    <Box
-      data-theme={theme}
-      // 이벤트의 우주는 밝은 화면을 골라도 어두우므로, 링크·단추의 기본 색도 어두운 화면 것을 쓴다.
-      className={theme === "event" ? "dark" : undefined}
-      bg="bg"
-      color="fg"
-      minH="100dvh"
-    >
+    <Box data-theme={theme} bg="bg" color="fg" minH="100dvh">
       {children}
     </Box>
   );

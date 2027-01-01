@@ -71,6 +71,7 @@ export async function EventPage() {
                 borderColor="border"
                 rounded="lg"
                 p="4"
+                color="fg"
                 _hover={{ borderColor: "accent.solid", textDecoration: "none" }}
               >
                 <NextLink href={`/event/${planet.category}`}>

@@ -7,7 +7,7 @@
 - 선글라스·슈트·넥타이·팔찌·반지·목걸이를 파는 가상 패션 쇼핑몰 01(제로원)입니다. 상품·주문·계정은 모두 가상입니다.
 - 화면 축: 인트로(`/`) · 쇼핑몰(`/shop`, 상품·장바구니·결제·주문) · 이벤트(`/event`) · 상담(`/consult`) · 추천(`/recommend`) · 관리(`/admin`)
 - 운영(공개 데모): https://01-shop-ryushin01.pages.dev/ (Cloudflare Pages 정적 사이트, 영어판 `/en`) · 로그인 화면의 "손님으로 둘러보기"·"관리자로 둘러보기"
-- 화면 레퍼런스(사용 허락 받음): 인트로 Jordan Brand Court Zero(COURT ZERO), 메인 `/` LokAI, 이벤트 Astral Frontier, 쇼핑몰 Window to Mars(`docs/references.md`)
+- 화면 레퍼런스(사용 허락 받음): 인트로는 직접 만든 3D(달 → 광화문 매장), 메인 `/` LokAI, 이벤트 Astral Frontier, 쇼핑몰 Window to Mars(`docs/references.md`)
 
 ## 2. 기술 스택과 구조
 

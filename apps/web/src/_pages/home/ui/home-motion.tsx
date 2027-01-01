@@ -6,7 +6,7 @@
  */
 import Lenis from "lenis";
 import { useEffect } from "react";
-import { INTRO_DONE_EVENT } from "./court-zero-intro";
+import { INTRO_DONE_EVENT } from "./descent-intro";
 import { clamp, EASE, play, setStyle, splitChars, splitLines } from "./motion-kit";
 
 // 가로 스크롤 장식 다섯 개가 끝에서 멈추는 위치(px). LokAI의 값을 그대로 쓴다.

@@ -2,21 +2,22 @@
 
 주요 흐름을 "누가 누구에게 무엇을 하는지" 순서로 그렸습니다. 구조와 설계 이유는 [ARCHITECTURE.md](ARCHITECTURE.md), 서버 인터페이스는 [API.md](API.md)에 있습니다. 코드를 바꿔 흐름이 달라지면 이 문서도 함께 고칩니다.
 
-## 1. 첫 방문: 인트로(COURT ZERO) → 메인
+## 1. 첫 방문: 인트로 → 스토어 또는 메인
 
-재방문·동작 줄이기에서는 인트로 없이 바로 메인 연출이 시작됩니다. 인트로와 메인 연출은 서로를 모르고, 창(window) 이벤트 `zero1:intro-done` 하나로만 이어집니다.
+같은 탭의 재방문·동작 줄이기에서는 인트로 없이 바로 메인 연출이 시작됩니다. 인트로와 메인 연출은 서로를 모르고, 창(window) 이벤트 `zero1:intro-done` 하나로만 이어집니다.
 
 ```mermaid
 sequenceDiagram
     actor 손님
     participant HTML as 서버가 그린 HTML
     participant Boot as 판별 스크립트(INTRO_BOOT_SCRIPT)
-    participant Intro as CourtZeroIntro
+    participant Intro as DescentIntro
+    participant Scene as 3D 장면(lib/descent)
     participant Motion as HomeMotion
     손님->>HTML: / 열기
     HTML->>Boot: 첫 그림 전에 실행
-    Boot->>HTML: html[data-intro] = play(첫 방문) 또는 done(재방문·동작 줄이기)
-    HTML-->>손님: 본문은 이미 그려져 있음(play면 CSS가 가림)
+    Boot->>HTML: html[data-intro] = play(첫 방문) · short(다른 날 다시 옴) · done(같은 탭·동작 줄이기)
+    HTML-->>손님: 본문은 이미 그려져 있음(play·short면 CSS가 가림)
     opt React가 붙기 전에 Escape
         손님->>Boot: Escape
         Boot->>HTML: data-intro = done, sessionStorage에 "봤음"(CSS가 인트로를 숨김)
@@ -24,10 +25,20 @@ sequenceDiagram
     Intro->>Intro: 마운트: data-intro 확인
     alt play
         Intro->>HTML: 스크롤 잠금, 본문 inert, 대화상자에 초점
-        Intro->>Intro: 4.2초 뒤 자동 넘김 예약(useEffectEvent)
-        손님->>Intro: (선택) START · 건너뛰기 · Escape
-        Intro->>Intro: 조각 흩어지기 0.95초
-        Intro->>HTML: 잠금 해제, sessionStorage에 "봤음", data-intro = done
+        alt 3D를 그릴 수 있는 기기
+            Intro->>Scene: 조각을 받아 장면 만들기(받은 만큼 원이 참)
+        else 소프트웨어 WebGL·데이터 절약·실패
+            Intro->>Intro: 그림 6장으로 대신
+        end
+        손님->>Intro: 아래로 굴리기
+        Intro->>Scene: draw(진행값)
+        alt 끝까지 내려감
+            Intro->>손님: /shop으로 이동
+        else 건너뛰기 · Escape
+            Intro->>HTML: 잠금 해제, "봤음" 기록, data-intro = done
+        end
+    else short
+        Intro->>HTML: 원만 짧게 채운 뒤 data-intro = done
     else done
         Intro->>HTML: 아무것도 그리지 않음
     end

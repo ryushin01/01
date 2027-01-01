@@ -24,7 +24,8 @@ import { isDemo } from "@/shared/config";
 import { siteUrl } from "@/shared/config/index.server";
 import { JsonLdScript, pageMetadata, websiteJsonLd } from "@/shared/seo";
 import { SkipLink } from "@/shared/ui";
-import { CourtZeroIntro, INTRO_BOOT_SCRIPT } from "./court-zero-intro";
+import { INTRO_REGION } from "../config/region";
+import { DescentIntro, INTRO_BOOT_SCRIPT } from "./descent-intro";
 import { GridHover } from "./grid-hover";
 import { HeroChat } from "./hero-chat";
 import styles from "./home.module.css";
@@ -74,7 +75,7 @@ const phasesSchema = z.array(z.object({ title: z.string(), items: z.array(z.stri
 const SPECS = [1, 2, 3] as const;
 
 /**
- * 첫 방문에는 COURT ZERO 인트로가 위에 덮여 약 4초 뒤 사라지고(건너뛰기·동작 줄이기·재방문은 바로),
+ * 첫 방문에는 달에서 매장까지 내려오는 인트로가 위에 덮이고(끝까지 내려가면 스토어로, 건너뛰면 메인으로),
  * 그 아래에 LokAI 구성을 옮긴 메인이 있다. 메인은 서버가 전부 그려 두어 인트로 없이도 내용이 그대로 있다.
  */
 export async function HomePage() {
@@ -125,11 +126,16 @@ export async function HomePage() {
           description: tc("tagline"),
         })}
       />
-      <CourtZeroIntro
+      <DescentIntro
         label={ti("label")}
-        start={ti("start")}
+        title={ti("title")}
+        line={ti("line")}
+        hint={ti("hint")}
         skip={ti("skip")}
-        about={ti("about")}
+        place={ti(`regions.${INTRO_REGION.id}`)}
+        route={ti("route")}
+        source={ti("source")}
+        enter={ti("enter")}
       />
       {/* 본문 바로가기 */}
       <SkipLink label={tc("skipToContent")} />

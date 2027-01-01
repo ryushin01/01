@@ -17,15 +17,13 @@ export function CartLink() {
       display="inline-flex"
       alignItems="center"
       gap="2"
-      minH="10"
-      px="5"
-      rounded="full"
-      bg="accent.solid"
-      color="accent.contrast"
+      minH="9"
+      px="3.5"
+      rounded="md"
+      bg="fg"
+      color="bg"
       fontSize="sm"
-      fontWeight="800"
-      letterSpacing="0.06em"
-      textTransform="uppercase"
+      fontWeight="700"
       _hover={{ textDecoration: "none", opacity: 0.9 }}
     >
       <NextLink href="/cart">

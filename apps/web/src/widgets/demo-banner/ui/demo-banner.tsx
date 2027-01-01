@@ -9,12 +9,12 @@ import { DemoReset } from "./demo-reset";
 export async function DemoBanner() {
   const t = await getTranslations("common.demo");
   return (
-    <Box bg="accent.muted" borderBottomWidth="1px" borderColor="accent.solid" px="4" py="2">
-      <HStack maxW="7xl" mx="auto" gap="3" align="start">
+    <Box bg="accent.muted" h="var(--demo-height)" overflow="hidden" px={{ base: "3", md: "5" }}>
+      <HStack h="full" gap="3">
         <Badge bg="accent.solid" color="accent.contrast" flexShrink={0}>
           {t("badge")}
         </Badge>
-        <Text fontSize="sm" flex="1">
+        <Text fontSize={{ base: "xs", md: "sm" }} lineHeight="1.35" flex="1">
           {t("notice")}
         </Text>
         <DemoReset />

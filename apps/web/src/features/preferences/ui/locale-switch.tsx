@@ -20,6 +20,7 @@ export function LocaleSwitch() {
   return (
     <Button
       variant="ghost"
+      color="fg"
       size="sm"
       disabled={pending}
       onClick={() =>

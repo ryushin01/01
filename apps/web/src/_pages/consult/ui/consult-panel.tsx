@@ -267,7 +267,7 @@ export function ConsultPanel({
               <Button
                 size="sm"
                 variant="outline"
-                rounded="full"
+                rounded="xl"
                 color="fg"
                 borderColor="border"
                 disabled={state.phase === "connecting"}
@@ -303,7 +303,7 @@ export function ConsultPanel({
         </Field.Root>
         <Button
           type="submit"
-          rounded="full"
+          rounded="xl"
           bg="accent.solid"
           color="accent.contrast"
           disabled={state.phase === "connecting" || !draft.trim()}

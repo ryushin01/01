@@ -36,7 +36,7 @@ export function DemoLogin({ next }: { next?: string }) {
       </Text>
       <Stack direction={{ base: "column", sm: "row" }} gap="3">
         <Button
-          rounded="full"
+          rounded="xl"
           bg="accent.solid"
           color="accent.contrast"
           disabled={pending}
@@ -45,7 +45,7 @@ export function DemoLogin({ next }: { next?: string }) {
           {t("demoCustomer")}
         </Button>
         <Button
-          rounded="full"
+          rounded="xl"
           variant="outline"
           borderColor="accent.solid"
           disabled={pending}

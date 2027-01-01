@@ -74,7 +74,7 @@ export function AdminShell({ current, children }: { current: AdminSection; child
                 alignItems="center"
                 minH="10"
                 px="4"
-                rounded="full"
+                rounded="xl"
                 borderWidth="1px"
                 borderColor={current === item.key ? "accent.solid" : "border"}
                 color={current === item.key ? "accent.fg" : "fg"}

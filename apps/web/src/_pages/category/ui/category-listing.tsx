@@ -56,7 +56,7 @@ function ChoiceNav({ label, choices }: { label: string; choices: Choice[] }) {
               minH="10"
               alignItems="center"
               px="4"
-              rounded="full"
+              rounded="xl"
               borderWidth="1px"
               borderColor={choice.current ? "accent.solid" : "border"}
               color={choice.current ? "accent.fg" : "fg"}

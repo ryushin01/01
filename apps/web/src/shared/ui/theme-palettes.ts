@@ -28,29 +28,27 @@ interface ThemePalette {
   light: Partial<Palette>;
 }
 
+const EVENT: Palette = {
+  bg: "#0b0c0f",
+  "bg.panel": "#12141a",
+  "bg.muted": "#1a1c22",
+  fg: "#c9b0a5",
+  "fg.muted": "#8f7e77",
+  border: "#2c2b2e",
+  "accent.solid": "#e2aa43",
+  "accent.contrast": "#0b0c0f",
+  "accent.fg": "#e2aa43",
+  "accent.muted": "#2a2214",
+  focusRing: "#e2aa43",
+};
+
 // shop은 기본이라 뺀다(Exclude).
 export const THEME_PALETTES: Record<Exclude<ThemeName, "shop">, ThemePalette> = {
   // 이벤트(Astral Frontier): 숯빛 회흑색 바탕, 장밋빛 회갈색 글자, 금색 강조
   event: {
-    dark: {
-      bg: "#0b0c0f",
-      "bg.panel": "#12141a",
-      "bg.muted": "#1a1c22",
-      fg: "#c9b0a5",
-      "fg.muted": "#8f7e77",
-      border: "#2c2b2e",
-      "accent.solid": "#e2aa43",
-      "accent.contrast": "#0b0c0f",
-      "accent.fg": "#e2aa43",
-      "accent.muted": "#2a2214",
-      focusRing: "#e2aa43",
-    },
-    light: {
-      "accent.solid": "#8a5a0a",
-      "accent.fg": "#7a4f08",
-      "accent.muted": "#f3e4c8",
-      focusRing: "#8a5a0a",
-    },
+    dark: EVENT,
+    // 이벤트의 우주는 밝은 화면에서도 어둡다.
+    light: EVENT,
   },
   // 메인 `/`(이름은 옛 인트로 때부터 intro): 순수 검정, 흰 글자, 회색 보조, 파랑 강조
   intro: {

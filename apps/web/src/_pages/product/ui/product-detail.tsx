@@ -7,6 +7,7 @@
 import { Badge, Box, Grid, Heading, HStack, Link, Stack, Text } from "@chakra-ui/react";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import { useEffect } from "react";
 import {
   PriceTag,
   type Product,
@@ -26,6 +27,12 @@ export function ProductDetail({ product: original, stock }: { product: Product; 
   const t = useTranslations("product");
   const tc = useTranslations();
   const product = useEditedProduct(original);
+  // 탭 제목은 서버가 원래 이름으로 적어 두므로, 관리자가 고친 이름이 있으면 바꿔 적는다.
+  const titleFrom = pick(original.name, locale);
+  const titleTo = pick(product.name, locale);
+  useEffect(() => {
+    if (titleFrom !== titleTo) document.title = document.title.replace(titleFrom, titleTo);
+  }, [titleFrom, titleTo]);
   const name = pick(product.name, locale);
   // 넓은 화면은 좌우 두 칸(그림 | 정보), 좁은 화면은 위아래로 쌓인다.
   return (

@@ -49,7 +49,7 @@ export function OrderActions({ orderId, status }: { orderId: string; status: Ord
               <HStack gap="2" wrap="wrap">
                 <Button
                   type="button"
-                  rounded="full"
+                  rounded="xl"
                   bg="accent.solid"
                   color="accent.contrast"
                   loading={pending}
@@ -60,7 +60,7 @@ export function OrderActions({ orderId, status }: { orderId: string; status: Ord
                 <Button
                   type="button"
                   variant="outline"
-                  rounded="full"
+                  rounded="xl"
                   onClick={() => setAsking(false)}
                 >
                   {t("keep")}
@@ -68,7 +68,7 @@ export function OrderActions({ orderId, status }: { orderId: string; status: Ord
               </HStack>
             </Stack>
           ) : (
-            <Button type="button" variant="outline" rounded="full" onClick={() => setAsking(true)}>
+            <Button type="button" variant="outline" rounded="xl" onClick={() => setAsking(true)}>
               {t(change)}
             </Button>
           )}

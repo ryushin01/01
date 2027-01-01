@@ -171,7 +171,7 @@ export function CartView() {
           {t("freeShippingHint")}
         </Text>
         {/* asChild: 버튼 모양을 링크(<a>)에 입힌다. 화면을 옮기는 것은 링크, 동작을 하는 것은 버튼이 맞는 요소다. */}
-        <Button asChild size="lg" rounded="full" bg="accent.solid" color="accent.contrast">
+        <Button asChild size="lg" rounded="xl" bg="accent.solid" color="accent.contrast">
           <NextLink href="/checkout">{t("checkout")}</NextLink>
         </Button>
         <Button variant="ghost" size="sm" onClick={() => cartActions.clear()}>

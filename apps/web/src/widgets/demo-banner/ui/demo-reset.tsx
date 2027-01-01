@@ -15,6 +15,7 @@ export function DemoReset() {
     <Button
       size="xs"
       variant="outline"
+      color="fg"
       borderColor="accent.solid"
       minH="8"
       flexShrink={0}

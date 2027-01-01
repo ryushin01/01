@@ -159,11 +159,11 @@ export function TryOn({
       <HStack>
         {/* 켜져 있으면 "끄기", 꺼져 있으면 "카메라 켜고 써 보기" */}
         {running ? (
-          <Button type="button" variant="outline" rounded="full" onClick={stop}>
+          <Button type="button" variant="outline" rounded="xl" onClick={stop}>
             {t("stop")}
           </Button>
         ) : (
-          <Button type="button" variant="outline" rounded="full" onClick={start}>
+          <Button type="button" variant="outline" rounded="xl" onClick={start}>
             {t("start")}
           </Button>
         )}

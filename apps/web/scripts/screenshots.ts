@@ -69,21 +69,19 @@ async function shot(page: Page, name: string): Promise<void> {
   await shot(page, "shop-map");
 }
 
-// 이벤트 첫 화면
+// 이벤트 첫 화면: 불이 차오른 01과 불꽃
 {
   const page = await open("/event");
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(8200);
   await shot(page, "event-intro");
 }
 
-// 이벤트 행성 지도: 스크롤해 지도를 열고 행성 하나에 올린 상태
+// 이벤트 할인 장면: 선글라스 장면이 불에 타들어 가기 시작할 때
 {
   const page = await open("/event");
   await page.waitForTimeout(1500);
-  await page.evaluate(() => window.scrollTo({ top: window.innerHeight * 1.25 }));
-  await page.waitForTimeout(2500);
-  await page.getByRole("link", { name: /슈트/ }).first().hover();
-  await page.waitForTimeout(1500);
+  await page.evaluate(() => window.scrollTo({ top: window.innerHeight * 1.5 * 2.52 }));
+  await page.waitForTimeout(3000);
   await shot(page, "event-map");
 }
 

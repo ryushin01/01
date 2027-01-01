@@ -58,9 +58,6 @@ export async function CategoryPage({ params, searchParams }: Props) {
   return (
     <Stack maxW="7xl" mx="auto" px={{ base: "4", md: "8" }} py="10" gap="6">
       <Box>
-        <Text fontSize="xs" letterSpacing="0.2em" color="accent.fg" textTransform="uppercase">
-          {tc(`${category}.planet`)}
-        </Text>
         {/* 화면 전환: 메인의 카테고리 카드 제목에서 이어지는 자리(같은 전환 이름) */}
         <ViewTransition
           name={categoryTitleTransitionName(category)}

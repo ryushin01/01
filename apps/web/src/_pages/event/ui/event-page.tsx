@@ -1,20 +1,15 @@
 /**
- * 이벤트 화면(`/event`): 행성 지도(3D 연출) + 3D 없이도 쓸 수 있는 행성 목록.
+ * 이벤트 화면(`/event`): 불꽃 무대(스크롤 연출) + 연출 없이도 쓸 수 있는 할인 목록.
  */
 import { Box, Heading, Link, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import type { Metadata } from "next";
 import NextLink from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ViewTransition } from "react";
-import {
-  CATEGORIES,
-  categorySummary,
-  dealTitleTransitionName,
-  productsIn,
-} from "@/entities/product";
-import { readModelFiles } from "@/shared/lib/three/index.server";
+import * as z from "zod/mini";
+import { CATEGORIES, categorySummary, dealTitleTransitionName } from "@/entities/product";
 import { pageMetadata } from "@/shared/seo";
-import { EventPlanets } from "./event-planets";
+import { FireStage } from "./fire-stage";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("common.nav");
@@ -32,38 +27,50 @@ export async function generateMetadata(): Promise<Metadata> {
 export async function EventPage() {
   const t = await getTranslations("event");
   const tc = await getTranslations("categories");
-  // 행성(카테고리)마다 할인 요약과, 카드에 보일 대표 상품(할인율이 가장 큰 것)을 서버에서 계산해 넘긴다.
-  const planets = CATEGORIES.map((category) => {
-    const summary = categorySummary(category);
-    // sort는 원본을 바꾸므로 복사본(`[...배열]`)을 정렬한다. `[0]`은 없을 수도 있어 아래에서 `?.`로 다룬다.
-    const cover = [...productsIn(category)].sort((a, b) => b.discountRate - a.discountRate)[0];
-    return {
-      category,
-      dealCount: summary.dealCount,
-      maxDiscount: summary.maxDiscount,
-      coverSlug: cover?.slug ?? "",
-    };
+  const deals = CATEGORIES.map((category) => {
+    const { dealCount, maxDiscount } = categorySummary(category);
+    return { category, dealCount, maxDiscount, name: tc(`${category}.name`) };
   });
+  // 줄 단위로 나타나는 글은 배열로 적어 두었다.
+  const story = z.array(z.string()).parse(t.raw("story"));
+  const offer = z.array(z.string()).parse(t.raw("offer"));
   return (
     <>
-      {/* public/3d의 event-*.glb(.gltf)가 있으면 그 행성 자리에 모델을 그린다(docs/3D_MODELS.md). */}
-      <EventPlanets planets={planets} models={readModelFiles()} />
-      {/* 3D 없이도 쓸 수 있는 행성 목록. 3D 지도는 장식이므로 같은 기능(카테고리 할인으로 가기)을 평범한 링크 목록으로도 늘 둔다. */}
+      <FireStage
+        title={t("title")}
+        lead={t("subtitle")}
+        arcTop={t("arcTop")}
+        arcBottom={t("arcBottom")}
+        hint={t("scrollHint")}
+        storyEyebrow={t("storyEyebrow")}
+        story={story}
+        deals={deals.map(({ category, dealCount, maxDiscount, name }) => ({
+          category,
+          name,
+          lines: offer.map((line) => line.replace("{max}", String(maxDiscount))),
+          title: t("bannerTitle", { category: name, max: maxDiscount }),
+          count: t("dealCount", { count: dealCount }),
+        }))}
+        go={t("go")}
+        nav={t("scenes")}
+        sceneNames={[t("sceneSpark"), t("sceneStory"), ...deals.map(({ name }) => name)]}
+      />
+      {/* 연출 없이도 쓸 수 있는 할인 목록. 같은 기능(카테고리 할인으로 가기)을 평범한 링크 목록으로도 늘 둔다. */}
       <Stack
         as="section"
-        aria-labelledby="planet-list"
+        aria-labelledby="deal-list"
         maxW="7xl"
         mx="auto"
         px={{ base: "4", md: "8" }}
         pt="12"
         gap="5"
       >
-        <Heading as="h2" id="planet-list" size="xl" fontWeight="600">
+        <Heading as="h2" id="deal-list" size="xl" fontWeight="600">
           {t("staticList")}
         </Heading>
         <SimpleGrid as="ul" listStyleType="none" columns={{ base: 1, sm: 2, lg: 3 }} gap="3">
-          {planets.map((planet) => (
-            <li key={planet.category}>
+          {deals.map((deal) => (
+            <li key={deal.category}>
               <Link
                 asChild
                 display="block"
@@ -73,30 +80,22 @@ export async function EventPage() {
                 p="4"
                 _hover={{ borderColor: "accent.solid", textDecoration: "none" }}
               >
-                <NextLink href={`/event/${planet.category}`}>
-                  <Text
-                    fontSize="xs"
-                    letterSpacing="0.2em"
-                    color="accent.fg"
-                    textTransform="uppercase"
-                  >
-                    {tc(`${planet.category}.planet`)}
-                  </Text>
+                <NextLink href={`/event/${deal.category}`}>
                   {/* 화면 전환: 이 제목이 할인 목록 배너의 제목(h1)으로 이어진다. */}
                   <ViewTransition
-                    name={dealTitleTransitionName(planet.category)}
+                    name={dealTitleTransitionName(deal.category)}
                     share="deal-title"
                     default="none"
                   >
                     <Box fontWeight="700">
                       {t("bannerTitle", {
-                        category: tc(`${planet.category}.name`),
-                        max: planet.maxDiscount,
+                        category: deal.name,
+                        max: deal.maxDiscount,
                       })}
                     </Box>
                   </ViewTransition>
                   <Text fontSize="sm" color="fg.muted">
-                    {t("stats.items")} {planet.dealCount}
+                    {t("dealCount", { count: deal.dealCount })}
                   </Text>
                 </NextLink>
               </Link>

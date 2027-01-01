@@ -274,19 +274,21 @@ test("구매 흐름: 담기 → 데모 손님 로그인 → 시험 결제 → �
   expect(errors).toEqual([]);
 });
 
-test("이벤트: 스크롤하면 행성을 고를 수 있고, 할인 목록은 배너·목록·페이지 이동", async ({
-  page,
-}) => {
+test("이벤트: 굴리면 불꽃 장면이 넘어가고, 할인 목록은 배너·목록·페이지 이동", async ({ page }) => {
   await page.goto("/event");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("어느 행성이");
-  // 처음에는 행성 링크가 숨어 있다가 스크롤하면 나온다.
-  const planet = page.getByRole("link", { name: /실카라 행성 · 넥타이 할인/ });
-  await expect(planet).toBeHidden();
-  await page.mouse.move(600, 400);
-  for (let step = 0; step < 12; step += 1) await page.mouse.wheel(0, 150);
-  await expect(planet).toBeVisible();
-  await planet.hover();
-  await planet.click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("불꽃처럼 잠깐 타오르는 가격");
+  // 아직 오지 않은 장면의 링크는 숨어 있다.
+  const main = page.getByRole("main");
+  const tie = main.getByRole("link", { name: "넥타이 최대 40% 할인", exact: true }).first();
+  await expect(tie).toBeHidden();
+  const scenes = page.getByRole("navigation", { name: "이벤트 장면" });
+  await scenes.getByRole("button", { name: "넥타이" }).click();
+  await expect(scenes.getByRole("button", { name: "넥타이" })).toHaveAttribute(
+    "aria-current",
+    "step",
+  );
+  await expect(tie).toBeVisible();
+  await tie.click();
   await expect(page).toHaveURL(/\/event\/ties$/);
   await expect(page.getByRole("heading", { level: 1, name: /넥타이 최대 40% 할인/ })).toBeVisible();
   const pagination = page.getByRole("navigation", { name: "페이지 이동" });
@@ -302,27 +304,21 @@ test("이벤트: 스크롤하면 행성을 고를 수 있고, 할인 목록은 �
   );
 });
 
-test("이벤트 행성 지도: 행성에 올리거나 초점을 주면 정보 카드가 뜨고 Esc로 닫힌다", async ({
-  page,
+test("이벤트: 움직임 줄이기에서도 모든 장면을 보고, 목록으로도 할인에 간다", async ({
+  browser,
 }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
   await page.goto("/event");
-  const planet = page.getByRole("link", { name: /실카라 행성 · 넥타이 할인/ });
-  await page.mouse.move(600, 400);
-  for (let step = 0; step < 12; step += 1) await page.mouse.wheel(0, 150);
-  await expect(planet).toBeVisible();
-  const tip = page.getByRole("tooltip").filter({ hasText: "실카라" });
-  await expect(tip).toBeHidden();
-  await planet.hover();
-  await expect(tip).toBeVisible();
-  await expect(tip).toContainText("할인 상품");
-  await expect(planet).toHaveAttribute("aria-describedby", /planet-tip-ties/);
-  await page.keyboard.press("Escape");
-  await expect(tip).toBeHidden();
-  await page.mouse.move(20, 400);
-  await planet.focus();
-  await expect(tip).toBeVisible();
+  const scenes = page.getByRole("navigation", { name: "이벤트 장면" });
+  await scenes.getByRole("button", { name: "이야기" }).click();
+  await expect(page.getByText("한 점의 불씨가 종이에 옮겨붙듯,")).toBeVisible();
+  const list = page.getByRole("region", { name: "할인 목록" });
+  await expect(list.getByRole("link")).toHaveCount(6);
+  await list.getByRole("link", { name: /반지 최대/ }).click();
+  await expect(page).toHaveURL(/\/event\/rings$/);
+  await context.close();
 });
-
 test("상담: 실시간 서버가 없으면 브라우저 안 상담 봇이 답한다", async ({ page }) => {
   await page.goto("/consult");
   await expect(page.getByTestId("consult-status")).toContainText("브라우저 안 상담 봇");

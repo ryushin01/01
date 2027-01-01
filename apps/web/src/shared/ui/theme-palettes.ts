@@ -29,25 +29,25 @@ interface ThemePalette {
 }
 
 const EVENT: Palette = {
-  bg: "#0b0c0f",
-  "bg.panel": "#12141a",
-  "bg.muted": "#1a1c22",
-  fg: "#c9b0a5",
-  "fg.muted": "#8f7e77",
-  border: "#2c2b2e",
-  "accent.solid": "#e2aa43",
-  "accent.contrast": "#0b0c0f",
-  "accent.fg": "#e2aa43",
-  "accent.muted": "#2a2214",
-  focusRing: "#e2aa43",
+  bg: "#fdf6ea",
+  "bg.panel": "#fffcf6",
+  "bg.muted": "#f8e6d3",
+  fg: "#2b100c",
+  "fg.muted": "#6d4438",
+  border: "#ecd3bd",
+  "accent.solid": "#2b100c",
+  "accent.contrast": "#fff6ea",
+  "accent.fg": "#a5301b",
+  "accent.muted": "#fbe0c6",
+  focusRing: "#a5301b",
 };
 
 // shop은 기본이라 뺀다(Exclude).
 export const THEME_PALETTES: Record<Exclude<ThemeName, "shop">, ThemePalette> = {
-  // 이벤트(Astral Frontier): 숯빛 회흑색 바탕, 장밋빛 회갈색 글자, 금색 강조
+  // 이벤트(불꽃): 그을린 종이 바탕, 숯빛 글자, 불빛 강조
   event: {
     dark: EVENT,
-    // 이벤트의 우주는 밝은 화면에서도 어둡다.
+    // 불빛은 어두운 화면에서도 밝은 종이 위에 있다.
     light: EVENT,
   },
   // 메인 `/`(이름은 옛 인트로 때부터 intro): 순수 검정, 흰 글자, 회색 보조, 파랑 강조

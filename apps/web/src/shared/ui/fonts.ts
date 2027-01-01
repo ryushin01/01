@@ -49,11 +49,11 @@ export const wantedSans = localFont({
   preload: false,
 });
 
-// 이벤트 행성 지도의 HUD 글자: Oxanium(가변 200~800, 라틴, SIL OFL 1.1)
-export const oxanium = localFont({
-  src: "./font-files/Oxanium-latin-var.woff2",
-  weight: "200 800",
-  variable: "--font-oxanium",
+// 이벤트 영문 제목: Cinzel(가변 400~900, 라틴, SIL OFL 1.1)
+export const cinzel = localFont({
+  src: "./font-files/Cinzel-latin-var.woff2",
+  weight: "400 900",
+  variable: "--font-cinzel",
   display: "swap",
   preload: false,
 });

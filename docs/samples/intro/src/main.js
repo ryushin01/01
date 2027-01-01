@@ -1,4 +1,4 @@
-// 인트로 견본: 원 0→100% → 사막의 문 → 구름 위 서울 → 광화문 → 옥상 망원경 → 입구 → 입장. 스크롤 하나로 앞뒤로 움직인다.
+// 인트로 견본: 3·2·1과 원 0→100% → 달에 선 우주인과 지구 → 지구로 다가가 구름 아래 서울 → 광화문 → 옥상 망원경 → 입구 → 입장. 스크롤 하나로 앞뒤로 움직인다.
 
 import { bloom } from "three/addons/tsl/display/BloomNode.js";
 import {
@@ -16,14 +16,12 @@ import {
   vec4,
 } from "three/tsl";
 import * as THREE from "three/webgpu";
-import { createHero, LOOKS } from "./hero.js";
+import { createMoon, EARTH } from "./moon.js";
 import { createSeoul, SITE } from "./seoul.js";
 
 const $ = (s) => document.querySelector(s),
   q = new URLSearchParams(location.search),
   calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const variant = q.get("v") ?? "a",
-  look = LOOKS[q.get("look") ?? "lateAfternoon"];
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)),
   lin = (a, b, x) => clamp((x - a) / (b - a)),
   ss = (a, b, x) => {
@@ -35,12 +33,13 @@ await renderer.init();
 renderer.shadowMap.enabled = true;
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 const ring = $("#ring"),
-  pct = $("#pct");
+  pct = $("#pct"),
+  count = $("#count");
 let loaded = 0,
   shown = 0;
 const load = (v) => (loaded = Math.max(loaded, v));
 load(0.15);
-const hero = createHero(renderer, look);
+const hero = await createMoon();
 load(0.45);
 
 // 후처리: 배경 안개 → 번짐 → 톤 → 색 보정 → 필름 알갱이(원본과 같은 차례와 식)
@@ -101,7 +100,26 @@ function chain(scene, camera, P, fogOn) {
   rp.outputNode = vec4(mix(r.add(n).mul(fade), vec3(whiteTint), white), 1);
   return rp;
 }
-const heroPipe = chain(hero.scene, hero.camera, { ...look.post, cool: 1 }, true);
+const heroPipe = chain(
+  hero.scene,
+  hero.camera,
+  {
+    tone: 4,
+    bloom: 0.22,
+    radius: 0.55,
+    threshold: 0.9,
+    grade: {
+      contrast: 1.08,
+      temperature: 0.05,
+      tint: 0,
+      highlights: 0.12,
+      shadows: 0,
+      sr: 0.2,
+      hr: 0.8,
+    },
+  },
+  false,
+);
 load(0.6);
 const seoul = await createSeoul(renderer);
 load(0.95);
@@ -204,15 +222,66 @@ window.seek = (v) => {
   p = v;
 };
 window.P = () => p;
-const IN = 0.22,
-  MID = 0.27; // 문에 닿는 자리, 서울이 시작되는 자리
+const IN = 0.24,
+  MID = 0.27; // 지구의 구름에 닿는 자리, 서울이 시작되는 자리
+
+// 달 장면의 카메라: 우주인 뒤 낮은 곳 → 어깨 너머로 떠올라 → 지구로 → 구름 속
+const moonAt = new THREE.Vector3(),
+  eye = new THREE.Vector3(),
+  aim = new THREE.Vector3();
+const RISE = (10.4 * Math.PI) / 180;
+moonAt.set(0, 0.3 + Math.sin(RISE) * EARTH.distance, -Math.cos(RISE) * EARTH.distance);
+function shot(v, intro, seconds) {
+  const k = clamp(v / IN),
+    lift = ss(0, 0.42, k),
+    dive = ss(0.3, 1, k),
+    c = hero.camera;
+  // 지구까지 남은 거리를 로그로 줄여, 멀 때는 빠르고 닿을 때는 천천히
+  const from = EARTH.distance,
+    to = EARTH.radius * 1.035,
+    left = from * (to / from) ** dive;
+  eye.set(0, 0.3 + 2.7 * lift, 5.7 - 4.2 * lift + (1 - intro) * 0.9);
+  aim.copy(moonAt).sub(eye).normalize();
+  c.position.copy(eye).addScaledVector(aim, Math.max(0, from - left) * (dive > 0 ? 1 : 0));
+  c.up.set(0, 1, 0);
+  c.lookAt(moonAt);
+  c.fov = (innerWidth < innerHeight ? 58 : 40) + 12 * dive;
+  c.near = dive > 0.05 ? 5 : 0.05;
+  c.updateProjectionMatrix();
+  hero.globe.position.copy(moonAt);
+  // 한반도를 카메라 쪽으로: 북위 37.6°, 동경 127°
+  hero.globe.rotation.set(0, 0, 0);
+  hero.ball.rotation.set(0, 0, 0);
+  const lon = (-(127 + 90) + 34 * (1 - dive)) * (Math.PI / 180),
+    lat = (37.6 * dive + 8 * (1 - dive) + (RISE * 180) / Math.PI) * (Math.PI / 180);
+  hero.ball.rotation.order = "XYZ";
+  hero.ball.rotation.x = lat;
+  hero.ball.rotation.y = lon;
+  hero.spin.value = seconds * 0.0004;
+  hero.detail.value = ss(0.55, 0.86, dive);
+  hero.man.rotation.z = Math.sin(seconds * 0.7) * 0.004;
+  hero.man.visible = hero.moon.visible = dive < 0.5;
+}
 function frame(t) {
   const dt = Math.min(0.05, (t - now) / 1000);
   now = t;
-  shown += (loaded - shown) * (1 - Math.exp(-dt * 3));
-  if (loaded >= 1 && shown > 0.995) shown = 1;
+  // 실제로 받은 만큼만 차되, 한 박자가 1초보다 빠르지 않게
+  shown = Math.min(1, loaded, shown + dt / 3);
   ring.style.strokeDashoffset = 1 - shown;
   pct.textContent = `${Math.round(shown * 100)}%`;
+  // 3 · 2 · 1. 마지막 1은 막대로 바뀌어 우주인이 설 자리가 됨
+  const beat = shown < 0.34 ? 3 : shown < 0.67 ? 2 : 1;
+  if (count.dataset.n !== String(beat)) {
+    count.dataset.n = beat;
+    count.textContent = beat === 1 ? "" : beat;
+    count.animate(
+      [
+        { opacity: 0, transform: "scale(1.16)", filter: "blur(6px)" },
+        { opacity: 1, transform: "none", filter: "blur(0)" },
+      ],
+      { duration: calm ? 0 : 420, easing: "cubic-bezier(.2,.8,.2,1)" },
+    );
+  }
   if (shown === 1 && !opened) {
     opened = t;
     document.body.classList.add("open");
@@ -221,40 +290,24 @@ function frame(t) {
     max = document.documentElement.scrollHeight - innerHeight,
     goal = clamp(scrollY / max);
   if (force === null) p += (goal - p) * (calm ? 1 : 1 - Math.exp(-dt * 7));
-  document.body.dataset.part = p < IN ? "door" : p < 0.6 ? "sky" : p < 0.8 ? "roof" : "gate";
+  document.body.dataset.part = p < IN ? "moon" : p < 0.6 ? "sky" : p < 0.8 ? "roof" : "gate";
   const el = document.documentElement.style;
-  el.setProperty("--hero", force !== null || since > 0 ? 1 - ss(0, IN * 0.4, p) : 0);
+  el.setProperty("--hero", force !== null || since > 0 ? 1 - ss(0, IN * 0.14, p) : 0);
   el.setProperty("--sky", ss(MID + 0.02, MID + 0.07, p) * (1 - ss(0.43, 0.5, p)));
   el.setProperty("--enter", ss(0.9, 0.93, p) * (1 - ss(0.95, 0.975, p)));
   el.setProperty("--p", p);
   el.setProperty("--shop", ss(0.985, 1, p));
   fade.value = force !== null ? 1 : ss(0, 1.6, since);
   if (p < MID) {
-    const c = hero.camera,
-      k = clamp(p / IN),
-      intro = force !== null ? 1 : ease(clamp(since / 4));
-    const y0 = -0.6 * intro;
-    if (variant === "a") {
-      c.position.set(0, y0 + 0.1 * k, -20 - 7.05 * k * k * (1.5 - 0.5 * k));
-      c.rotation.set(0, 0, 0);
-      c.fov = 68 - 18 * k;
-      white.value = ss(0.62, 1, k);
-    } else {
-      const m = clamp(k);
-      c.position.set(0, y0 + (1.266 - y0) * m, -20 - 7 * m);
-      c.rotation.set(-1.312 * m, 0, 0);
-      c.fov = 68 - 18 * m;
-      white.value = ss(0.72, 1, k);
-    }
-    if (innerWidth < innerHeight) c.fov = Math.min(84, c.fov * 1.12);
-    c.updateProjectionMatrix();
-    whiteTint.value.set("#fffaf0");
-    renderer.toneMappingExposure = look.post.exposure;
+    shot(p, force !== null ? 1 : ease(clamp(since / 4)), t / 1000);
+    white.value = ss(MID - 0.05, MID - 0.004, p);
+    whiteTint.value.set("#f6f2ea");
+    renderer.toneMappingExposure = 1;
     heroPipe.render();
   } else {
     fly(p);
     white.value = Math.max(1 - ss(MID, MID + 0.045, p), ss(0.965, 0.998, p));
-    whiteTint.value.set(p > 0.6 ? "#faf6ec" : "#fffaf0");
+    whiteTint.value.set(p > 0.6 ? "#faf6ec" : "#f6f2ea");
     renderer.toneMappingExposure = 0.82;
     const c = seoul.camera.position,
       tt = t / 1000;

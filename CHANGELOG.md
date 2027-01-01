@@ -2,6 +2,16 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.18.5 - 2027-01-01
+
+### 변경
+
+- 의존성 묶음 갱신(Dependabot #93·#94를 ryushin01 커밋으로 다시 만듦): MQTT.js 5.18.1, `@hookform/resolvers` 7.0.29, Better Auth 1.7.32, next-intl 4.17.5, Biome 2.6.12, Stylelint 18.3.0
+
+### 수정
+
+- 보안: 실시간 상담 서버의 MQTT 브로커 Aedes를 1.3.0에서 2.2.1로 올림(주 버전). Dependabot이 제안한 2.1.0은 패킷 하나로 브로커가 멈추는 취약점(GHSA-mq65-c8w6-xmq8)이 있어 쓰지 않음. 코드 변경은 없음
+
 ## 1.18.4 - 2026-12-25
 
 ### 변경

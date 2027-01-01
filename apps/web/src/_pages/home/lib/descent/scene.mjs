@@ -19,6 +19,7 @@ import {
   vec4,
 } from "three/tsl";
 import * as THREE from "three/webgpu";
+import { breathe } from "./breathe.mjs";
 import { createCity } from "./city.mjs";
 import { createMoon, EARTH } from "./moon.mjs";
 
@@ -256,8 +257,11 @@ export async function createDescent({ canvas, region, onLoad }) {
   size();
   // 두 장면을 미리 한 번씩 그려 셰이더를 만들어 둠. 내려가는 도중에 멈칫하지 않게 함
   fly(0.7);
+  await renderer.compileAsync(city.scene, city.camera);
   cityPipe.render();
+  await breathe();
   shot(0, 0, 0);
+  await renderer.compileAsync(hero.scene, hero.camera);
   heroPipe.render();
   await new Promise((done) => requestAnimationFrame(done));
   onLoad(1);

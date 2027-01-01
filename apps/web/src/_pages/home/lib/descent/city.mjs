@@ -23,6 +23,7 @@ import {
   vec4,
 } from "three/tsl";
 import * as THREE from "three/webgpu";
+import { breathe, due } from "./breathe.mjs";
 import { noiseTexture } from "./noise.mjs";
 
 const S = 7000;
@@ -144,7 +145,7 @@ export async function createCity(renderer, region) {
   const tp = tg.attributes.position;
   for (let i = 0; i < tp.count; i++) tp.setY(i, H[i]);
   tg.computeVertexNormals();
-  const nz = noiseTexture(512, 8, 6, 21);
+  const nz = await noiseTexture(512, 8, 6, 21);
   const tm = withHaze(new THREE.MeshStandardNodeMaterial({ roughness: 1 }));
   const green = smoothstep(
       62,
@@ -204,6 +205,7 @@ export async function createCity(renderer, region) {
     U.push(...ua, ...ub, ...uc);
   };
   for (let i = 0; i < nb; i++) {
+    if (due()) await breathe();
     const n = d.getUint8(o),
       trad = d.getUint8(o + 1),
       h = d.getUint16(o + 2, true) / 20,
@@ -409,6 +411,7 @@ export async function createCity(renderer, region) {
   city.castShadow = city.receiveShadow = true;
   scene.add(city);
 
+  await breathe();
   // 옥상 설비: 승강기 탑은 벽과 같은 색, 냉방기는 밝은 회색
   {
     const im = new THREE.InstancedMesh(
@@ -433,12 +436,14 @@ export async function createCity(renderer, region) {
     scene.add(im);
   }
 
+  await breathe();
   // 길과 물
   const rp = [],
     wp = [],
     lane = [],
     cars = [];
   for (let i = 0; i < nl; i++) {
+    if (due()) await breathe();
     const n = d.getUint8(o),
       b = d.getUint8(o + 1);
     o += 2;
@@ -546,6 +551,7 @@ export async function createCity(renderer, region) {
     );
     asphalt.colorNode = mix(asphalt.colorNode, vec3(0.3, 0.285, 0.27).mul(worn), walk);
   }
+  await breathe();
   // 자동차: 차체와 유리
   {
     const shell = new THREE.BoxGeometry(1.8, 0.75, 4.4).translate(0, 0.65, 0),
@@ -590,6 +596,7 @@ export async function createCity(renderer, region) {
   const gp = [],
     lp = [];
   for (let i = 0; i < na; i++) {
+    if (due()) await breathe();
     const n = d.getUint8(o),
       k = d.getUint8(o + 1);
     o += 2;
@@ -663,6 +670,7 @@ export async function createCity(renderer, region) {
     scene.add(im);
   }
 
+  await breathe();
   // 매장 건물(모델은 파일로 갈아 끼울 수 있다). 옥상 가운데 설비는 지우고 망원경을 세운다
   const store = new THREE.Group();
   store.position.set(SITE.x, base + 0.3, SITE.z);
@@ -748,6 +756,7 @@ export async function createCity(renderer, region) {
     }
   });
 
+  await breathe();
   // 매장 앞 광장: 밝은 돌바닥과 가로수
   {
     const pv = withHaze(new THREE.MeshStandardNodeMaterial({ roughness: 0.75 })),
@@ -796,7 +805,8 @@ export async function createCity(renderer, region) {
       e = new THREE.Euler(),
       size = new THREE.Vector3(),
       hue = new THREE.Color();
-    spots.forEach(([x, z], i) => {
+    for (const [i, [x, z]] of spots.entries()) {
+      if (due()) await breathe();
       const tall = 0.85 + rand(i * 9) * 0.35;
       // 줄기 하나와 가지 다섯
       for (let k = 0; k < 6; k++) {
@@ -837,12 +847,13 @@ export async function createCity(renderer, region) {
             .offsetHSL((rand(q + 2) - 0.5) * 0.05, 0, (rand(q + 3) - 0.5) * 0.14),
         );
       }
-    });
+    }
     for (const m of [im, tr]) {
       m.castShadow = m.receiveShadow = true;
       scene.add(m);
     }
   }
+  await breathe();
   // 1층 입구: 유리문·간판·실내는 새로 만든다. 방향은 세종대로 쪽(서쪽)
   const gate = new THREE.Group();
   gate.position.set(SITE.x - 41.5, base + 1.12, SITE.z);
@@ -966,8 +977,9 @@ export async function createCity(renderer, region) {
     gate.add(l);
   }
 
+  await breathe();
   // 구름
-  const cloudTex = [0, 1, 2, 3].map((s) => puff(256, s)),
+  const cloudTex = await Promise.all([0, 1, 2, 3].map((s) => puff(256, s))),
     clouds = [];
   const group = new THREE.Group();
   scene.add(group);
@@ -1033,12 +1045,12 @@ export async function createCity(renderer, region) {
   };
 }
 
-function puff(n, s) {
+async function puff(n, s) {
   const c = document.createElement("canvas");
   c.width = c.height = n;
   const g = c.getContext("2d"),
     id = g.createImageData(n, n);
-  const t = noiseTexture(n, 4, 6, 40 + s).image.data;
+  const t = (await noiseTexture(n, 4, 6, 40 + s)).image.data;
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
       const i = (y * n + x) * 4,

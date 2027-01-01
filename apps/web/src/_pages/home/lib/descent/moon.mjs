@@ -25,6 +25,7 @@ import {
   vec3,
 } from "three/tsl";
 import * as THREE from "three/webgpu";
+import { breathe, due } from "./breathe.mjs";
 import { noiseTexture } from "./noise.mjs";
 import { createPack } from "./pack.mjs";
 
@@ -137,6 +138,7 @@ export async function createMoon() {
   const position = [];
   const index = [];
   for (let i = 0; i <= RINGS; i++) {
+    if (due()) await breathe();
     const r = 0.12 * (7600 / 0.12) ** (i / RINGS);
     for (let j = 0; j <= SPOKES; j++) {
       const a = (j / SPOKES) * Math.PI * 2;
@@ -153,8 +155,8 @@ export async function createMoon() {
   land.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
   land.setIndex(index);
   land.computeVertexNormals();
-  const fine = noiseTexture(1024, 24, 6, 3);
-  const broad = noiseTexture(512, 6, 5, 9);
+  const fine = await noiseTexture(1024, 24, 6, 3);
+  const broad = await noiseTexture(512, 6, 5, 9);
   const g = positionWorld.xz;
   const close = cameraPosition.distance(positionWorld).smoothstep(6, 90).oneMinus();
   const dust = new THREE.MeshStandardNodeMaterial({ roughness: 1, metalness: 0 });
@@ -181,6 +183,7 @@ export async function createMoon() {
   moon.frustumCulled = false;
   scene.add(moon);
 
+  await breathe();
   // 바위: 모난 돌 몇 가지를 크기와 방향만 바꿔 흩뿌림
   const rock = new THREE.IcosahedronGeometry(1, 2);
   const rp = rock.attributes.position;
@@ -249,6 +252,7 @@ export async function createMoon() {
     scene.add(mesh);
   }
 
+  await breathe();
   // ── 우주인: 보통의 흰 우주복. NASA EMU에서 제트 배낭을 떼고 표시와 장식 없이 모두 흰색
   const [points, corners] = new Uint32Array(suitData, 0, 2);
   const suit = new THREE.BufferGeometry();
@@ -271,6 +275,7 @@ export async function createMoon() {
   suit.setIndex(take(Uint16Array, corners, 1));
   const cloth = new THREE.MeshPhysicalNodeMaterial({ metalness: 0 });
   const tint = attribute("tint", "vec4");
+  await breathe();
   // 태극기: 왼쪽 어깨. 옷의 자리를 재어 그 위에 그려 넣음
   const flag = await load.loadAsync("/intro/taegukgi.svg");
   flag.colorSpace = THREE.SRGBColorSpace;
@@ -323,6 +328,7 @@ export async function createMoon() {
   man.add(createPack(fine, broad, { x: 0.05, back: torso.max.z, chest: torso.min.z }));
   scene.add(man);
 
+  await breathe();
   // ── 빛: 공기가 없어 해는 세고 그늘은 검다. 땅이 되비친 빛과 지구빛만 조금
   const sun = new THREE.DirectionalLight("#fffdf9", 4.4);
   sun.position.copy(SUN).multiplyScalar(60);
@@ -340,6 +346,7 @@ export async function createMoon() {
   sun.shadow.normalBias = 0.02;
   scene.add(sun, new THREE.HemisphereLight("#5d6c88", "#8b8883", 0.95));
 
+  await breathe();
   // ── 지구: 낮과 밤, 구름과 그림자, 바다의 반짝임, 얇은 공기
   const globe = new THREE.Group();
   const spin = uniform(0);

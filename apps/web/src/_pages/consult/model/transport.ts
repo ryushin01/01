@@ -3,7 +3,7 @@
  * 화면은 어느 방식인지 몰라도 connect·send·close만 부르면 된다(전략 패턴).
  * socket.io-client와 mqtt 라이브러리는 그 방식을 고른 뒤에만 `import()`로 받아, 쓰지 않는 손님의 번들을 키우지 않는다.
  */
-import { PRODUCTS } from "@01/catalog";
+import { PRODUCTS, type Product } from "@01/catalog";
 import {
   type ChatMessage,
   type ClientMessage,
@@ -64,9 +64,10 @@ export function demoConversation(
   sessionId: string,
   locale: ConsultLocale,
   question: string,
+  catalog: readonly Product[] = PRODUCTS,
 ): ChatMessage[] {
   const request: ClientMessage = { sessionId, text: question, locale };
-  const reply = replyTo(question, locale, PRODUCTS);
+  const reply = replyTo(question, locale, catalog);
   const createdAt = new Date().toISOString();
   return [
     { ...makeMessage(request, "user", question), id: "demo-question", createdAt },
@@ -85,7 +86,12 @@ export function demoConversation(
  * 브라우저 안 상담 봇: 서버 없이(오프라인에서도) 같은 응답 규칙으로 답한다.
  * 손님 말 → "입력 중" → 잠깐 뒤(delayMs) 봇의 답 순서로, 실제 서버와 같은 경험을 준다.
  */
-export function createLocalTransport(handlers: TransportHandlers, delayMs = 500): ConsultTransport {
+// catalog: 답하는 순간의 상품 목록을 주는 함수(대화 중에 관리자가 가격을 고쳐도 새 값으로 답한다)
+export function createLocalTransport(
+  handlers: TransportHandlers,
+  delayMs = 500,
+  catalog: () => readonly Product[] = () => PRODUCTS,
+): ConsultTransport {
   // 걸어 둔 타이머를 모아 둔다. 화면을 떠날 때(close) 모두 취소해 사라진 화면에 답을 넣지 않게 한다.
   const timers = new Set<ReturnType<typeof setTimeout>>();
   return {
@@ -97,7 +103,7 @@ export function createLocalTransport(handlers: TransportHandlers, delayMs = 500)
       handlers.onTyping(true);
       const timer = setTimeout(() => {
         timers.delete(timer);
-        const reply = replyTo(request.text, request.locale, PRODUCTS);
+        const reply = replyTo(request.text, request.locale, catalog());
         handlers.onTyping(false);
         handlers.onMessage(
           makeMessage(request, "bot", reply.text, {

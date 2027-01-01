@@ -12,7 +12,7 @@ import { useState, useTransition } from "react";
 import { type FieldPath, useForm } from "react-hook-form";
 import { cartActions, useCart } from "@/entities/cart";
 import { earnedPoints, maxUsablePoints, PAYMENT_METHODS } from "@/entities/order";
-import { formatKrw } from "@/entities/product";
+import { formatKrw, useCatalog } from "@/entities/product";
 import { placeOrder } from "../api/place-order";
 import { orderAmounts } from "../model/coupon";
 import { type CheckoutForm as CheckoutValues, checkoutFormSchema } from "../model/schema";
@@ -68,7 +68,8 @@ export function CheckoutForm({
   const [couponCode, setCouponCode] = useState("");
   const [couponError, setCouponError] = useState<"unknown" | "minimum" | null>(null);
   // 적용한 쿠폰까지 반영한 금액. 쿠폰을 쓸 수 없게 됐으면(다른 탭에서 장바구니를 바꾼 경우 등) 쿠폰 없는 금액이다.
-  const { amounts: totals } = orderAmounts(lines, couponCode);
+  const catalog = useCatalog();
+  const { amounts: totals } = orderAmounts(lines, couponCode, catalog);
   // 적립금: 입력값을 쓸 수 있는 최대 금액 안으로 맞춘다(쿠폰을 바꿔 금액이 줄어도 한도를 넘지 않게 렌더마다 다시 맞춘다).
   const [pointsInput, setPointsInput] = useState(0);
   const maxPoints = maxUsablePoints(pointsBalance, totals.total);
@@ -77,7 +78,7 @@ export function CheckoutForm({
 
   // "적용" 버튼(또는 쿠폰 칸에서 Enter): 지금 장바구니로 쿠폰을 확인해 보고, 되면 적용한다.
   const applyCoupon = () => {
-    const result = orderAmounts(lines, couponInput);
+    const result = orderAmounts(lines, couponInput, catalog);
     if (result.ok) {
       setCouponCode(result.amounts.coupon?.code ?? "");
       setCouponError(null);

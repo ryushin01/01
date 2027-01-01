@@ -12,12 +12,15 @@ import {
   CATEGORIES,
   categoryTitleTransitionName,
   findProduct,
-  formatKrw,
+  ProductEditsProvider,
+  ProductName,
+  ProductPrice,
   pick,
   productImagePath,
   productsIn,
-  salePrice,
 } from "@/entities/product";
+import { productEdits } from "@/entities/product/index.server";
+import { isDemo } from "@/shared/config";
 import { siteUrl } from "@/shared/config/index.server";
 import { JsonLdScript, pageMetadata, websiteJsonLd } from "@/shared/seo";
 import { SkipLink } from "@/shared/ui";
@@ -87,6 +90,8 @@ export async function HomePage() {
   const scenarios = scenariosSchema.parse(t.raw("hero.scenarios"));
   const phases = phasesSchema.parse(t.raw("hscroll.phases"));
 
+  // 관리자가 고친 이름·정가(서버 모드). 정적 데모는 브라우저 데모 DB에서 읽으므로 빈 값을 넘긴다.
+  const edits = isDemo ? {} : await productEdits();
   // 추천 상품 셋(없는 것은 걸러 낸다)과 카테고리 카드 여섯 장(카테고리의 첫 상품 그림을 쓴다)
   const picks = PICK_SLUGS.map((slug) => findProduct(slug)).filter(
     (product) => product !== undefined,
@@ -331,70 +336,80 @@ export async function HomePage() {
                 <span className={styles.picksBadge}>{t("picks.badge2")}</span>
               </div>
             </div>
-            <div className={styles.picksGrid} data-picks-grid>
-              {picks.map((product, index) => {
-                const sale = salePrice(product);
-                const pro = index === 1;
-                const style = product.styles[0];
-                return (
-                  <div
-                    key={product.slug}
-                    className={`${styles.pick} ${pro ? styles.pickPro : ""}`}
-                    data-pick
-                  >
-                    {pro ? <span className={styles.pickBadge}>{t("picks.popular")}</span> : null}
-                    <h3>{tCat(`${product.category}.name`)}</h3>
-                    <p className={styles.pickUsecase}>{pick(product.name, locale)}</p>
-                    <div className={styles.pickBox}>
-                      <p className={styles.pickLabel}>{t("picks.price")}</p>
-                      <p className={styles.pickValue}>
-                        {formatKrw(sale, locale === "en" ? "en" : "ko")}
+            <ProductEditsProvider edits={edits}>
+              <div className={styles.picksGrid} data-picks-grid>
+                {picks.map((product, index) => {
+                  const pro = index === 1;
+                  const style = product.styles[0];
+                  return (
+                    <div
+                      key={product.slug}
+                      className={`${styles.pick} ${pro ? styles.pickPro : ""}`}
+                      data-pick
+                    >
+                      {pro ? <span className={styles.pickBadge}>{t("picks.popular")}</span> : null}
+                      <h3>{tCat(`${product.category}.name`)}</h3>
+                      <p className={styles.pickUsecase}>
+                        <ProductName product={product} />
                       </p>
-                    </div>
-                    <div className={styles.pickRow}>
-                      <div className={styles.pickCell}>
-                        <p className={styles.pickLabel}>{t("picks.original")}</p>
-                        <p className={styles.pickCellValue}>
-                          {formatKrw(product.price, locale === "en" ? "en" : "ko")}
+                      <div className={styles.pickBox}>
+                        <p className={styles.pickLabel}>{t("picks.price")}</p>
+                        <p className={styles.pickValue}>
+                          <ProductPrice product={product} kind="sale" />
                         </p>
                       </div>
-                      <div className={styles.pickCell}>
-                        <p className={styles.pickLabel}>{t("picks.discount")}</p>
-                        <p className={styles.pickCellValue}>
-                          {product.discountRate > 0 ? `${product.discountRate}%` : t("picks.none")}
-                        </p>
+                      <div className={styles.pickRow}>
+                        <div className={styles.pickCell}>
+                          <p className={styles.pickLabel}>{t("picks.original")}</p>
+                          <p className={styles.pickCellValue}>
+                            <ProductPrice product={product} kind="original" />
+                          </p>
+                        </div>
+                        <div className={styles.pickCell}>
+                          <p className={styles.pickLabel}>{t("picks.discount")}</p>
+                          <p className={styles.pickCellValue}>
+                            {product.discountRate > 0
+                              ? `${product.discountRate}%`
+                              : t("picks.none")}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                    <div className={styles.pickBox}>
-                      <p className={styles.pickLabel}>{t("picks.style")}</p>
-                      <p className={styles.pickCellValue}>{style ? tStyles(style) : "—"}</p>
-                      <p className={styles.pickNote}>{pick(product.material, locale)}</p>
-                    </div>
-                    <ul className={styles.pickSpecs}>
-                      <li>
-                        <span className={styles.specLabel}>{t("picks.category")}</span>
-                        <span className={styles.specValue}>{tCat(`${product.category}.name`)}</span>
-                      </li>
-                      <li>
-                        <span className={styles.specLabel}>{t("picks.stock")}</span>
-                        <span className={styles.specValue}>
-                          {t("picks.stockCount", { count: product.stock })}
+                      <div className={styles.pickBox}>
+                        <p className={styles.pickLabel}>{t("picks.style")}</p>
+                        <p className={styles.pickCellValue}>{style ? tStyles(style) : "—"}</p>
+                        <p className={styles.pickNote}>{pick(product.material, locale)}</p>
+                      </div>
+                      <ul className={styles.pickSpecs}>
+                        <li>
+                          <span className={styles.specLabel}>{t("picks.category")}</span>
+                          <span className={styles.specValue}>
+                            {tCat(`${product.category}.name`)}
+                          </span>
+                        </li>
+                        <li>
+                          <span className={styles.specLabel}>{t("picks.stock")}</span>
+                          <span className={styles.specValue}>
+                            {t("picks.stockCount", { count: product.stock })}
+                          </span>
+                        </li>
+                        <li>
+                          <span className={styles.specLabel}>{t("picks.shipping")}</span>
+                          <span className={styles.specValue}>{t("picks.shippingValue")}</span>
+                        </li>
+                      </ul>
+                      {/* 버튼 글자는 셋 다 "자세히 보기"라서, 스크린 리더용으로 상품 이름을 덧붙인다. */}
+                      <Link href={`/shop/products/${product.slug}`} className={styles.btn}>
+                        {t("picks.cta")}
+                        <span className={styles.srOnly}>
+                          {" · "}
+                          <ProductName product={product} />
                         </span>
-                      </li>
-                      <li>
-                        <span className={styles.specLabel}>{t("picks.shipping")}</span>
-                        <span className={styles.specValue}>{t("picks.shippingValue")}</span>
-                      </li>
-                    </ul>
-                    {/* 버튼 글자는 셋 다 "자세히 보기"라서, 스크린 리더용으로 상품 이름을 덧붙인다. */}
-                    <Link href={`/shop/products/${product.slug}`} className={styles.btn}>
-                      {t("picks.cta")}
-                      <span className={styles.srOnly}> · {pick(product.name, locale)}</span>
-                    </Link>
-                  </div>
-                );
-              })}
-            </div>
+                      </Link>
+                    </div>
+                  );
+                })}
+              </div>
+            </ProductEditsProvider>
           </section>
 
           {/* ── 상담·추천으로 가는 링크 ── */}

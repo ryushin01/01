@@ -21,7 +21,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { formatKrw, ProductCard } from "@/entities/product";
+import { formatKrw, ProductCard, useCatalog } from "@/entities/product";
 import { BUDGETS, type QuizInput, type QuizValues, quizSchema } from "../model/schema";
 
 // 선택지 하나(라디오·체크박스를 감싼 label)의 공통 스타일. 최소 높이 44px(minH 11)로 누르기 쉽게 한다.
@@ -42,6 +42,7 @@ export function StyleQuiz() {
   const t = useTranslations("recommend");
   const tc = useTranslations();
   const locale = useLocale();
+  const catalog = useCatalog();
   // 추천 결과. 아직 제출 전이면 null
   const [result, setResult] = useState<ReturnType<typeof recommend> | null>(null);
   // useForm의 타입 인자 셋: 입력 타입, 컨텍스트(안 씀), 검사를 통과한 뒤의 타입
@@ -58,13 +59,16 @@ export function StyleQuiz() {
   // 검사를 통과하면 추천을 계산해 결과에 넣는다.
   const onSubmit = handleSubmit((values) => {
     setResult(
-      recommend({
-        occasion: values.occasion,
-        styles: values.styles,
-        budget: values.budget,
-        categories: values.categories,
-        limit: 8,
-      }),
+      recommend(
+        {
+          occasion: values.occasion,
+          styles: values.styles,
+          budget: values.budget,
+          categories: values.categories,
+          limit: 8,
+        },
+        catalog,
+      ),
     );
   });
 

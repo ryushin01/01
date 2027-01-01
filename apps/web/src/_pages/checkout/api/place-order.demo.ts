@@ -3,7 +3,7 @@
  * 서버 버전과 같은 순서를 지킨다: 로그인 확인 → 입력 검사 → 상품 목록으로 금액 재계산 → 시험 결제 → 승인 뒤에만 주문 저장.
  * 주문은 이 브라우저의 데모 DB(localStorage)에만 남는다. 같은 이름·같은 결과 모양이라 주문서 화면은 차이를 모른다.
  */
-import { findProduct, salePrice } from "@01/catalog";
+import { editedCatalog, findProduct, salePrice } from "@01/catalog";
 import { earnedPoints, maxUsablePoints, pointsBalance } from "@/entities/order";
 import { demoActions, demoSessionUser, readDemoDb } from "@/shared/demo";
 import { couponUsedBy, orderAmounts } from "../model/coupon";
@@ -18,7 +18,9 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
   if (!parsed.success) return { ok: false, error: "invalid" };
   const { form, lines, coupon, points = 0 } = parsed.data;
   // 금액 재계산(쿠폰 포함). 쓸 수 없는 쿠폰이면 거절
-  const priced = orderAmounts(lines, coupon);
+  // 관리자가 고친 이름·정가(이 브라우저의 데모 DB)를 얹은 목록으로 계산한다.
+  const catalog = editedCatalog(readDemoDb().edits);
+  const priced = orderAmounts(lines, coupon, catalog);
   if (!priced.ok) return { ok: false, error: "coupon" };
   const totals = priced.amounts;
   if (totals.count === 0) return { ok: false, error: "empty" };
@@ -66,7 +68,7 @@ export async function placeOrder(input: unknown): Promise<PlaceOrderResult> {
     pointsEarned: earnedPoints(payTotal),
     createdAt: new Date().toISOString(),
     items: lines.flatMap((line, index) => {
-      const product = findProduct(line.slug);
+      const product = findProduct(line.slug, catalog);
       if (!product) return [];
       return [
         {

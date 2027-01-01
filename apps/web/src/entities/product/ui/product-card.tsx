@@ -1,8 +1,11 @@
+"use client";
+
 import { Badge, Box, Text } from "@chakra-ui/react";
 import Image from "next/image";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, ViewTransition } from "react";
+import { useEditedProduct } from "../model/edits";
 import { pick } from "../model/localize";
 import { type Product, productImagePath, productImageTransitionName } from "../model/product";
 import { PriceTag } from "./price-tag";
@@ -12,7 +15,7 @@ import { PriceTag } from "./price-tag";
  * (그림·이름·가격을 따로 링크로 만들면 Tab으로 지날 때 같은 곳으로 가는 링크를 세 번 만나게 된다.)
  */
 export function ProductCard({
-  product,
+  product: original,
   priority = false,
   morph = true,
   action,
@@ -27,6 +30,8 @@ export function ProductCard({
   action?: ReactNode;
 }) {
   const locale = useLocale();
+  // 관리자가 고친 이름·정가가 있으면 그 값으로 그린다.
+  const product = useEditedProduct(original);
   const t = useTranslations("categories");
   const name = pick(product.name, locale);
   // 상품 그림 부분. 아래에서 화면 전환으로 감쌀지 말지만 달라지므로 변수에 담아 두 번 쓰지 않게 한다.

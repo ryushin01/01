@@ -5,6 +5,7 @@
  */
 import type { ChatMessage, ConsultLocale } from "@01/consult";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useCatalog } from "@/entities/product";
 import {
   type ConsultTransport,
   createLocalTransport,
@@ -57,12 +58,15 @@ export function useConsult(
   // 지금 쓰는 전송 방식과 세션 ID. 화면을 다시 그릴 필요가 없는 값이라 ref에 둔다.
   const transport = useRef<ConsultTransport | null>(null);
   const session = useRef<string>("");
+  // 관리자가 고친 이름·정가를 얹은 상품 목록. 이펙트 안의 봇이 늘 최신 목록을 읽게 이펙트 이벤트로 감싼다.
+  const catalog = useCatalog();
+  const latestCatalog = useEffectEvent(() => catalog);
   // 브라우저 안 봇으로 답할 때 대화가 비어 있으면 데모 대화를 먼저 보여 준다(빈 화면 대신).
   // useEffectEvent로 만든 함수는 이펙트의 의존성 배열에 넣지 않아도 "부르는 순간"의 최신 locale·demoQuestion을 읽는다.
   // 덕분에 언어를 바꿔도 연결 이펙트가 다시 돌지 않는다(다시 돌면 연결을 끊고 새로 맺게 된다).
   const showDemo = useEffectEvent(() => {
     setMessages((list) =>
-      list.length ? list : demoConversation(session.current, locale, demoQuestion),
+      list.length ? list : demoConversation(session.current, locale, demoQuestion, catalog),
     );
   });
 
@@ -89,7 +93,7 @@ export function useConsult(
         ? createSocketTransport(urls.socket, handlers)
         : requested === "mqtt" && urls.mqtt
           ? createMqttTransport(urls.mqtt, session.current, handlers)
-          : createLocalTransport(handlers);
+          : createLocalTransport(handlers, undefined, latestCatalog);
     setState({ phase: "connecting", requested });
     target
       .connect()
@@ -104,7 +108,7 @@ export function useConsult(
       .catch(() => {
         target.close();
         if (cancelled) return;
-        transport.current = createLocalTransport(handlers);
+        transport.current = createLocalTransport(handlers, undefined, latestCatalog);
         setState({ phase: "fallback", requested });
         showDemo();
       });

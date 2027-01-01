@@ -29,7 +29,7 @@ export const DEMO_SESSION_KEY = "01-demo-session";
 // 브라우저에서 마운트한 뒤에 저장값(없으면 시드)을 읽는다. 새로 고쳐도 남고, reset()으로 처음 상태가 된다.
 export const demoState = proxy<{ ready: boolean; db: DemoDb; sessionUserId: string | null }>({
   ready: false,
-  db: { version: 1, users: [], orders: [], stock: {} },
+  db: { version: 1, users: [], orders: [], stock: {}, edits: {} },
   sessionUserId: null,
 });
 
@@ -141,6 +141,11 @@ export const demoActions = {
   setStock(slug: string, stock: number): void {
     startDemoSync();
     demoState.db.stock[slug] = stock;
+  },
+  // 관리자가 상품 이름·정가를 고친다. 이미 들어온 주문은 그때의 이름·금액을 따로 적어 두므로 바뀌지 않는다.
+  setProduct(slug: string, name: string, price: number): void {
+    startDemoSync();
+    demoState.db.edits[slug] = { name, price };
   },
   setOrderStatus(orderId: string, status: string): boolean {
     startDemoSync();

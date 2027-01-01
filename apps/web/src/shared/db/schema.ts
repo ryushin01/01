@@ -143,3 +143,14 @@ export const productStock = pgTable("product_stock", {
   stock: integer("stock").notNull(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
+
+/**
+ * 관리자가 고친 상품 이름(한국어)과 정가(원). 고친 상품만 줄이 있고, 없으면 코드의 상품 목록 값을 쓴다.
+ * 끝난 주문은 order_items에 그때의 이름·가격을 적어 두므로 이 표를 바꿔도 그대로다.
+ */
+export const productOverrides = pgTable("product_overrides", {
+  slug: text("slug").primaryKey(),
+  name: text("name").notNull(),
+  price: integer("price").notNull(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});

@@ -2,6 +2,7 @@
  * 쿠폰: 목록과 할인 계산. 화면(미리 보기)·서버 액션·데모 액션이 같은 함수로 계산해 금액이 늘 같다.
  * 쿠폰 할인은 상품 할인가 합계(배송비 제외)에 걸고, 배송비(5만 원 이상 무료)는 쿠폰 전 금액으로 정한다.
  */
+import { PRODUCTS, type Product } from "@01/catalog";
 import { type CartLine, type CartTotals, cartTotals } from "@/entities/cart";
 
 export interface Coupon {
@@ -56,10 +57,11 @@ export interface OrderAmounts extends CartTotals {
 export function orderAmounts(
   lines: readonly CartLine[],
   couponCode = "",
+  catalog: readonly Product[] = PRODUCTS,
 ):
   | { ok: true; amounts: OrderAmounts }
   | { ok: false; reason: "unknown" | "minimum"; amounts: OrderAmounts } {
-  const totals = cartTotals(lines);
+  const totals = cartTotals(lines, catalog);
   // 쿠폰이 없거나 장바구니가 비었으면 쿠폰을 따지지 않는다(빈 장바구니는 부르는 쪽이 따로 거절한다).
   if (!couponCode.trim() || totals.count === 0) {
     return { ok: true, amounts: { ...totals, coupon: null } };

@@ -12,12 +12,13 @@ import {
   type OrderStatus,
   revenueByCategory,
 } from "@/entities/order";
-import { formatKrw, PRODUCTS, pick, stockOf } from "@/entities/product";
+import { formatKrw, pick, stockOf, useCatalog } from "@/entities/product";
 import type { Period } from "../model/period";
 import { AdminCharts } from "./admin-charts";
 import { ADMIN_PATHS } from "./admin-shell";
 import { CsvDownload } from "./csv-download";
 import { PeriodNav } from "./period-nav";
+import { ProductEditor } from "./product-editor";
 import { StatusSelect } from "./status-select";
 import { StockEditor } from "./stock-editor";
 
@@ -199,6 +200,8 @@ export function ProductsView({
   const t = useTranslations("admin.products");
   const tc = useTranslations("categories");
   const locale = useLocale();
+  // 관리자가 고친 이름·정가를 얹은 목록(고친 적 없으면 코드의 값)
+  const catalog = useCatalog();
   // 상품 slug → 팔린 수량. 품목을 한 번 훑으며 더해 둔다.
   const sold = new Map<string, number>();
   for (const item of data.allItems)
@@ -217,7 +220,7 @@ export function ProductsView({
           </Table.Row>
         </Table.Header>
         <Table.Body>
-          {PRODUCTS.map((product) => (
+          {catalog.map((product) => (
             <Table.Row key={product.slug}>
               <Table.Cell>
                 <NextLink
@@ -226,6 +229,8 @@ export function ProductsView({
                 >
                   {pick(product.name, locale)}
                 </NextLink>
+                {/* 이름·정가 고치기. 저장하면 상품 목록과 상세에 바로 보인다. */}
+                <ProductEditor slug={product.slug} name={product.name.ko} price={product.price} />
               </Table.Cell>
               <Table.Cell>{tc(`${product.category}.name`)}</Table.Cell>
               <Table.Cell textAlign="end">{formatKrw(product.price, locale)}</Table.Cell>

@@ -2,7 +2,7 @@
  * 장바구니의 순수 계산(저장소·React와 무관). 테스트하기 쉽고 서버의 결제 계산도 같은 함수를 쓴다.
  * 장바구니에는 "어떤 상품을 몇 개"만 담고 가격은 담지 않는다. 가격은 늘 상품 목록에서 다시 읽는다.
  */
-import { findProduct, salePrice } from "@01/catalog";
+import { findProduct, PRODUCTS, type Product, salePrice } from "@01/catalog";
 import * as z from "zod/mini";
 
 // 한 상품을 담을 수 있는 최대 수량, 무료 배송 기준 금액(원), 배송비(원)
@@ -71,12 +71,15 @@ export interface CartTotals {
 /**
  * 장바구니 금액을 계산한다. 금액은 늘 상품 목록에서 다시 계산한다(브라우저가 보낸 금액은 믿지 않는다).
  */
-export function cartTotals(lines: readonly CartLine[]): CartTotals {
+export function cartTotals(
+  lines: readonly CartLine[],
+  catalog: readonly Product[] = PRODUCTS,
+): CartTotals {
   let subtotal = 0;
   let discounted = 0;
   let count = 0;
   for (const line of lines) {
-    const product = findProduct(line.slug);
+    const product = findProduct(line.slug, catalog);
     // 목록에 없는 상품은 건너뛴다.
     if (!product) continue;
     subtotal += product.price * line.quantity;

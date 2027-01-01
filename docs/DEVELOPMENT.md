@@ -35,7 +35,7 @@ packages/
 `apps/web/src`는 Feature-Sliced Design입니다. 층 순서는 `_app → _pages → widgets → features → entities → shared`이고 Steiger(`bun run lint:fsd`)가 검사합니다.
 
 - `app/`: Next.js 라우트. `_pages`를 다시 내보내기만 합니다. `(site)` 묶음은 머리글·바닥글·데모 안내가 있는 쇼핑몰 틀, `/`(인트로)만 전체 화면입니다.
-- `_pages/`: 화면마다 한 슬라이스. 한 화면에서만 쓰는 UI·Server Action·모델은 그 슬라이스에 둡니다(예: 결제 `_pages/checkout`, 상담 `_pages/consult`, 행성 지도 `_pages/shop`).
+- `_pages/`: 화면마다 한 슬라이스. 한 화면에서만 쓰는 UI·Server Action·모델은 그 슬라이스에 둡니다(예: 결제 `_pages/checkout`, 상담 `_pages/consult`, 사진 벽 `_pages/shop`).
 - `widgets/`: 머리글(`site-header`)·바닥글(`site-footer`)·데모 안내(`demo-banner`)·상품 격자(`product-grid`). 여러 화면 공용
 - `features/`: `sign-in`(로그인·가입·데모 입장·로그아웃), `preferences`(언어·테마), `wishlist`(찜)
 - `entities/`: `product`(카드·가격), `cart`(Valtio 장바구니 스토어, 브라우저 저장), `order`(상태·집계·조회)
@@ -91,7 +91,12 @@ packages/
   - 구성: 큰 제목, 끌고 크기를 바꾸는 상담 창(`hero-chat.tsx`, 자동 대화), 마우스를 따라 켜지는 격자 조각(`grid-hover.tsx`), 부드러운 스크롤(Lenis), 카테고리 카드 6장, 추천 상품 3점, 바닥 메뉴
   - 쇼핑몰·이벤트·상담·추천·관리로 가는 진입이 메뉴·히어로·카드·바닥 메뉴에 있습니다.
   - 장식 SVG 5장(`public/images/elements`)과 글꼴(Chakra Petch·구름 산스)은 저장소 안에 있고, 스타일은 CSS 모듈(Stylelint 검사)입니다.
-- 쇼핑몰(`_pages/shop`): 행성 01(절차적 셰이더)과 궤도선의 첫 화면, 잡음·크레이터·협곡으로 만든 지형 지도. 끌기·휠·방향키·+/−로 움직이고, 착륙 지점 표식은 실제 `<button>`입니다.
+- 쇼핑몰(`_pages/shop`): 상품 사진 384장이 깔린 사진 벽과 반원 다이얼입니다.
+  - 차례와 자리는 `model/wall.ts`(순수 계산), 그리기와 손 움직임은 `lib/wall-engine.ts`(2D 캔버스), 글자와 단추는 `ui/photo-wall.tsx`, 크게 보기는 `ui/photo-view.tsx`(네이티브 `<dialog>`)입니다.
+  - 굴리면 크기, 끌면 이동, 다이얼을 돌리면 옆으로, 기준(가격·카테고리·색·스타일)을 바꾸면 보던 사진을 가운데 둔 채 다시 늘어섭니다. 주소의 `#tone`, `#<상품>-<번호>`로 그 기준과 사진이 열립니다.
+  - 키보드: 가운데의 "크게 보기" 버튼에서 화살표·Enter·+·−·E. 사진 벽 아래에 카테고리 목록이 늘 있습니다.
+  - 사진은 `bun run --filter @01/web wall:render`로 만듭니다(각도 8가지, 배경지는 상품의 대표 색 계열). 상품을 더하거나 `render` 값을 바꾸면 다시 돌립니다. 칸 수(32×12)는 상품 48개 × 8장과 같아야 하고 `wall.test.ts`가 확인합니다.
+- 머리글 높이와 데모 띠 높이는 `--header-height`·`--demo-height`(`shared/ui/theme.ts`)에 있고, 사진 벽이 그 값으로 첫 화면을 딱 채웁니다.
 - 이벤트(`_pages/event`): 220vh 구간을 스크롤하는 동안 카메라가 물러나며 행성 지도가 열립니다(진행도 65% 이후에만 행성을 고를 수 있음). 행성 단추는 실제 링크이고 Tab으로 고를 수 있습니다. 아래에 3D 없이 쓰는 행성 목록이 늘 있습니다.
 - WebGL이 없으면 쇼핑몰·이벤트 화면은 정적인 화면과 목록을 보여 줍니다.
 
@@ -110,7 +115,7 @@ React 19.3을 쓰며, 이펙트는 아래 방식으로 씁니다(까닭은 [ADR-
 
 - 렌더 중에 ref 값을 바꾸지 않습니다(`ref.current = …`는 이펙트나 이벤트 핸들러 안에서만).
 - Effect Event는 이펙트 안에서만 부릅니다. 클릭 핸들러에는 평범한 함수를 씁니다.
-- `<ViewTransition>`의 `name`은 한 화면에서 겹치면 안 됩니다. 같은 상품 카드가 두 번 나올 수 있는 화면은 한쪽에 `morph={false}`를 줍니다(쇼핑몰 지도의 구역 패널).
+- `<ViewTransition>`의 `name`은 한 화면에서 겹치면 안 됩니다. 같은 상품 카드가 두 번 나올 수 있는 화면은 한쪽에 `morph={false}`를 줍니다.
 - three.js 화면을 새로 만들면 `shared/lib/three`의 `fitToCanvas`(크기 맞추기)·`toCanvasPoint`(3D → 화면 좌표)·`disposeStage`(떠날 때 GPU 자원 해제)를 씁니다.
 - 행성 자리는 `apps/web/public/3d/<자리>.glb|.gltf`를 넣으면 glTF 모델로 바뀝니다. 서버 컴포넌트가 `readModelFiles()`(`shared/lib/three/index.server`)로 폴더를 읽어 넘기고, 클라이언트가 `attachModel`로 기본 행성 메시에 붙입니다(없거나 망가지면 기본 행성). 자리 이름·크기·압축 기준은 [3D_MODELS.md](3D_MODELS.md).
 
@@ -181,7 +186,7 @@ Chakra UI 3의 스타일 엔진(Emotion)이 서버에서 만든 `<style>`이 본
 - 단위·컴포넌트: Bun test(`*.test.ts(x)`), 컴포넌트는 happy-dom + Testing Library(`shared/testing/renderWithProviders`)
 - 실시간 서버: `apps/realtime/src/server.test.ts`가 빈 포트에 서버를 띄워 Socket.IO·MQTT(ws·tcp) 응답과 권한을 검사
 - E2E: `apps/web/e2e`, 공개 데모와 같은 정적 빌드(`out/`)를 `scripts/serve-static.ts`가 Pages처럼(`_headers`·`_redirects`·404) 띄워 검사. `chromium`(흐름·axe·키보드·동작 줄이기), `offline`(localhost 밖 요청 차단), `visual-desktop`·`visual-mobile`(시각 회귀, Linux만), `perf`(3D Web Vitals·프레임)
-- 시각 회귀 기준 이미지 바꾸기: Linux CI의 `E2E(visual-perf)` 잡이 실패하면 올리는 `playwright-visual-perf` 아티팩트의 `e2e/__screenshots__`를 받아 커밋합니다(또는 Playwright 공식 Docker 이미지 `mcr.microsoft.com/playwright:v<버전>-noble`에서 `--update-snapshots`). macOS에서 만든 이미지는 쓰지 않습니다.
+- 시각 회귀 기준 이미지 바꾸기: Linux CI의 `E2E(visual-perf)` 잡이 실패하면 올리는 `playwright-visual-perf` 아티팩트에서 `test-results/…/<화면>-actual.png`를 받아 `e2e/__screenshots__/<프로젝트>/<화면>.png`로 바꿔 커밋합니다(기준이 아예 없던 화면은 아티팩트의 `e2e/__screenshots__`에 있음)(또는 Playwright 공식 Docker 이미지 `mcr.microsoft.com/playwright:v<버전>-noble`에서 `--update-snapshots`). macOS에서 만든 이미지는 쓰지 않습니다.
 - CI 빌드 시간: Bun 설치 캐시·`.next/cache`·Playwright 브라우저 캐시, `concurrency`로 이전 실행 취소, 빌드 결과(정적 `out/`)를 아티팩트로 넘겨 E2E 4개 잡(시각 회귀 잡이 3D 성능도)·Lighthouse 수집 10개 잡(병렬)이 다시 씀. 토큰이 필요한 원격 캐시는 쓰지 않습니다.
 - 문서만 바뀐 경우: `main`에 push할 때는 CI를 건너뛰고(`paths-ignore`), PR에서는 `정적 검사` 잡이 설치와 서식 검사(`bun run format:check`)만 합니다. `build`·`e2e` 잡은 웹 워크스페이스가 영향받지 않을 때만 건너뜁니다. 문서라도 `apps/web/`·`packages/` 안의 파일(예: `apps/web/public/3d/README.md`)이면 웹이 바뀐 것으로 보아 두 잡이 돕니다(`scripts/check.ts affected`). 필수 검사인 집계 잡 `required`(이름 `Lint · Format · Typecheck · Test`)는 늘 돌아, 건너뛴 것이 정상인 경우까지 가려 결과를 냅니다(필수 검사가 결과를 내야 병합할 수 있음). 이 잡의 이름은 `main` 보호 규칙에 걸려 있으므로 바꾸지 않습니다.
 - 필수 검사 설계(E2E): 핵심 흐름은 `e2e/shop.spec.ts`(인트로 → 메인 → 쇼핑몰, 구매 흐름 담기 → 데모 손님 로그인 → 시험 결제 → 주문 상세, 관리자 주문 상태 변경, 손님의 관리 화면 차단)와 `e2e/offline.spec.ts`(바깥 요청 없이 모든 화면·구매·관리 흐름), `e2e/a11y.spec.ts`(axe·키보드)가 지킵니다. 로컬에서는 `bun run build` 뒤 `bun run test:e2e -- --project=chromium --project=offline`으로 돌립니다(macOS에서는 시각 회귀를 빼고 돌림).

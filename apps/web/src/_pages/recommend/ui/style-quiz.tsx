@@ -176,7 +176,7 @@ export function StyleQuiz() {
         </Fieldset.Root>
 
         <HStack>
-          <Button type="submit" size="lg" rounded="full" bg="accent.solid" color="accent.contrast">
+          <Button type="submit" size="lg" rounded="xl" bg="accent.solid" color="accent.contrast">
             {t("submit")}
           </Button>
         </HStack>

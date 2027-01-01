@@ -54,7 +54,7 @@ export function AddToCart({
         <Button
           size="lg"
           flex="1"
-          rounded="full"
+          rounded="xl"
           bg="accent.solid"
           color="accent.contrast"
           disabled={disabled}

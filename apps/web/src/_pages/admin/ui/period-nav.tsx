@@ -19,7 +19,7 @@ export function PeriodNav({ path, days }: { path: string; days: Period }) {
               alignItems="center"
               minH="10"
               px="4"
-              rounded="full"
+              rounded="xl"
               borderWidth="1px"
               borderColor={days === value ? "accent.solid" : "border"}
               color={days === value ? "accent.fg" : "fg"}

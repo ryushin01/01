@@ -39,10 +39,10 @@ test("axe: 로그인 뒤 화면(결제·주문·관리)", async ({ page }) => {
   }
 });
 
-test("axe: 밝은 화면에서도 대비가 맞다", async ({ page }) => {
+test("axe: 어두운 화면에서도 대비가 맞다", async ({ page }) => {
   await page.goto("/shop/category/ties");
-  await page.getByRole("button", { name: "밝은 화면으로" }).click();
-  await expect(page.locator("html")).toHaveClass(/light/);
+  await page.getByRole("button", { name: "어두운 화면으로" }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
   await expectNoAxeViolations(page);
 });
 
@@ -108,13 +108,14 @@ test.describe("모바일(390×844)", () => {
   // 이 묶음의 테스트는 휴대전화 크기(390×844)와 터치 환경으로 돈다.
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-  test("지도가 세로 배치에서도 접히지 않는다", async ({ page }) => {
-    // 예전에는 flex 기준 크기 0 때문에 높이가 0이라 착륙 지점 버튼이 한곳에 겹쳤다(target-size 위반).
+  test("사진 벽이 화면을 채우고 다이얼이 첫 화면 안에 있다", async ({ page }) => {
     await page.goto("/shop");
-    const map = page.locator("[role='region'][aria-describedby='planet-map-help']");
-    await expect(map).toBeVisible({ timeout: 30_000 });
-    const height = await map.evaluate((element) => element.getBoundingClientRect().height);
-    expect(height).toBeGreaterThan(300);
+    const wall = page.getByTestId("photo-wall");
+    await expect(wall).toBeVisible();
+    const box = await wall.boundingBox();
+    expect(box?.width).toBe(390);
+    // 데모 안내 띠를 빼고 화면 끝에서 딱 끝난다.
+    expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(844);
   });
 
   for (const path of [

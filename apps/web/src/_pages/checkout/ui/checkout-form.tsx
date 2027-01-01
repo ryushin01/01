@@ -446,7 +446,7 @@ export function CheckoutForm({
         // loading: 결제 중에는 버튼이 잠기고 "결제 중…" 문구가 보인다(두 번 눌러 두 번 결제되는 일을 막는다).
         loading={pending}
         loadingText={t("paying")}
-        rounded="full"
+        rounded="xl"
       >
         {t("pay", { amount: formatKrw(payTotal, locale) })}
       </Button>

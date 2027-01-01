@@ -7,7 +7,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { siteUrl } from "@/shared/config/index.server";
-import { chakraPetch, goormSans, oxanium, UiProvider } from "@/shared/ui";
+import { albertSans, chakraPetch, goormSans, oxanium, UiProvider, wantedSans } from "@/shared/ui";
 
 /**
  * <head>에 들어갈 기본 정보(제목·설명·공유 카드). 화면마다 pageMetadata로 일부를 덮어쓴다.
@@ -39,8 +39,8 @@ export async function generateRootMetadata(): Promise<Metadata> {
  * 브라우저 주소창·상태 표시줄 색과, 어두운·밝은 화면을 모두 지원한다는 표시
  */
 export const rootViewport: Viewport = {
-  themeColor: "#050508",
-  colorScheme: "dark light",
+  themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#0e0d0c" }, { color: "#faf8f3" }],
+  colorScheme: "light dark",
 };
 
 /**
@@ -55,7 +55,7 @@ export async function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${chakraPetch.variable} ${goormSans.variable} ${oxanium.variable}`}
+      className={`${albertSans.variable} ${wantedSans.variable} ${chakraPetch.variable} ${goormSans.variable} ${oxanium.variable}`}
     >
       <body>
         {/* 클라이언트 컴포넌트에서도 useTranslations를 쓸 수 있게 문구를 내려 준다. */}

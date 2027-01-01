@@ -1,14 +1,14 @@
 /**
- * 쇼핑몰 첫 화면(`/shop`): 행성 히어로 → 지형 지도 → 새로 들어온 상품.
+ * 쇼핑몰 첫 화면(`/shop`): 사진 벽 → 카테고리 목록 → 오늘의 추천.
  */
-import { recommend } from "@01/catalog";
-import { Box, Heading, SimpleGrid, Stack } from "@chakra-ui/react";
+import { CATEGORIES, recommend } from "@01/catalog";
+import { Box, Button, Flex, Heading, SimpleGrid, Stack } from "@chakra-ui/react";
 import type { Metadata } from "next";
+import NextLink from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ProductCard } from "@/entities/product";
 import { pageMetadata } from "@/shared/seo";
-import { PlanetMap } from "./planet-map";
-import { ShopHero } from "./shop-hero";
+import { PhotoWall } from "./photo-wall";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("common.nav");
@@ -24,12 +24,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export async function ShopPage() {
   const t = await getTranslations("shop");
+  const tName = await getTranslations("categories");
   // "새로 들어온 상품" 여덟 개(볼드·클래식 스타일 위주로 추천 함수가 고른다)
   const picks = recommend({ styles: ["bold", "classic"], limit: 8 });
   return (
     <>
-      <ShopHero />
-      <PlanetMap />
+      <PhotoWall />
       <Stack
         as="section"
         aria-labelledby="picks-title"
@@ -38,7 +38,26 @@ export async function ShopPage() {
         px={{ base: "4", md: "8" }}
         pt="16"
         gap="6"
+        id="shop-list"
+        tabIndex={-1}
+        scrollMarginTop="20"
       >
+        {/* 사진 벽 대신 목록으로 고르는 길 */}
+        <Box asChild>
+          <nav aria-label={t("list")}>
+            <Flex as="ul" listStyleType="none" wrap="wrap" gap="2">
+              {CATEGORIES.map((category) => (
+                <li key={category}>
+                  <Button asChild variant="outline" size="lg" rounded="lg">
+                    <NextLink href={`/shop/category/${category}`}>
+                      {tName(`${category}.name`)}
+                    </NextLink>
+                  </Button>
+                </li>
+              ))}
+            </Flex>
+          </nav>
+        </Box>
         <Heading as="h2" id="picks-title" size="2xl" fontWeight="500">
           {t("newArrivals")}
         </Heading>

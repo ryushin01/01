@@ -4,7 +4,9 @@
  * 그래야 어두운·밝은 화면이나 화면별 테마가 바뀌어도 컴포넌트 코드를 고치지 않는다.
  * 주의: createSystem의 결과는 클라이언트 참조라 서버 컴포넌트에서 이 파일을 가져오면 실패한다.
  */
+
 import { createSystem, defaultConfig, defineConfig } from "@chakra-ui/react";
+import { isDemo } from "@/shared/config";
 import { type Palette, THEME_PALETTES } from "./theme-palettes";
 
 /**
@@ -28,11 +30,23 @@ const themeOverrides = Object.fromEntries(
 );
 
 // 01 디자인 토큰.
-// - 기본은 쇼핑몰 테마(Window to Mars): 따뜻한 검정 바탕, 크림 글자, 화성 주황 강조.
+// - 기본은 쇼핑몰 테마: 크림색 바탕, 검정 글자, 붉은 바늘색 강조.
 // - 이벤트(Astral Frontier)·메인 `/`는 theme-palettes.ts의 팔레트로 덮어쓴다.
 const config = defineConfig({
   globalCss: {
     ...themeOverrides,
+    // 머리글 높이(좁은 화면에서는 메뉴가 둘째 줄로 내려감). 사진 벽이 머리글 아래까지 깔리는 데 쓴다.
+    ":root": {
+      "--header-height": { base: "112px", lg: "68px" },
+      // 공개 데모 안내 띠의 높이(데모가 아니면 띠가 없음)
+      "--demo-height": isDemo ? { base: "80px", md: "40px" } : "0px",
+    },
+    // CSS 모듈에서 쓰는 색(테마 토큰의 변수 이름에는 점이 있어 그대로 쓰기 어렵다)
+    "[data-theme]": {
+      "--color-soft": "{colors.fg.muted}",
+      "--color-panel": "{colors.bg.panel}",
+      "--color-panel-muted": "{colors.bg.muted}",
+    },
     // 문서 기본 색과 글꼴
     "html, body": {
       bg: "bg",
@@ -59,11 +73,11 @@ const config = defineConfig({
     },
   },
   theme: {
-    // 글꼴 스택: 영문은 Chakra Petch, 한글은 구름 산스, 둘 다 없으면 시스템 글꼴
+    // 글꼴 스택: 영문은 Albert Sans, 한글은 Wanted Sans, 둘 다 없으면 시스템 글꼴
     tokens: {
       fonts: {
-        body: { value: "var(--font-chakra), var(--font-goorm), system-ui, sans-serif" },
-        heading: { value: "var(--font-chakra), var(--font-goorm), system-ui, sans-serif" },
+        body: { value: "var(--font-albert), var(--font-wanted), system-ui, sans-serif" },
+        heading: { value: "var(--font-albert), var(--font-wanted), system-ui, sans-serif" },
         mono: { value: "ui-monospace, SFMono-Regular, Menlo, monospace" },
         // 원시 색(팔레트). 컴포넌트에서 직접 쓰지 말고 아래 시맨틱 토큰으로 쓴다.
       },
@@ -93,16 +107,16 @@ const config = defineConfig({
     },
     semanticTokens: {
       colors: {
-        bg: { value: { _light: "{colors.cream.50}", _dark: "#060505" } },
-        "bg.panel": { value: { _light: "#ffffff", _dark: "#0f0d0c" } },
-        "bg.muted": { value: { _light: "{colors.cream.100}", _dark: "#181513" } },
-        fg: { value: { _light: "#16141a", _dark: "#f5efe9" } },
+        bg: { value: { _light: "#faf8f3", _dark: "#0e0d0c" } },
+        "bg.panel": { value: { _light: "#ffffff", _dark: "#1a1817" } },
+        "bg.muted": { value: { _light: "#f0ece3", _dark: "#262321" } },
+        fg: { value: { _light: "#111111", _dark: "#f7f3ec" } },
         "fg.muted": { value: { _light: "#55505c", _dark: "#b3aaa1" } },
         border: { value: { _light: "#d9d2c6", _dark: "#2b2724" } },
-        "accent.solid": { value: { _light: "{colors.mars.700}", _dark: "{colors.mars.500}" } },
-        "accent.contrast": { value: { _light: "#ffffff", _dark: "#0b0b10" } },
+        "accent.solid": { value: { _light: "#111111", _dark: "#f7f3ec" } },
+        "accent.contrast": { value: { _light: "#ffffff", _dark: "#111111" } },
         "accent.fg": { value: { _light: "{colors.mars.800}", _dark: "{colors.mars.300}" } },
-        "accent.muted": { value: { _light: "#f6dfd1", _dark: "#2a160c" } },
+        "accent.muted": { value: { _light: "#f0e4d8", _dark: "#2b211a" } },
         focusRing: { value: { _light: "{colors.mars.700}", _dark: "{colors.mars.300}" } },
         danger: { value: { _light: "#b3261e", _dark: "#ff8a80" } },
         success: { value: { _light: "#1e6b3a", _dark: "#7fd8a0" } },

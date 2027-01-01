@@ -75,12 +75,60 @@ test("메인: 모든 화면 축으로 가는 진입이 있다", async ({ page })
   await expect(page).toHaveURL(/\/recommend$/);
 });
 
-test("쇼핑몰 지도: 착륙 지점을 고르면 그 구역 상품이 보인다", async ({ page }) => {
+test("사진 벽: 기준을 바꾸고, 키보드로 골라 크게 보고, 상품으로 들어간다", async ({ page }) => {
+  const errors = collectPageErrors(page);
   await page.goto("/shop");
-  await page.getByRole("button", { name: "넥타이" }).click();
-  const panel = page.getByRole("status").filter({ hasText: "넥타이 구역" });
-  await expect(panel).toBeVisible();
-  await panel.getByRole("link", { name: "넥타이 전체 보기 →" }).click();
+  const wall = page.getByRole("region", { name: "상품 사진 벽" });
+  await wall.getByRole("button", { name: "눌러서 시작" }).click();
+  await expect(wall.getByRole("button", { name: "가격", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await wall.getByRole("button", { name: "색", exact: true }).click();
+  await expect(page).toHaveURL(/#tone$/);
+  // 가운데 사진에서 오른쪽 사진으로 옮겨 Enter로 크게 본다.
+  const center = wall.getByRole("button", { name: /크게 보기$/ });
+  const before = await center.textContent();
+  await center.press("ArrowRight");
+  await expect(center).not.toHaveText(before ?? "");
+  await center.press("Enter");
+  const view = page.getByRole("dialog", { name: /크게 보기$/ });
+  await expect(view).toBeVisible();
+  // 떠오르는 동안은 글자가 옅으므로 다 나타난 뒤에 대비를 잰다.
+  await view.evaluate((element) =>
+    Promise.all(element.getAnimations({ subtree: true }).map(({ finished }) => finished)),
+  );
+  await expectNoAxeViolations(page);
+  // 꼬리표를 누르면 창이 닫히고 그 기준으로 늘어선다.
+  await view
+    .getByRole("group", { name: "비슷한 상품으로 가기" })
+    .getByRole("button")
+    .nth(1)
+    .click();
+  await expect(view).toHaveCount(0);
+  await expect(page).toHaveURL(/#category$/);
+  await center.press("Enter");
+  await view.getByRole("link", { name: "상품 보기" }).click();
+  await expect(page).toHaveURL(/\/shop\/products\//);
+  expect(errors).toEqual([]);
+});
+
+test("사진 벽: 마우스로 사진을 눌러 크게 보고, Escape로 닫고, 목록으로도 고른다", async ({
+  page,
+}) => {
+  await page.goto("/shop");
+  const wall = page.getByRole("region", { name: "상품 사진 벽" });
+  await wall.getByRole("button", { name: "눌러서 시작" }).click();
+  await page.getByTestId("photo-wall").click({ position: { x: 300, y: 300 } });
+  await expect(page.getByRole("dialog", { name: /크게 보기$/ })).toBeVisible();
+  await expect(page).toHaveURL(/#[a-z0-9-]+-\d$/);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await wall.getByRole("link", { name: "목록으로 보기" }).click();
+  await page
+    .getByRole("navigation", { name: "카테고리 목록" })
+    .getByRole("link", { name: "넥타이" })
+    .click();
   await expect(page.getByRole("heading", { level: 1, name: "넥타이" })).toBeVisible();
 });
 
@@ -379,6 +427,8 @@ test("관리: 상품 이름과 정가를 고치면 목록·상세·장바구니�
   await expect(card).toContainText("1,000,000");
   await card.click();
   await expect(page.getByRole("heading", { level: 1, name: "오르빗 새벽 에디션" })).toBeVisible();
+  // 탭 제목도 옛 이름으로 남지 않는다.
+  await expect(page).toHaveTitle(/오르빗 새벽 에디션/);
   await expect(page.getByRole("main")).toContainText("1,000,000");
   await page.getByRole("button", { name: "장바구니 담기" }).click();
   await page.goto("/cart");

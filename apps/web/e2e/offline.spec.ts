@@ -70,7 +70,7 @@ const CATEGORY_PRODUCTS = [
 // 열어 볼 공개 화면과, 그 화면에 꼭 보여야 하는 글
 const PUBLIC_SCREENS: Screen[] = [
   { path: "/", text: "쇼핑몰 둘러보기" },
-  { path: "/shop", text: "01 행성 지도" },
+  { path: "/shop", text: "오늘의 추천" },
   ...CATEGORY_PRODUCTS.flatMap(([category, slug, name]): Screen[] => [
     { path: `/shop/category/${category}`, text: name },
     { path: `/shop/products/${slug}`, text: name },

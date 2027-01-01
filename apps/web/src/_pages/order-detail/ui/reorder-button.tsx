@@ -34,7 +34,7 @@ export function ReorderButton({
 
   return (
     <Stack gap="3" align="start">
-      <Button type="button" variant="outline" rounded="full" onClick={reorder}>
+      <Button type="button" variant="outline" rounded="xl" onClick={reorder}>
         {t("button")}
       </Button>
       {/* 결과는 화면 전환 없이 바뀌므로 role="status"로 알린다. */}

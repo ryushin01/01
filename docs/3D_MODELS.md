@@ -1,18 +1,17 @@
 # 3D 모델 교체(glTF)
 
-쇼핑몰·이벤트 화면의 행성은 기본적으로 셰이더로 그린 절차적 구입니다. `apps/web/public/3d/` 폴더에 glTF 모델을 정해진 이름으로 넣기만 하면 그 행성 자리에 모델이 그려집니다. 목록을 손으로 등록할 필요는 없습니다.
+이벤트 화면의 행성은 기본적으로 셰이더로 그린 절차적 구입니다. `apps/web/public/3d/` 폴더에 glTF 모델을 정해진 이름으로 넣기만 하면 그 행성 자리에 모델이 그려집니다. 목록을 손으로 등록할 필요는 없습니다.
 
 ## 교체할 수 있는 자리
 
 | 파일 이름(확장자 앞)                                                                                      | 화면                                   | 기본 반지름(three.js 단위)         | 움직임                                                 |
 | --------------------------------------------------------------------------------------------------------- | -------------------------------------- | ---------------------------------- | ------------------------------------------------------ |
-| `shop-planet`                                                                                             | 쇼핑몰 `/shop` 첫 화면 큰 행성         | 1.6                                | z축 0.35rad 기울기, y축 천천히 자전                    |
 | `event-home`                                                                                              | 이벤트 `/event` 첫 화면 아래 원반 행성 | 3.4                                | y축 자전, 스크롤하면 아래로 빠짐                       |
 | `event-sunglasses` · `event-suits` · `event-ties` · `event-bracelets` · `event-rings` · `event-necklaces` | 이벤트 행성 지도의 카테고리 행성       | 0.7 · 0.8 · 0.6 · 0.6 · 0.55 · 0.5 | y축 자전, 지도가 열리며 커짐, 마우스를 올리면 12% 커짐 |
 
-- 예: `apps/web/public/3d/shop-planet.glb`, `apps/web/public/3d/event-rings.gltf`
+- 예: `apps/web/public/3d/event-home.glb`, `apps/web/public/3d/event-rings.gltf`
 - 이름은 소문자·숫자·하이픈(대문자로 적어도 소문자로 읽음). 위 표에 없는 이름은 무시합니다.
-- 쇼핑몰 아래쪽 지형 지도와 별은 교체 대상이 아닙니다.
+- 별은 교체 대상이 아닙니다.
 
 ## 지원 형식과 대체 동작
 
@@ -45,7 +44,7 @@
 - 줄이는 방법(로컬에서 한 번만, 저장소 의존성 아님):
 
 ```bash
-npx @gltf-transform/cli optimize 원본.glb apps/web/public/3d/shop-planet.glb \
+npx @gltf-transform/cli optimize 원본.glb apps/web/public/3d/event-home.glb \
   --compress meshopt --texture-compress webp --texture-size 1024
 ```
 

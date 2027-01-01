@@ -37,7 +37,7 @@ export function CsvDownload({ orders, days }: { orders: readonly CsvOrder[]; day
 
   return (
     <HStack gap="3" wrap="wrap">
-      <Button type="button" variant="outline" rounded="full" onClick={download}>
+      <Button type="button" variant="outline" rounded="xl" onClick={download}>
         {t("csv")}
       </Button>
       {/* role="status": 내려받기를 눌렀다는 결과를 화면 낭독기가 읽어 준다. */}

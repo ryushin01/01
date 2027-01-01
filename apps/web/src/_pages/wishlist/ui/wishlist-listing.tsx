@@ -25,7 +25,7 @@ export function WishlistListing() {
         <ProductGrid products={products} priorityCount={4} />
       ) : (
         <Stack align="start">
-          <Button asChild rounded="full" bg="accent.solid" color="accent.contrast">
+          <Button asChild rounded="xl" bg="accent.solid" color="accent.contrast">
             <NextLink href="/shop">{t("toShop")}</NextLink>
           </Button>
         </Stack>

@@ -1,0 +1,395 @@
+/**
+ * 사진 벽과 크게 보기의 스타일. 색은 쇼핑몰 테마(크림 바탕)의 변수를 쓰고, 캔버스는 --paper·--ink·--soft·--needle을 읽어 그린다.
+ */
+
+.wall {
+  --paper: var(--chakra-colors-bg);
+  --ink: var(--chakra-colors-fg);
+  --soft: var(--color-soft);
+  --needle: #c6512e;
+
+  position: relative;
+
+  /* 떠 있는 머리글 아래까지 사진이 깔리게 위로 올린다 */
+  margin-top: calc(var(--header-height, 68px) * -1);
+}
+
+.stage {
+  position: relative;
+  height: calc(100dvh - var(--demo-height));
+  min-height: 520px;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: opacity 0.6s;
+}
+
+.waiting .canvas {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dial {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  justify-items: center;
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+  color: var(--ink);
+  text-align: center;
+  pointer-events: none;
+}
+
+.value {
+  margin: 0;
+  font-size: clamp(30px, 4.2vw, 54px);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.name {
+  margin: 6px 0 12px;
+  font-size: 14px;
+}
+
+.criteria {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  pointer-events: auto;
+}
+
+.criterion {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--soft);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.criterion:hover {
+  color: var(--ink);
+}
+
+.criterion[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.left,
+.right {
+  position: absolute;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  display: flex;
+  gap: 6px;
+}
+
+.left {
+  left: max(20px, 2vw);
+}
+
+.right {
+  right: max(20px, 2vw);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 10px;
+  background: var(--color-panel);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: var(--color-panel-muted);
+}
+
+.key {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--color-panel-muted);
+  color: var(--soft);
+  font: inherit;
+  font-size: 12px;
+}
+
+.start {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: min(360px, 84vw);
+  padding: 30px 28px 28px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.start h1 {
+  font-size: 46px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.start p {
+  font-size: 15px;
+}
+
+.begin {
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 0 26px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* ── 크게 보기 */
+.view {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  overflow: hidden;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  animation: show 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.glow {
+  position: absolute;
+  inset: -80px;
+  background-position: center;
+  background-size: cover;
+  filter: blur(70px);
+  opacity: 0.35;
+}
+
+.sides img {
+  position: absolute;
+  top: 2dvh;
+  height: 96dvh;
+  aspect-ratio: 1 / 1.28;
+  border-radius: 6px;
+  object-fit: cover;
+  opacity: 0.12;
+}
+
+.sides img:first-child {
+  right: calc(50% + 37.5dvh + 10px);
+}
+
+.sides img:last-child {
+  left: calc(50% + 37.5dvh + 10px);
+}
+
+.big {
+  position: absolute;
+  top: 2dvh;
+  left: 50%;
+  height: 96dvh;
+  aspect-ratio: 1 / 1.28;
+  border-radius: 6px;
+  object-fit: cover;
+  transform: translateX(-50%);
+  animation: grow 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.about {
+  position: absolute;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  left: max(24px, 2.4vw);
+  display: grid;
+  gap: 8px;
+  width: min(300px, calc(50vw - 40dvh - 24px));
+  min-width: 190px;
+}
+
+.about h2 {
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.about p {
+  font-size: 14px;
+}
+
+.go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  min-height: 46px;
+  margin-top: 6px;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.tags {
+  position: absolute;
+  right: max(24px, 2.4vw);
+  bottom: max(28px, env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.tag {
+  min-height: 36px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.tag:first-of-type {
+  font-weight: 700;
+}
+
+.tag:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.viewTop {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(20px, 2vw);
+  display: flex;
+  gap: 6px;
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes grow {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.9);
+  }
+}
+
+@media (width < 700px) {
+  .left,
+  .right {
+    bottom: calc(190px + env(safe-area-inset-bottom));
+  }
+
+  .left {
+    left: 12px;
+  }
+
+  .right {
+    right: 12px;
+  }
+
+  /* 두 손가락으로 크기를 바꾸는 휴대폰에서는 단추를 줄여 사진을 가리지 않게 함 */
+  .right .chip[aria-label]:not([aria-pressed], :nth-child(3)) {
+    display: none;
+  }
+
+  .wide .key {
+    display: none;
+  }
+
+  .value {
+    font-size: 32px;
+  }
+
+  .sides {
+    display: none;
+  }
+
+  .big {
+    top: 0;
+    width: 100%;
+    height: 62dvh;
+    border-radius: 0;
+  }
+
+  .about {
+    top: calc(62dvh + 16px);
+    bottom: auto;
+    left: 18px;
+    width: calc(100vw - 150px);
+  }
+
+  .tags {
+    top: calc(62dvh + 12px);
+    right: 18px;
+    bottom: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view,
+  .big {
+    animation: none;
+  }
+}

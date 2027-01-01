@@ -19,7 +19,7 @@ export default function SiteError({ reset }: { error: Error; reset: () => void }
       <Text role="alert" srOnly>
         {t("error")}
       </Text>
-      <Button onClick={reset} rounded="full" bg="accent.solid" color="accent.contrast">
+      <Button onClick={reset} rounded="xl" bg="accent.solid" color="accent.contrast">
         {t("retry")}
       </Button>
     </Stack>

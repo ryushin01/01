@@ -51,25 +51,21 @@ async function shot(page: Page, name: string): Promise<void> {
   await shot(page, "home");
 }
 
-// 쇼핑몰 첫 화면(행성과 HUD 패널)
+// 스토어 첫 화면(사진 벽): 가까이 본 벽과 다이얼
 {
   const page = await open("/shop");
+  await page.getByRole("button", { name: "눌러서 시작" }).click();
   await page.waitForTimeout(2500);
   await shot(page, "shop-hero");
 }
 
-// 쇼핑몰 지도: 반지 구역을 고른 상태
+// 사진 벽을 색으로 늘어놓은 전체
 {
   const page = await open("/shop");
-  await page.locator("#planet-map").scrollIntoViewIfNeeded();
-  await page.waitForTimeout(1200);
-  await page.locator("#planet-map").getByRole("button", { name: "반지" }).click();
+  await page.getByRole("button", { name: "눌러서 시작" }).click();
+  await page.getByRole("button", { name: "색", exact: true }).click();
+  await page.getByRole("button", { name: "전체 보기" }).click();
   await page.waitForTimeout(2500);
-  await page.evaluate(() => {
-    const map = document.getElementById("planet-map");
-    if (map) window.scrollTo({ top: map.getBoundingClientRect().top + window.scrollY - 80 });
-  });
-  await page.waitForTimeout(600);
   await shot(page, "shop-map");
 }
 

@@ -122,7 +122,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "signup"; next?: stri
         <Button
           type="submit"
           size="lg"
-          rounded="full"
+          rounded="xl"
           bg="accent.solid"
           color="accent.contrast"
           loading={pending}

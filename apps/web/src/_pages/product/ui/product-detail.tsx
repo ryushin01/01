@@ -21,6 +21,7 @@ import { AddToCart } from "./add-to-cart";
 import { ImageZoom } from "./image-zoom";
 import { StockText } from "./stock-text";
 import { TryOn } from "./try-on";
+import { Turntable } from "./turntable";
 
 export function ProductDetail({ product: original, stock }: { product: Product; stock: number }) {
   const locale = useLocale();
@@ -43,8 +44,24 @@ export function ProductDetail({ product: original, stock }: { product: Product; 
     >
       {/* priority: 이 화면에서 가장 큰 그림이라 먼저 받는다. 대체 텍스트는 "○○ 상품 사진". */}
       {/* 그림 위에 "크게 보기" 버튼을 겹친다(ImageZoom이 절대 위치로 오른쪽 위에 놓임). */}
-      <Box position="relative">
-        <ProductImage slug={product.slug} alt={t("imageAlt", { name })} priority />
+      {/* 다이얼이 상품의 끝을 덮지 않게 사진 아래를 늘린다. 늘린 자리는 같은 사진을 뒤집어 깔아 배경이 이어져 보인다. */}
+      <Box position="relative" overflow="hidden" rounded="xl" pb={{ base: "16", md: "28" }}>
+        <Box
+          aria-hidden="true"
+          position="absolute"
+          insetX="0"
+          bottom="0"
+          h={{ base: "20", md: "32" }}
+          bgImage={`url(${productImagePath(product.slug)})`}
+          bgSize="100% auto"
+          bgPos="bottom"
+          transform="scaleY(-1)"
+        />
+        <Box position="relative">
+          <ProductImage slug={product.slug} alt={t("imageAlt", { name })} priority />
+        </Box>
+        {/* 사진 아래의 다이얼로 상품을 돌려 본다 */}
+        <Turntable slug={product.slug} name={name} />
         <ImageZoom src={productImagePath(product.slug)} name={name} alt={t("imageAlt", { name })} />
       </Box>
       <Stack gap="5">

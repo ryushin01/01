@@ -265,6 +265,7 @@ export const ko = {
     pairs: "함께 하면 좋은 상품",
     reasons: { pairs: "함께 매치", occasion: "자리에 맞음", style: "스타일 일치", deal: "할인 중" },
     imageAlt: "{name} 상품 이미지(3D 렌더)",
+    turn: { label: "{name} 돌려 보기", note: "다이얼을 돌려 보세요" },
     zoom: {
       open: "{name} 그림 크게 보기",
       title: "{name} 그림",

@@ -4,8 +4,9 @@
  * 카테고리 상품 목록과 정렬·가격대·스타일 메뉴. 서버 모드와 정적 데모가 함께 쓴다(조건 값만 다른 곳에서 온다).
  */
 import { STYLES, type Style } from "@01/catalog";
-import { Box, HStack, Link, Stack, Text } from "@chakra-ui/react";
+import { Box, Grid, HStack, Link, Stack, Text } from "@chakra-ui/react";
 import NextLink from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   type Category,
@@ -14,6 +15,7 @@ import {
   sortProducts,
   useCatalog,
 } from "@/entities/product";
+import { Dial } from "@/shared/ui";
 import { ProductGrid } from "@/widgets/product-grid";
 import { filterProducts, listingQuery, PRICE_RANGES, type PriceRange } from "../model/filter";
 
@@ -36,7 +38,7 @@ interface Choice {
 }
 
 /**
- * 선택지 한 줄(정렬·가격대·스타일이 같은 모양이라 하나로 묶었다).
+ * 선택지 한 줄(정렬·스타일이 같은 모양이라 하나로 묶었다).
  * 버튼이 아니라 링크다. 주소로 상태를 나타내면 새로 고침·공유·뒤로 가기가 그대로 동작한다.
  */
 function ChoiceNav({ label, choices }: { label: string; choices: Choice[] }) {
@@ -87,6 +89,7 @@ export function CategoryListing({
 }) {
   const t = useTranslations("category");
   const ts = useTranslations("styles");
+  const router = useRouter();
   // 거른 뒤에 정렬한다.
   const products = sortProducts(
     filterProducts(productsIn(category, useCatalog()), { price, style }),
@@ -97,35 +100,55 @@ export function CategoryListing({
     `/shop/category/${category}${listingQuery({ sort, price, style, ...change })}`;
   return (
     <>
-      <Stack gap="3">
-        <ChoiceNav
-          label={t("sort")}
-          choices={SORTS.map((option) => ({
-            href: href({ sort: option.value }),
-            label: t(option.key),
-            current: sort === option.value,
-          }))}
-        />
-        <ChoiceNav
-          label={t("price")}
-          choices={PRICE_RANGES.map((range) => ({
-            href: href({ price: range }),
-            label: t(`prices.${range}`),
-            current: price === range,
-          }))}
-        />
-        <ChoiceNav
-          label={t("style")}
-          choices={[
-            { href: href({ style: null }), label: t("styleAll"), current: style === null },
-            ...STYLES.map((value) => ({
-              href: href({ style: value }),
-              label: ts(value),
-              current: style === value,
-            })),
-          ]}
-        />
-      </Stack>
+      <Grid templateColumns={{ base: "1fr", lg: "1fr 30rem" }} gap={{ base: "5", lg: "10" }}>
+        <Stack gap="3">
+          <ChoiceNav
+            label={t("sort")}
+            choices={SORTS.map((option) => ({
+              href: href({ sort: option.value }),
+              label: t(option.key),
+              current: sort === option.value,
+            }))}
+          />
+          <ChoiceNav
+            label={t("style")}
+            choices={[
+              { href: href({ style: null }), label: t("styleAll"), current: style === null },
+              ...STYLES.map((value) => ({
+                href: href({ style: value }),
+                label: ts(value),
+                current: style === value,
+              })),
+            ]}
+          />
+        </Stack>
+        {/* 가격대는 다이얼로 고른다. 눈금의 글이 링크라 누르거나 Tab으로도 고른다. */}
+        <Box as="nav" aria-label={t("price")}>
+          <Dial
+            value={PRICE_RANGES.indexOf(price)}
+            gap={19}
+            steps={PRICE_RANGES.length}
+            onTurn={(next) => {
+              const range = PRICE_RANGES[next];
+              if (range) router.push(href({ price: range }), { scroll: false });
+            }}
+            marks={PRICE_RANGES.map((range, at) => ({
+              at,
+              content: (
+                <NextLink
+                  href={href({ price: range })}
+                  scroll={false}
+                  aria-current={price === range ? "true" : undefined}
+                >
+                  {t(`prices.${range}`)}
+                </NextLink>
+              ),
+            }))}
+            title={t(`prices.${price}`)}
+            note={t("price")}
+          />
+        </Box>
+      </Grid>
       {/* role="status": 조건을 바꿔 개수가 달라지면 화면 낭독기가 읽어 준다. */}
       <Text role="status" fontSize="sm" color="fg.muted">
         {products.length > 0 ? t("shown", { count: products.length }) : t("noMatch")}

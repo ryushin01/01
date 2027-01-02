@@ -278,6 +278,7 @@ export const en: Messages = {
       deal: "On sale",
     },
     imageAlt: "{name} product image (3D render)",
+    turn: { label: "Turn {name}", note: "Turn the dial" },
     zoom: {
       open: "Enlarge {name} image",
       title: "{name} image",

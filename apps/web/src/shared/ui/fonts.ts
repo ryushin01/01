@@ -57,3 +57,12 @@ export const cinzel = localFont({
   display: "swap",
   preload: false,
 });
+
+// 이벤트 본문 명조: Gowun Batang(400, 이벤트 글에 쓰는 글자만 담음, SIL OFL 1.1). 글을 바꾸면 글꼴도 다시 받는다.
+export const gowunBatang = localFont({
+  src: "./font-files/GowunBatang-event.woff2",
+  weight: "400",
+  variable: "--font-batang",
+  display: "swap",
+  preload: false,
+});

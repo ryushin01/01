@@ -65,7 +65,7 @@ export async function EventDealsPage({ params, searchParams }: Props) {
         overflow="hidden"
         mt="calc(var(--header-height) * -1)"
         pt="var(--header-height)"
-        bgImage="radial-gradient(60% 90% at 78% 40%, #f0794a, transparent 70%), radial-gradient(50% 80% at 52% 100%, #fbc98f, transparent 75%), linear-gradient(120deg, #fdf3e4, #fbdcb6)"
+        bgImage="radial-gradient(60% 90% at 78% 40%, #eebcc4, transparent 70%), radial-gradient(50% 80% at 52% 100%, #f4d2d6, transparent 75%), linear-gradient(120deg, #f8eee6, #f7dfe0)"
       >
         <Box
           maxW="7xl"

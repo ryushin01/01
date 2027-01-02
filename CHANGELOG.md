@@ -2,6 +2,12 @@
 
 이 문서는 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를 따르고, 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
+## 1.24.1 - 2027-01-02
+
+### 수정
+
+- 관리 대시보드에서 위성 둘이 만날 때 이름표가 겹쳐 읽히지 않던 것을 고침
+
 ## 1.24.0 - 2027-01-02
 
 ### 변경

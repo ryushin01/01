@@ -279,6 +279,8 @@ test("목록: 가격대 다이얼을 끌거나 눈금을 누르면 그 가격대
   const prices = page.getByRole("navigation", { name: "가격대" });
   await expect(page.getByRole("status").filter({ hasText: "8개 상품" })).toBeVisible();
   // 다이얼을 왼쪽으로 한 칸 끈다.
+  // 다이얼은 목록과 따로 그려지므로 나타난 뒤에 자리를 잰다.
+  await expect(prices).toBeVisible();
   const box = await prices.boundingBox();
   if (!box) throw new Error("다이얼이 없음");
   const middle = { x: box.x + box.width / 2, y: box.y + 70 };

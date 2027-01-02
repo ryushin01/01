@@ -294,7 +294,10 @@ export function DescentIntro(text: Props) {
             <circle ref={arcRef} className={styles.arc} cx="275" cy="275" r="273" pathLength="1" />
           </svg>
           <div className={styles.mark}>
-            <span ref={countRef} className={styles.count} aria-hidden="true" />
+            {/* 첫 숫자는 서버가 그려 보내, 스크립트를 받기 전부터 보인다. */}
+            <span ref={countRef} className={styles.count} aria-hidden="true" data-beat="3">
+              3
+            </span>
             <h1 className={styles.title}>{text.title}</h1>
           </div>
           <span ref={percentRef} className={styles.percent} aria-hidden="true">

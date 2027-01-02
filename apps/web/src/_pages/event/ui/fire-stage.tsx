@@ -104,13 +104,22 @@ export function FireStage(text: Props) {
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fast = hasFastGraphics();
     const family = `${getComputedStyle(road).getPropertyValue("--font-cinzel") || "georgia"}, georgia, serif`;
-    const fire = createFire(canvas, text.words, family);
+    const fire = createFire(canvas, text.words, family, fast ? 1 : 0.5);
     road.dataset.live = fire && fast && !calm ? "fire" : "plain";
     let gone = false;
+    // 마지막으로 그린 자리. 멈춰 있는 화면은 굴렸을 때만 다시 그린다.
+    let painted = -1;
+    let paintedWidth = 0;
     // 영문 글꼴은 화면에 쓰이지 않아 저절로 받아지지 않는다. 받은 뒤 다시 쓴다.
     void document.fonts
       .load(`600 100px ${family}`, text.words.join(""))
-      .then(() => gone || fire?.rewrite());
+      .then(() => {
+        if (gone) return;
+        fire?.rewrite();
+        painted = -1;
+      })
+      // 글꼴을 못 받으면 비슷한 명조로 그린 그대로 둔다.
+      .catch(() => undefined);
 
     const pick = (name: string) => [...road.querySelectorAll<HTMLElement>(`[data-${name}]`)];
     const beats = pick("beat").flatMap((element) => {
@@ -177,7 +186,7 @@ export function FireStage(text: Props) {
       }
       // 크게 건너뛸 때(점을 누르거나 처음 열 때)는 따라가지 않고 바로 옮긴다.
       position =
-        position < 0 || calm || Math.abs(goal - position) > 4
+        position < 0 || calm || !fast || Math.abs(goal - position) > 4
           ? goal
           : position + (goal - position) * 0.12;
 
@@ -255,6 +264,10 @@ export function FireStage(text: Props) {
       }
 
       if (!fire) return;
+      const still = calm || !fast;
+      if (still && canvas.width === paintedWidth && Math.abs(position - painted) < 0.002) return;
+      painted = position;
+      paintedWidth = canvas.width;
       const now_ = SCENES[from];
       const next = SCENES[to];
       if (!now_ || !next) return;
@@ -263,7 +276,7 @@ export function FireStage(text: Props) {
       const first = smooth(1.3, 2, since) * (1 - smooth(4.4, 5, since));
       const second = back ? 0 : smooth(0.12, 0.3, position) * (1 - smooth(1.2, 1.5, position));
       const arrive = back ? smooth(35.7, 36.3, position) : smooth(4.3, 5.4, since);
-      fire.draw(calm ? 40 : time, {
+      fire.draw(still ? 40 : time, {
         from: colors[from] ?? new Float32Array(12),
         to: colors[to] ?? new Float32Array(12),
         seeds: [now_.seed, next.seed],
@@ -293,7 +306,7 @@ export function FireStage(text: Props) {
             ? smooth(26, 26.5, position) * (1 - smooth(29.6, 30.6, position)) +
               smooth(35, 35.6, position)
             : 0,
-        amount: calm
+        amount: still
           ? 0
           : from === 1
             ? burn * 0.45
@@ -304,7 +317,9 @@ export function FireStage(text: Props) {
                 : 0.45,
         drift: position,
         burst:
-          calm || back ? 0 : Math.max(0, (position - 0.08) * 1.5) || Math.max(0, since - 4.4) * 0.9,
+          still || back
+            ? 0
+            : Math.max(0, (position - 0.08) * 1.5) || Math.max(0, since - 4.4) * 0.9,
       });
     };
     frame = requestAnimationFrame(tick);

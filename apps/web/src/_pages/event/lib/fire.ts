@@ -309,6 +309,8 @@ export function createFire(
   canvas: HTMLCanvasElement,
   words: readonly [string, string],
   family: string,
+  // 처음부터 얼마나 성기게 그릴지(1이면 그대로)
+  coarseness = 1,
 ) {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
   const field = emblemField();
@@ -380,7 +382,7 @@ export function createFire(
   const sheet = document.createElement("canvas");
 
   let density = 1;
-  let coarse = 1;
+  let coarse = coarseness;
   const size = () => {
     // 물감은 부드러워서 화면보다 성기게 그려도 티가 나지 않는다.
     density = Math.min(1.5, window.devicePixelRatio);
@@ -394,7 +396,15 @@ export function createFire(
     gl.activeTexture(gl.TEXTURE1);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet);
   };
-  const watch = new ResizeObserver(size);
+  // 크기가 그대로면 건드리지 않는다. 캔버스는 크기를 다시 넣기만 해도 지워진다.
+  let shape = "";
+  const watch = new ResizeObserver(() => {
+    const now = `${canvas.clientWidth}x${canvas.clientHeight}`;
+    if (now === shape) return;
+    shape = now;
+    size();
+  });
+  shape = `${canvas.clientWidth}x${canvas.clientHeight}`;
   watch.observe(canvas);
   size();
 

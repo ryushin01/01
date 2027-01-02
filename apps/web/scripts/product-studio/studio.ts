@@ -12,7 +12,11 @@ const OUTPUT = 800;
 const SUPERSAMPLE = 2;
 
 // preserveDrawingBuffer: 그린 뒤에도 캔버스 내용을 남겨 그림으로 뽑을 수 있게 한다.
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  preserveDrawingBuffer: true,
+  alpha: true,
+});
 renderer.setPixelRatio(1);
 renderer.setSize(OUTPUT * SUPERSAMPLE, OUTPUT * SUPERSAMPLE);
 renderer.toneMapping = THREE.NeutralToneMapping;
@@ -52,7 +56,8 @@ export interface Shot {
   zoom: number;
   // 바라보는 곳을 앞쪽 테두리로 옮기는 정도(반지름의 배수). 가운데가 빈 팔찌·목걸이를 가까이 찍을 때 쓴다.
   aim: number;
-  paper: [string, string] | null;
+  // "clear"면 배경 없이 상품만 그린다.
+  paper: [string, string] | "clear" | null;
 }
 
 function paperTexture([inner, outer]: [string, string]): THREE.CanvasTexture {
@@ -82,8 +87,9 @@ function renderSpec(spec: RenderSpec, seed: number): string {
 /** 렌더 캔버스에 한 장을 그린다. */
 function drawSpec(spec: RenderSpec, seed: number, shot: Shot | null) {
   const scene = new THREE.Scene();
-  const paper = shot?.paper ? paperTexture(shot.paper) : null;
-  scene.background = paper ?? background;
+  const clear = shot?.paper === "clear";
+  const paper = shot?.paper && shot.paper !== "clear" ? paperTexture(shot.paper) : null;
+  scene.background = clear ? null : (paper ?? background);
   scene.environment = environment;
   // 원단은 반사를 줄여 짙은 색이 바래 보이지 않게 한다.
   scene.environmentIntensity = spec.kind === "suits" || spec.kind === "ties" ? 0.45 : 0.85;
@@ -116,7 +122,7 @@ function drawSpec(spec: RenderSpec, seed: number, shot: Shot | null) {
   );
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
-  scene.add(ground);
+  if (!clear) scene.add(ground);
 
   // 조명: 왼쪽 위 앞에서 오는 주광(부드러운 그림자) + 반대쪽 보조광
   const key = new THREE.DirectionalLight("#ffffff", 2.2);
@@ -183,6 +189,13 @@ function shrink(size: number): HTMLCanvasElement {
   return output;
 }
 
+/** 배경 없는 상품 그림. 이벤트 장면에서 불꽃 앞에 세운다. */
+function renderCutout(spec: RenderSpec, seed: number, shot: Omit<Shot, "paper">): string {
+  renderer.setSize(1600, 1600);
+  drawSpec(spec, seed, { ...shot, paper: "clear" });
+  return shrink(900).toDataURL("image/webp", 0.86);
+}
+
 const sheets = new Map<string, { canvas: HTMLCanvasElement; tile: number; columns: number }>();
 
 /** 사진 벽의 한 장을 그려 여러 장을 이어 붙인 큰 그림(sheet)의 제자리에 넣고, 크게 볼 그림을 돌려준다. */
@@ -215,6 +228,7 @@ declare global {
   interface Window {
     renderProduct: (spec: RenderSpec, seed: number) => string;
     renderTile: typeof renderTile;
+    renderCutout: typeof renderCutout;
     sheetUrl: (sheet: string, quality: number) => string;
     studioReady: boolean;
   }
@@ -222,6 +236,7 @@ declare global {
 
 window.renderProduct = renderSpec;
 window.renderTile = renderTile;
+window.renderCutout = renderCutout;
 window.sheetUrl = (sheet, quality) =>
   sheets.get(sheet)?.canvas.toDataURL("image/webp", quality) ?? "";
 window.studioReady = true;

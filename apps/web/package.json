@@ -1,6 +1,6 @@
 {
   "name": "@01/web",
-  "version": "1.21.0",
+  "version": "1.22.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,6 +14,7 @@
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate && bun scripts/embed-migrations.ts",
     "products:render": "bun scripts/product-studio/render.ts",
+    "event:render": "bun scripts/product-studio/render-event.ts",
     "wall:render": "bun scripts/product-studio/render-wall.ts",
     "brand": "bun scripts/brand/make-brand.ts",
     "screenshots": "bun scripts/screenshots.ts",

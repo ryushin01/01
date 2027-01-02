@@ -7,6 +7,7 @@
  */
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { hasFastGraphics } from "@/shared/lib";
 import { INTRO_REGION } from "../config/region";
 import type { Descent } from "../lib/descent/scene.mjs";
 import styles from "./descent-intro.module.css";
@@ -62,14 +63,7 @@ function canDraw3d(): boolean {
       if (connection.saveData === true) return false;
     }
   }
-  const context = document
-    .createElement("canvas")
-    .getContext("webgl2", { failIfMajorPerformanceCaveat: true });
-  if (!context) return false;
-  const info = context.getExtension("WEBGL_debug_renderer_info");
-  const name = String(context.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : context.RENDERER));
-  context.getExtension("WEBGL_lose_context")?.loseContext();
-  return !/swiftshader|llvmpipe|software|basic render/i.test(name);
+  return hasFastGraphics();
 }
 
 function remember() {

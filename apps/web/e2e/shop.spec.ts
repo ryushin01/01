@@ -274,16 +274,18 @@ test("구매 흐름: 담기 → 데모 손님 로그인 → 시험 결제 → �
   expect(errors).toEqual([]);
 });
 
-test("이벤트: 굴리면 불꽃 장면이 넘어가고, 할인 목록은 배너·목록·페이지 이동", async ({ page }) => {
+test("이벤트: 왼쪽 점으로 할인 목록까지 가고, 카드에서 할인 상품으로 이동", async ({ page }) => {
   await page.goto("/event");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("불꽃처럼 잠깐 타오르는 가격");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "불꽃처럼 잠깐, 타오르는 가격을." }),
+  ).toBeVisible();
   // 아직 오지 않은 장면의 링크는 숨어 있다.
   const main = page.getByRole("main");
   const tie = main.getByRole("link", { name: "넥타이 최대 40% 할인", exact: true }).first();
   await expect(tie).toBeHidden();
   const scenes = page.getByRole("navigation", { name: "이벤트 장면" });
-  await scenes.getByRole("button", { name: "넥타이" }).click();
-  await expect(scenes.getByRole("button", { name: "넥타이" })).toHaveAttribute(
+  await scenes.getByRole("button", { name: "할인 목록" }).click();
+  await expect(scenes.getByRole("button", { name: "할인 목록" })).toHaveAttribute(
     "aria-current",
     "step",
   );
@@ -312,7 +314,7 @@ test("이벤트: 움직임 줄이기에서도 모든 장면을 보고, 목록으
   await page.goto("/event");
   const scenes = page.getByRole("navigation", { name: "이벤트 장면" });
   await scenes.getByRole("button", { name: "이야기" }).click();
-  await expect(page.getByText("한 점의 불씨가 종이에 옮겨붙듯,")).toBeVisible();
+  await expect(page.getByText("좋아하는 것에, 솔직하게.")).toBeVisible();
   const list = page.getByRole("region", { name: "할인 목록" });
   await expect(list.getByRole("link")).toHaveCount(6);
   await list.getByRole("link", { name: /반지 최대/ }).click();

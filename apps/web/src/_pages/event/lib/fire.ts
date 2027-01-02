@@ -1,7 +1,8 @@
 /**
- * 이벤트 배경 그리기(WebGL2). 물감이 번진 종이 두 장과, 한 장이 불에 타들어 가며 다음 장이 드러나는 경계,
- * 떠오르는 불티, 하늘에서 터지는 불꽃을 그린다. 외부 그림 없이 잡음 함수로만 만든다.
+ * 이벤트 배경 그리기(WebGL2): 겹쳐 칠한 물감, 가운데에서 번지며 드러나는 다음 장면, 안에서 불꽃이 타는 아이콘과
+ * 그 안으로 파고드는 확대, 조각으로 차오르는 영문, 날아다니는 작은 불꽃.
  */
+import { drawWords, emblemField, FIELD } from "./emblem";
 
 const QUAD = `#version 300 es
 in vec2 at; out vec2 uv;
@@ -14,157 +15,287 @@ float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*f*(f*(f*6.-15.)+10
 float fbm(vec2 p){ float v = 0., a = .5; mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
   for (int i = 0; i < 6; i++) { v += a * noise(p); p = m * p; a *= .5; } return v; }`;
 
+// 불꽃 한 송이: 아래는 둥글고 위로 가늘게 휘는 모양. 안쪽이면 양수, p는 가운데가 0이고 위아래 ±1
+const FLAME = `
+float flame(vec2 p, float sway){
+  float up = (p.y + 1.) * .5;
+  p.x += sin(p.y * 2.6 + sway) * .26 * up * up + .1 * up;
+  float wide = .58 * sqrt(max(0., up)) * pow(max(0., 1. - up), .62) * 1.55;
+  // 위아래 끝을 벗어난 곳에 가는 줄이 남지 않게 바깥으로 친다
+  return up <= 0. || up >= 1. ? -1. : wide - abs(p.x);
+}`;
+
 const PAPER = `#version 300 es
 precision highp float;
 in vec2 uv; out vec4 color;
-uniform vec2 size; uniform float time, burn, seedA, seedB, reveal, mark, fill;
+uniform vec2 size; uniform float time, burn, seedA, seedB, washA, washB, open;
 uniform vec3 a[4]; uniform vec3 b[4];
+uniform sampler2D icon; uniform sampler2D words;
+// 아이콘이 보이는 정도, 안의 불꽃이 찬 정도, 크기, 영문이 찬 정도와 크기, 안의 불꽃이 흩어진 정도, 아이콘이 흐린 정도
+uniform float mark, fill, zoom, ink, grow, loose, soft, onNext;
+// 가운데 불꽃 한 송이의 크기, 떠다니는 큰 불꽃, 바닥의 길, 튄 물감
+uniform float single, drift, drifting, path, splash;
 ${NOISE}
-// 물감: 번진 자리마다 가장자리가 짙어지는 수채화 결
-vec3 paint(vec2 p, vec3 c[4], float seed){
-  vec2 q = p * 1.15 + seed * 7.3;
-  vec2 w = vec2(fbm(q + time * .012), fbm(q + vec2(5.2, 1.3) - time * .01));
-  float f = fbm(q + 2.6 * w);
-  float g = fbm(q * 2.1 - 1.7 * w + 9.);
-  vec3 r = mix(c[0], c[1], smoothstep(.36, .62, f));
-  r = mix(r, c[2], smoothstep(.5, .78, f * .72 + g * .3) * .85);
-  r = mix(r, c[3], smoothstep(.62, .86, g * .6 + w.x * .42) * .62);
-  // 마른 물감 가장자리
-  float rim = 1. - smoothstep(0., .035, abs(f - .53));
-  r = mix(r, c[2], rim * .28);
-  rim = 1. - smoothstep(0., .02, abs(g - .58));
-  r = mix(r, c[3], rim * .1);
-  // 흰 붓 자국
-  r = mix(r, c[0] * 1.02, smoothstep(.56, .7, fbm(vec2(p.x * .9 + p.y * .6, p.y * 5. - p.x * 1.4) + seed)) * .5);
-  // 종이 결
-  return r * (.975 + .05 * noise(p * size.y * .45));
+${FLAME}
+// 붓 자국 하나가 덮는 정도(x)와 가장자리에 고인 물감(y). 결을 따라 길게 늘인 얼룩이다.
+vec2 stroke(vec2 p, float n, float wide){
+  float turn = -.75 + 1.5 * hash(vec2(n, 2.7)); float c = cos(turn), k = sin(turn);
+  vec2 q = mat2(c, -k, k, c) * p * vec2(.75, 1.9) + vec2(hash(vec2(n, 9.1)), hash(vec2(n, 4.9))) * 40.;
+  q += (vec2(noise(q * 1.3), noise(q * 1.3 + 7.)) - .5) * 1.1;
+  float d = noise(q * 1.25) * .8 + noise(q * 3.1) * .16 + noise(q * 11.) * .035 + noise(q * 38.) * .012 - .56;
+  // 한쪽은 또렷하게 마르고 한쪽은 물에 풀린다
+  float blur = mix(.008, .34, smoothstep(.3, .62, noise(q * .9 + 3.))) + wide;
+  return vec2(smoothstep(0., blur, d), exp(-abs(d - .004) * 70.) * step(blur, .05));
 }
-float ringBar(vec2 p){
-  float ring = abs(length((p + vec2(.13, 0.)) * vec2(1.12, 1.)) - .165) - .043;
-  vec2 q = p - vec2(.2, 0.); q.x -= q.y * .1;
-  vec2 d = abs(q) - vec2(.042, .208);
-  return min(ring, max(d.x, d.y));
+vec3 paint(vec2 p, vec3 c[4], float seed, float wash){
+  if (wash < .01) return c[0];
+  float crisp = step(.95, wash);
+  vec2 q = p + vec2(time * .0015, 0.);
+  vec3 r = c[0];
+  for (int i = 0; i < 13; i++) {
+    float n = float(i) + seed * 17.;
+    vec2 s = stroke(q * mix(.55, 1.25 + .1 * float(i), crisp), n, mix(.15, 0., crisp));
+    // 옅은 색부터 짙은 색까지 번갈아 얹고, 사이사이 종이 색으로 덮는다
+    int k = int(mod(float(i), 5.));
+    vec3 tint = k == 1 ? c[2] : k == 2 ? mix(c[0], vec3(1., 1., .94), .35 * crisp) : k == 4 ? c[3] : c[1];
+    float much = k == 4 ? .5 : .66;
+    r = mix(r, tint, s.x * much * (.55 + .45 * noise(q * 2.3 + n)));
+    r *= 1. - s.y * .05 * crisp;
+  }
+  vec2 light = stroke(q * 1.1, seed * 17. + 31., mix(.2, .12, crisp));
+  r = mix(r, mix(c[0], vec3(1., 1., .96), .35), light.x * .8);
+  return mix(c[0], r, min(1., wash)) * (.99 + .018 * noise(p * size.y * .45));
+}
+vec3 heatColor(float h){
+  vec3 c = mix(vec3(.55, .03, .02), vec3(.89, .11, .05), smoothstep(.1, .42, h));
+  c = mix(c, vec3(1., .46, .1), smoothstep(.5, .74, h));
+  return mix(c, vec3(1., .88, .5), smoothstep(.78, .98, h));
+}
+// 아이콘 안을 채우는 불꽃들: 여러 송이가 겹쳐 타오르고, 한 송이씩 나타난다
+vec4 fireIn(vec2 m){
+  vec3 c = vec3(0.); float cover = 0.;
+  for (int i = 0; i < 26; i++) {
+    float n = float(i);
+    vec2 r = vec2(hash(vec2(n, 3.1)), hash(vec2(n, 8.7)));
+    float born = smoothstep(n / 30., n / 30. + .16, fill);
+    // 흩어질 때는 송이마다 다른 때에 떨어져 나간다
+    born *= 1. - smoothstep(r.x * .75, r.x * .75 + .25, loose);
+    if (born <= 0.) continue;
+    // 아래에서 위로 천천히 타오르며 되풀이한다
+    float rise = fract(r.y + time * (.018 + r.x * .02));
+    vec2 at = (1. + loose * .5) * vec2((r.x - .5) * .62 + sin(time * .3 + n) * .02, rise * 1.15 - .6);
+    float tall = (.13 + .13 * hash(vec2(n, 5.5))) * born * smoothstep(0., .12, rise) * smoothstep(1., .86, rise);
+    tall *= mix(1., .42, smoothstep(0., .22, loose));
+    if (tall <= .002) continue;
+    vec2 q = (m - at) / vec2(tall * .95, tall);
+    float turn = (r.x - .5) * .9; q = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * q;
+    float d = flame(q, time * 1.6 + n * 2.1);
+    float soft = mix(.3, .05, born);
+    float on = smoothstep(-soft * .4, soft, d);
+    float core = clamp(d * 1.5 - q.y * .32 + .22 + .16 * hash(vec2(n, 1.9)), 0., 1.);
+    vec3 tint = heatColor(core + (fbm(q * 2. + n) - .5) * .35);
+    // 겹친 불꽃마다 가장자리가 어둡게 남아 한 송이씩 읽힌다
+    tint *= mix(.72, 1., smoothstep(.0, .16, d));
+    c = mix(c, tint, on); cover = max(cover, on);
+  }
+  // 다 차면 불꽃 사이의 빈틈도 붉게 채워진다
+  float base = smoothstep(.55, 1., fill + (fbm(m * 6.) - .5) * .4) * (1. - smoothstep(0., .22, loose));
+  vec3 deep = heatColor(.2 + fbm(m * vec2(5., 3.4) - vec2(0., time * .18)) * .5);
+  return vec4(mix(deep, c, cover), max(cover, base));
+}
+vec3 hero(vec3 base, vec2 p, vec2 at){
+  float aspect = size.x / size.y;
+  if (mark > .001) {
+    float tall = .56 * zoom * min(1., aspect / .62);
+    vec2 m = (p - vec2(-.005, .012)) / tall;
+    // 텍스처 안에서 아이콘이 차지하는 크기로 바꾼다
+    vec2 s = vec2(.5 + m.x * ${((FIELD.height - FIELD.pad * 2) / FIELD.width).toFixed(4)}, .5 - m.y * ${((FIELD.height - FIELD.pad * 2) / FIELD.height).toFixed(4)});
+    float d = 0.; vec2 n = vec2(0.);
+    if (s.x > 0. && s.x < 1. && s.y > 0. && s.y < 1.) {
+      vec2 e = vec2(2.5 / ${FIELD.width}., 2.5 / ${FIELD.height}.);
+      d = (texture(icon, s).r - .502) * 2.;
+      n = vec2(texture(icon, s + vec2(e.x, 0.)).r - texture(icon, s - vec2(e.x, 0.)).r, texture(icon, s - vec2(0., e.y)).r - texture(icon, s + vec2(0., e.y)).r) * 8.;
+    } else d = -1.;
+    float inside = smoothstep(-.012 - soft, .014 + soft, d) * mark;
+    vec4 fire = fireIn(m);
+    // 유리: 가장자리가 하얗게 빛나고 속은 바탕이 비친다
+    float rim = exp(-max(d, 0.) * 9.);
+    vec3 glass = mix(base, vec3(1.), .16 + rim * .84);
+    vec3 body = mix(glass, fire.rgb, fire.a * mix(1., .72, rim));
+    body += pow(max(0., dot(n, normalize(vec2(-.6, .8)))), 2.) * rim * .5;
+    body = mix(body, vec3(1., .93, .88), rim * .34);
+    // 둘레로 번지는 흰 빛과 불빛
+    base = mix(base, vec3(1.), exp(-max(-d, 0.) * 11.) * (1. - step(0., d)) * .55 * mark);
+    base += vec3(1., .4, .12) * exp(-max(-d, 0.) * 5.) * .1 * fill * (1. - loose) * mark;
+    base = mix(base, body, inside);
+  }
+  if (ink > .001) {
+    // 영문: 붉은 물감이 군데군데 배어 나오고 흰색으로 마른다
+    float w = texture(words, (vec2(at.x, 1. - at.y) - .5) / grow + .5).a;
+    vec2 far = abs(at - .5) / grow;
+    w *= step(max(far.x, far.y), .5);
+    float margin = ink * 1.5 - fbm(p * 3.4 + 7.) - .12;
+    vec3 wet = mix(vec3(.9, .16, .1), vec3(1., .6, .46), fbm(p * 7.));
+    base = mix(base, mix(wet, vec3(1.), smoothstep(.1, .42, margin)), w * smoothstep(0., .07, margin));
+  }
+  return base;
+}
+// 멀리서 번지는 옅은 큰 불꽃들
+vec3 floating(vec3 base, vec2 p, vec3 tint){
+  float aspect = size.x / size.y;
+  for (int i = 0; i < 20; i++) {
+    float n = float(i);
+    vec2 r = vec2(hash(vec2(n, 12.1)), hash(vec2(n, 4.3)));
+    float go = fract(r.y + time * .008 * (1. + r.x) + drift * (.05 + r.x * .07));
+    vec2 at = vec2((r.x * 1.25 - .625) * aspect + sin(time * .2 + n) * .04, go * 1.7 - .85);
+    float tall = .05 + .2 * pow(hash(vec2(n, 7.7)), 1.8);
+    float turn = (hash(vec2(n, 2.2)) - .5) * 1.7 + sin(time * .25 + n) * .2;
+    vec2 q = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * (p - at) / vec2(tall * .95, tall);
+    float d = flame(q, n * 3. + time * .5);
+    base = mix(base, tint * (.98 + .03 * noise(q * 3. + n)), smoothstep(0., .03, d) * .6 * drifting);
+  }
+  return base;
 }
 void main(){
   vec2 p = (uv - .5) * vec2(size.x / size.y, 1.);
-  vec3 first = paint(p, a, seedA);
-  // 첫 장면은 빈 종이에서 불꽃이 터지며 물감이 퍼진다
+  vec3 first = paint(p, a, seedA, washA);
+  // 열 때: 빈 종이에서 물감이 퍼진다
   float spread = length(p) + (fbm(p * 3.) - .5) * .55;
-  first = mix(vec3(.992, .985, .97), first, smoothstep(0., .3, reveal * 1.9 - spread));
-  if (mark > .001) {
-    // 가운데의 01: 유리 안에 불이 담긴 덩어리
-    vec2 m = (p - vec2(0., .055)) / (.7 + .1 * mark); float narrow = min(1., size.x / size.y / .95); m /= narrow;
-    float d = ringBar(m);
-    vec2 e = vec2(.006, 0.);
-    vec2 n = vec2(ringBar(m + e.xy) - d, ringBar(m + e.yx) - d) / e.x;
-    float inside = smoothstep(.003, -.003, d);
-    float heat = fbm(vec2(m.x * 7., m.y * 4.5 - time * .42) + fbm(m * 5. + time * .1) * 1.4);
-    float level = smoothstep(.06, -.06, m.y + .24 - fill * .52 + (heat - .5) * .2);
-    vec3 fire = mix(vec3(.5, .03, .03), vec3(.9, .16, .06), smoothstep(.25, .52, heat));
-    fire = mix(fire, vec3(1., .55, .14), smoothstep(.5, .68, heat));
-    fire = mix(fire, vec3(1., .9, .55), smoothstep(.66, .82, heat));
-    float deep = smoothstep(0., -.04, d);
-    vec3 glass = mix(first, vec3(1.), .28);
-    vec3 body = mix(glass, fire * (.72 + .35 * deep), level);
-    float light = max(0., dot(n, normalize(vec2(-.6, .8))));
-    body += pow(light, 3.) * (1. - deep) * .75;
-    body -= max(0., dot(n, normalize(vec2(.6, -.8)))) * (1. - deep) * .18;
-    // 아래로 떨어지는 그림자와 둘레의 불빛
-    float shade = smoothstep(.1, -.02, ringBar(m + vec2(-.012, .03)));
-    first = mix(first, first * vec3(.72, .5, .45), shade * (1. - inside) * .5 * mark);
-    first += vec3(1., .45, .12) * exp(-max(d, 0.) * 16.) * .2 * mark * fill;
-    first = mix(first, body, inside * mark);
+  first = mix(vec3(.992, .985, .97), first, smoothstep(0., .3, open * 2.3 - .4 - spread));
+  if (drifting > 0.) first = floating(first, p, a[3]);
+  if (path > 0.) {
+    // 바닥의 밝은 길: 아래에서부터 칠해진다
+    float half_ = (.03 - p.y) * 1.28 + .05 + (fbm(vec2(p.y * 9., sign(p.x) * 3.)) - .5) * .09;
+    float lane = smoothstep(.012, -.012, abs(p.x) - half_) * smoothstep(.03, -.02, p.y);
+    lane *= smoothstep(0., .22, path * 1.3 - (p.y + .5) * 1.7 + (fbm(p * 5.) - .5) * .3);
+    first = mix(first, vec3(.933, .886, .894), lane);
+  }
+  if (splash > 0.) {
+    vec2 g = p * 42.; vec2 cell = floor(g); float pick = hash(cell);
+    vec2 off = vec2(hash(cell + 3.), hash(cell + 9.)) * .7 + .15;
+    float dot_ = smoothstep(.02, -.02, length(fract(g) - off) - .03 - .07 * hash(cell + 5.));
+    float near = smoothstep(.85, .1, length(p * vec2(.75, 1.)));
+    first = mix(first, mix(vec3(.93, .38, .2), vec3(.96, .68, .3), hash(cell + 1.)), dot_ * step(1. - .2 * near, pick) * .55 * splash);
+  }
+  if (onNext < .5) first = hero(first, p, uv);
+  if (single > .001) {
+    // 가운데 불꽃 한 송이
+    vec2 q = (p - vec2(0., .0)) / (.056 * single);
+    float d = flame(q, time * 2.4);
+    vec3 c = heatColor(clamp(d * 1.5 - q.y * .36 + .3, 0., 1.));
+    first = mix(first, c, smoothstep(0., .07, d));
   }
   vec3 r = first;
   if (burn > .0001) {
-    float m = length(p * vec2(.8, 1.)) * .78 + (fbm(p * 2.6 + seedB * 3.) - .5) * 1.1 + (noise(p * 42.) - .5) * .035;
-    float d = burn * 1.75 - .28 - m;
-    vec3 next = paint(p, b, seedB);
-    // 타기 전: 누렇게 그을리다 검게
-    r = mix(r, r * vec3(.78, .55, .36), smoothstep(-.2, -.02, d) * .8);
-    r = mix(r, vec3(.1, .04, .025), smoothstep(-.045, -.006, d));
-    // 불붙은 가장자리
-    float lively = .75 + .25 * noise(p * 9. + time * 1.3);
-    vec3 ember = mix(vec3(1., .86, .45), vec3(.95, .25, .05), smoothstep(0., .026, d));
-    r = mix(r, ember * lively + .12, smoothstep(-.007, .003, d));
-    r = mix(r, next, smoothstep(.01, .032, d));
-    r += vec3(1., .42, .1) * exp(-abs(d) * 20.) * .3 * lively;
+    // 물에 젖은 종이가 찢기듯 가운데에서 번진다
+    float m = length(p * vec2(.72, 1.)) * 1.1 + (fbm(p * 1.9 + seedB * 3.) - .5) * .42 + (noise(p * 46.) - .5) * .022;
+    float d = pow(burn, 1.25) * 1.34 - .1 - m;
+    vec3 next = paint(p, b, seedB, washB);
+    if (onNext > .5) next = hero(next, p, uv);
+    r = mix(r, mix(r, b[0], .5), smoothstep(-.09, 0., d));
+    r = mix(r, next, smoothstep(0., .012, d));
+    // 물감이 고인 가장자리
+    r = mix(r, mix(next, b[2], .6) * .97, exp(-abs(d - .006) * 90.) * .6);
   }
   color = vec4(r, 1.);
 }`;
 
-// 불티와 불꽃: 점마다 난수로 자리와 시작 시각을 정하고, 시간만으로 움직인다.
+// 날아다니는 불꽃: 앞 220송이는 늘 떠다니고, 뒤 130송이는 가운데에서 터져 사방으로 흩어진다
+const FLYING = 220;
+const BURSTING = 130;
 const SPARKS = `#version 300 es
 precision highp float;
-uniform vec2 size; uniform float time, density, drift, amount; uniform vec4 burst[6];
-out float life; out float heat; out float lean;
+uniform vec2 size; uniform float time, density, drift, amount, burst;
+out float life; out vec2 spin; out float sway; out float tone;
 float h(float n){ return fract(sin(n * 127.1) * 43758.5453); }
 void main(){
   float id = float(gl_VertexID); float aspect = size.x / size.y;
-  vec2 p; float s;
-  if (gl_VertexID < 260) {
-    // 늘 떠오르는 불티
-    float speed = .05 + h(id + 3.) * .1;
-    float t = fract(h(id) + time * speed * .55 + drift * (.25 + h(id + 9.) * .5));
-    p = vec2((h(id + 1.) * 2. - 1.) * aspect * 1.05, -1.1 + t * 2.3);
-    p.x += sin(time * (.35 + h(id + 5.)) + id) * .07 + sin(p.y * 3. + id) * .06;
-    float near = h(id + 7.);
-    s = mix(2.2, 8., near * near * near);
-    if (near > .965) s = 20.;
-    life = smoothstep(0., .12, t) * smoothstep(1., .7, t) * step(h(id + 11.), amount) * (near > .965 ? .7 : .95);
-    heat = h(id + 13.); lean = .5;
+  vec2 p; float s; float turn;
+  if (gl_VertexID < ${FLYING}) {
+    // 굴리는 만큼 카메라가 앞으로 나아가듯 밖으로 흘러간다
+    float t = fract(h(id) + time * (.01 + h(id + 3.) * .014) + drift * .16 * (.6 + h(id + 9.)));
+    float angle = h(id + 1.) * 6.2832;
+    float far = mix(.06, 1.5, t * t);
+    p = vec2(cos(angle) * aspect, sin(angle)) * far * (.55 + .45 * h(id + 2.));
+    p += vec2(sin(time * .5 + id), cos(time * .37 + id * 2.)) * .025;
+    s = mix(1.6, 15., t * t) * (.5 + h(id + 7.) * .9);
+    if (h(id + 21.) > .975) s *= 2.6;
+    life = smoothstep(0., .1, t) * smoothstep(1., .9, t) * step(h(id + 11.), amount);
+    turn = (h(id + 5.) - .5) * 2.4 + sin(time * (.5 + h(id + 6.)) + id) * .6;
   } else {
-    // 터지는 불꽃: 여섯 자리에 110줄씩, 줄마다 꼬리 9점
-    int n0 = gl_VertexID - 260; int k = n0 / 990; vec4 f = burst[k];
-    int rest = n0 - k * 990; float n = float(rest / 9); float tail = float(rest % 9);
-    float key = n + float(k) * 211.;
-    float since = time - f.z; float t = max(0., since - tail * .055);
-    float span = 2.6 + h(key) * 1.1;
-    // 바깥 꽃잎 모양 두 겹과 안쪽 한 겹
-    float ring = n < 54. ? 1. : n < 86. ? .68 : .36;
-    float angle = n * 2.39996 + f.z * 3.;
-    float v = ring * (.9 + h(key + 2.) * .2) * f.w;
-    float go = 1. - exp(-t * 1.9);
-    p = f.xy + vec2(cos(angle), sin(angle)) * v * go - vec2(0., .13 * t * t * .5);
-    float old = clamp(since / span, 0., 1.);
-    s = mix(7.5, 3., old) * (1. - tail * .085) * (.6 + .5 * f.w);
-    life = since < 0. ? 0. : smoothstep(0., .08, since) * pow(1. - old, .8) * (1. - tail * .1);
-    // 끝 무렵에는 불티로 부서지며 천천히 반짝임
-    life *= 1. - smoothstep(.55, 1., old) * .5 * (.5 + .5 * sin(since * 7. + key * 3.));
-    heat = clamp(old * .8 + tail * .07 + (n < 54. ? .12 : 0.), 0., 1.); lean = 0.;
+    float key = id * 1.7;
+    float angle = h(key) * 6.2832; float reach = pow(h(key + 1.), .6);
+    float go = 1. - exp(-burst * (1.2 + h(key + 4.) * 1.6));
+    p = vec2(cos(angle) * aspect * .8, sin(angle)) * reach * go * 1.35;
+    p.y -= burst * burst * .05;
+    s = mix(3., 13., h(key + 2.) * h(key + 2.)) * (.6 + go * .7);
+    life = smoothstep(0., .06, burst) * smoothstep(2.3, 1.2, burst + h(key + 3.) * .5);
+    turn = angle - 1.5708 + sin(time * 1.3 + key) * .5;
   }
+  spin = vec2(cos(turn), sin(turn)); sway = time * 3. + id; tone = h(id + 13.);
   gl_Position = vec4(p / vec2(aspect, 1.), 0., 1.);
-  gl_PointSize = life > 0. ? s * density * 2.6 : 0.;
+  gl_PointSize = life > 0. ? s * density * 2. : 0.;
 }`;
 const SPARK = `#version 300 es
 precision highp float;
-in float life; in float heat; in float lean; out vec4 color;
+in float life; in vec2 spin; in float sway; in float tone; out vec4 color;
+${FLAME}
 void main(){
-  vec2 p = gl_PointCoord * 2. - 1.;
-  float r = length(p); if (r > 1.) discard;
-  float core = smoothstep(.42, .18, r), glow = pow(1. - r, 2.4);
-  vec3 c = mix(vec3(1., .62, .1), vec3(.84, .11, .04), smoothstep(.05, .6, heat));
-  // 불꽃의 심은 희게, 둘레는 붉게 번져 밝은 종이 위에서도 또렷함
-  vec3 inner = mix(vec3(1., .96, .78), c, smoothstep(0., .4, heat));
-  vec3 halo = mix(vec3(.98, .4, .06), vec3(.78, .1, .04), heat);
-  float soft = glow * mix(.55, .36, lean * 2.) * life, hard = core * life;
-  color = vec4(halo * soft * (1. - hard) + inner * hard, soft * (1. - hard) + hard);
+  vec2 p = (gl_PointCoord * 2. - 1.) * vec2(1., -1.) * 1.25;
+  p = mat2(spin.x, -spin.y, spin.y, spin.x) * p;
+  float d = flame(p, sway);
+  float on = smoothstep(0., .14, d) * life;
+  if (on < .01) discard;
+  float core = clamp(d * 1.6 - p.y * .36 + .12 + tone * .2, 0., 1.);
+  vec3 c = mix(vec3(.78, .05, .04), vec3(.92, .13, .07), smoothstep(.05, .5, core));
+  c = mix(c, vec3(1., .48, .13), smoothstep(.62, .85, core));
+  c = mix(c, vec3(1., .9, .55), smoothstep(.88, 1., core));
+  color = vec4(c * on, on);
 }`;
 
 export interface FireFrame {
-  // 지금 장면과 다음 장면의 색(0~1 값 12개)과 씨앗
+  // 지금 장면과 다음 장면의 색(0~1 값 12개), 씨앗, 번짐의 세기
   from: Float32Array;
   to: Float32Array;
   seeds: readonly [number, number];
+  wash: readonly [number, number];
   burn: number;
-  // 첫 장면에서 물감이 퍼진 정도, 01이 보이는 정도, 불이 차오른 정도
-  reveal: number;
+  open: number;
   mark: number;
   fill: number;
-  // 불티의 양(0~1)과 스크롤로 밀린 정도
+  zoom: number;
+  ink: number;
+  // 영문의 크기, 안의 불꽃이 흩어진 정도, 아이콘이 흐린 정도
+  grow: number;
+  loose: number;
+  soft: number;
+  // 아이콘과 영문을 다음 장면 쪽에 그린다(끝에서 처음으로 이어질 때)
+  onNext: boolean;
+  single: number;
+  drifting: number;
+  path: number;
+  splash: number;
   amount: number;
   drift: number;
+  burst: number;
 }
+// 숫자 하나로 넘기는 값
+const PLAIN = [
+  "burn",
+  "open",
+  "mark",
+  "fill",
+  "zoom",
+  "ink",
+  "grow",
+  "loose",
+  "soft",
+  "single",
+  "drifting",
+  "drift",
+  "path",
+  "splash",
+] as const;
 
 export function paletteOf(colors: readonly string[]): Float32Array {
   return Float32Array.from(
@@ -174,9 +305,14 @@ export function paletteOf(colors: readonly string[]): Float32Array {
   );
 }
 
-export function createFire(canvas: HTMLCanvasElement) {
+export function createFire(
+  canvas: HTMLCanvasElement,
+  words: readonly [string, string],
+  family: string,
+) {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
-  if (!gl) return null;
+  const field = emblemField();
+  if (!gl || !field) return null;
   const program = (vertex: string, fragment: string) => {
     const made = gl.createProgram();
     for (const [type, source] of [
@@ -216,28 +352,60 @@ export function createFire(canvas: HTMLCanvasElement) {
   gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
   const none = gl.createVertexArray();
 
-  let density = 1;
-  // 불꽃 여섯: x, y, 터진 시각, 크기
-  const bursts = new Float32Array(24).fill(-99);
-  let turn = 0;
+  const texture = (unit: number) => {
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    for (const [name, value] of [
+      [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+      [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+      [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+    ] as const)
+      gl.texParameteri(gl.TEXTURE_2D, name, value);
+  };
+  texture(0);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.R8,
+    FIELD.width,
+    FIELD.height,
+    0,
+    gl.RED,
+    gl.UNSIGNED_BYTE,
+    field,
+  );
+  texture(1);
+  const sheet = document.createElement("canvas");
 
+  let density = 1;
+  let coarse = 1;
   const size = () => {
     // 물감은 부드러워서 화면보다 성기게 그려도 티가 나지 않는다.
     density = Math.min(1.5, window.devicePixelRatio);
-    const scale = Math.min(1, 1500 / (canvas.clientWidth * density));
-    density *= scale;
+    density *= Math.min(1, 1500 / (canvas.clientWidth * density));
+    density *= coarse;
     canvas.width = Math.max(1, Math.round(canvas.clientWidth * density));
     canvas.height = Math.max(1, Math.round(canvas.clientHeight * density));
+    sheet.width = canvas.width;
+    sheet.height = canvas.height;
+    drawWords(sheet, words, family);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet);
   };
   const watch = new ResizeObserver(size);
   watch.observe(canvas);
   size();
 
   return {
-    /** 불꽃 하나를 터뜨린다. x·y는 화면 가운데가 0, 위아래 끝이 ±1 */
-    burst(x: number, y: number, time: number, power: number) {
-      bursts.set([x, y, time, power], turn * 4);
-      turn = (turn + 1) % 6;
+    /** 글꼴을 늦게 받았을 때 영문을 다시 쓴다. */
+    rewrite: size,
+    /** 느린 기기에서는 더 성기게 그린다(두 번까지). */
+    ease() {
+      if (coarse < 0.6) return;
+      coarse *= 0.75;
+      size();
     },
     draw(time: number, frame: FireFrame) {
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -247,14 +415,16 @@ export function createFire(canvas: HTMLCanvasElement) {
       gl.bindVertexArray(quad);
       gl.uniform2f(paper.at("size"), canvas.width, canvas.height);
       gl.uniform1f(paper.at("time"), time);
-      gl.uniform1f(paper.at("burn"), frame.burn);
+      for (const name of PLAIN) gl.uniform1f(paper.at(name), frame[name]);
+      gl.uniform1f(paper.at("onNext"), frame.onNext ? 1 : 0);
       gl.uniform1f(paper.at("seedA"), frame.seeds[0]);
       gl.uniform1f(paper.at("seedB"), frame.seeds[1]);
-      gl.uniform1f(paper.at("reveal"), frame.reveal);
-      gl.uniform1f(paper.at("mark"), frame.mark);
-      gl.uniform1f(paper.at("fill"), frame.fill);
+      gl.uniform1f(paper.at("washA"), frame.wash[0]);
+      gl.uniform1f(paper.at("washB"), frame.wash[1]);
       gl.uniform3fv(paper.at("a"), frame.from);
       gl.uniform3fv(paper.at("b"), frame.to);
+      gl.uniform1i(paper.at("icon"), 0);
+      gl.uniform1i(paper.at("words"), 1);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -266,12 +436,14 @@ export function createFire(canvas: HTMLCanvasElement) {
       gl.uniform1f(sparks.at("density"), density);
       gl.uniform1f(sparks.at("drift"), frame.drift);
       gl.uniform1f(sparks.at("amount"), frame.amount);
-      gl.uniform4fv(sparks.at("burst"), bursts);
-      gl.drawArrays(gl.POINTS, 0, 260 + 6 * 990);
+      gl.uniform1f(sparks.at("burst"), frame.burst);
+      gl.drawArrays(gl.POINTS, 0, FLYING + BURSTING);
     },
     dispose() {
       watch.disconnect();
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      // 연결을 끊으면 같은 캔버스를 다시 쓸 수 없다(개발 모드는 효과를 두 번 건다). 만든 것만 지운다.
+      gl.deleteProgram(paper.made);
+      gl.deleteProgram(sparks.made);
     },
   };
 }

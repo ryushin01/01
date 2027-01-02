@@ -10,6 +10,7 @@ import * as z from "zod/mini";
 import { CATEGORIES, categorySummary, dealTitleTransitionName } from "@/entities/product";
 import { pageMetadata } from "@/shared/seo";
 import { FireStage } from "./fire-stage";
+import styles from "./fire-stage.module.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("common.nav");
@@ -32,33 +33,42 @@ export async function EventPage() {
     return { category, dealCount, maxDiscount, name: tc(`${category}.name`) };
   });
   // 줄 단위로 나타나는 글은 배열로 적어 두었다.
-  const story = z.array(z.string()).parse(t.raw("story"));
-  const offer = z.array(z.string()).parse(t.raw("offer"));
+  const lines = (key: string) => z.array(z.string()).parse(t.raw(key));
   return (
     <>
       <FireStage
         title={t("title")}
-        lead={t("subtitle")}
-        arcTop={t("arcTop")}
-        arcBottom={t("arcBottom")}
+        titleLines={lines("titleLines")}
         hint={t("scrollHint")}
-        storyEyebrow={t("storyEyebrow")}
-        story={story}
+        words={[t("arcTop"), t("arcBottom")]}
+        menu={{ open: t("menuOpen"), close: t("menuClose"), home: t("home") }}
+        heads={lines("heads")}
+        tails={lines("tails")}
+        texts={{
+          about1: lines("about1"),
+          about2: lines("about2"),
+          story1: lines("story1"),
+          story2: lines("story2"),
+          story3: lines("story3"),
+          group: lines("group"),
+        }}
         deals={deals.map(({ category, dealCount, maxDiscount, name }) => ({
           category,
           name,
-          lines: offer.map((line) => line.replace("{max}", String(maxDiscount))),
-          title: t("bannerTitle", { category: name, max: maxDiscount }),
+          offer: t("upTo", { max: maxDiscount }),
           count: t("dealCount", { count: dealCount }),
+          label: t("bannerTitle", { category: name, max: maxDiscount }),
         }))}
-        go={t("go")}
+        viewDeals={t("viewDeals")}
+        viewShop={t("viewShop")}
         nav={t("scenes")}
-        sceneNames={[t("sceneSpark"), t("sceneStory"), ...deals.map(({ name }) => name)]}
+        sceneNames={lines("sceneNames")}
       />
-      {/* 연출 없이도 쓸 수 있는 할인 목록. 같은 기능(카테고리 할인으로 가기)을 평범한 링크 목록으로도 늘 둔다. */}
+      {/* 움직임 줄이기나 WebGL이 없는 기기에서 무대 아래에 보이는 할인 목록. 무대가 도는 동안에는 무대 안의 카드가 대신한다. */}
       <Stack
         as="section"
         aria-labelledby="deal-list"
+        className={styles.list}
         maxW="7xl"
         mx="auto"
         px={{ base: "4", md: "8" }}

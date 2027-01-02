@@ -69,18 +69,18 @@ async function shot(page: Page, name: string): Promise<void> {
   await shot(page, "shop-map");
 }
 
-// 이벤트 첫 화면: 불이 차오른 01과 불꽃
+// 이벤트 첫 화면: 안에서 불꽃이 타는 아이콘
 {
   const page = await open("/event");
   await page.waitForTimeout(8200);
   await shot(page, "event-intro");
 }
 
-// 이벤트 할인 장면: 선글라스 장면이 불에 타들어 가기 시작할 때
+// 이벤트 모음 장면: 할인하는 상품 여섯
 {
   const page = await open("/event");
   await page.waitForTimeout(1500);
-  await page.evaluate(() => window.scrollTo({ top: window.innerHeight * 1.5 * 2.52 }));
+  await page.evaluate(() => window.scrollTo({ top: window.innerHeight * 28 }));
   await page.waitForTimeout(3000);
   await shot(page, "event-map");
 }

@@ -8,6 +8,7 @@
 import NextLink from "next/link";
 import { type CSSProperties, useEffect, useRef } from "react";
 import type { Category } from "@/entities/product";
+import { hasFastGraphics } from "@/shared/lib";
 import { createFire, paletteOf } from "../lib/fire";
 import { PALETTES, SCENE_LENGTH, SCENES, sceneAt, smooth, wordsAt } from "../model/scenes";
 import styles from "./fire-stage.module.css";
@@ -65,6 +66,8 @@ export function FireStage(text: Props) {
     const canvas = canvasRef.current;
     if (!road || !canvas) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // 그래픽 장치가 없으면 첫 불꽃을 그리는 동안 글이 몇 초씩 늦어지므로, 글을 기다림 없이 보인다.
+    const waits = !calm && hasFastGraphics();
     const fire = createFire(canvas);
     road.dataset.live = fire ? "fire" : "plain";
     const scenes = [...road.querySelectorAll<HTMLElement>("[data-scene]")];
@@ -82,7 +85,7 @@ export function FireStage(text: Props) {
       if (box.bottom < 0 || document.hidden) return;
       begun ||= now;
       const time = now / 1000;
-      const since = calm ? 9 : (now - begun) / 1000;
+      const since = waits ? (now - begun) / 1000 : 9;
       const unit = window.innerHeight * SCENE_LENGTH;
       const goal = Math.max(0, -box.top / unit);
       position = position < 0 || calm ? goal : position + (goal - position) * 0.14;

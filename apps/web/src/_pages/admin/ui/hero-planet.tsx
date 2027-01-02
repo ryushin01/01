@@ -88,6 +88,7 @@ export function HeroPlanet({ labels }: { labels: Array<{ title: string; detail: 
       const time = reducedMotion ? 0 : (now - start) / 1000;
       planet.rotation.y = time * 0.05;
       // 위성을 궤도 위의 지금 위치로 옮긴다. `% 1`을 두 번 써서 음수가 나와도 0~1 사이로 맞춘다.
+      const placed: Array<{ x: number; y: number }> = [];
       orbits.forEach((orbit, index) => {
         const point = orbit.curve.getPoint(
           (((time * orbit.speed + orbit.phase / (Math.PI * 2)) % 1) + 1) % 1,
@@ -103,7 +104,12 @@ export function HeroPlanet({ labels }: { labels: Array<{ title: string; detail: 
             camera,
             canvas,
           );
-          label.style.transform = `translate(${x + 10}px, ${y - 8}px)`;
+          // 위성 둘이 만나면 뒤 이름표를 아래로 내려 겹치지 않게 한다.
+          let top = y - 8;
+          for (const other of placed)
+            if (Math.abs(other.x - x) < 110 && Math.abs(other.y - top) < 36) top = other.y + 36;
+          if (inFront) placed.push({ x, y: top });
+          label.style.transform = `translate(${x + 10}px, ${top}px)`;
           label.style.opacity = inFront ? "1" : "0";
         }
       });

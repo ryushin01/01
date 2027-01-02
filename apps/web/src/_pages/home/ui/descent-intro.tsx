@@ -7,8 +7,9 @@
  */
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { type IntroRegion, introRegion, isDemo } from "@/shared/config";
+import { readDemoDb } from "@/shared/demo";
 import { hasFastGraphics } from "@/shared/lib";
-import { INTRO_REGION } from "../config/region";
 import type { Descent } from "../lib/descent/scene.mjs";
 import styles from "./descent-intro.module.css";
 
@@ -35,6 +36,8 @@ const STILLS = [
 
 // 화면 문구(서버 컴포넌트가 번역해서 넘긴다)
 interface Props {
+  // 내려갈 지역(관리 화면에서 고름)
+  region: IntroRegion;
   label: string;
   title: string;
   line: string;
@@ -78,8 +81,12 @@ function remember() {
 /**
  * 건너뛰기·Escape로 바로 메인으로 갈 수 있고, 떠 있는 동안 뒤의 본문은 inert다.
  */
-export function DescentIntro(text: Props) {
+export function DescentIntro({ region, ...text }: Props) {
   const router = useRouter();
+  const chosen = useEffectEvent(() =>
+    // 공개 데모에서는 이 브라우저의 관리자가 고른 지역을 쓴다.
+    isDemo ? introRegion(readDemoDb().region) : region,
+  );
   const [active, setActive] = useState(true);
   const [open, setOpen] = useState(false);
   const [stills, setStills] = useState(false);
@@ -148,7 +155,7 @@ export function DescentIntro(text: Props) {
           .then(({ createDescent }) =>
             createDescent({
               canvas,
-              region: INTRO_REGION,
+              region: chosen(),
               onLoad: (ratio) => {
                 // 장면을 다 만들 때까지는 100%로 두지 않는다.
                 loaded = Math.min(0.99, ratio);

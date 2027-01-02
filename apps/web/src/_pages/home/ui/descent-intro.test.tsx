@@ -6,6 +6,7 @@
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { introRegion } from "@/shared/config";
 
 const push = mock((_href: string) => {});
 mock.module("next/navigation", () => ({ useRouter: () => ({ push }) }));
@@ -14,6 +15,7 @@ const { DescentIntro, INTRO_BOOT_SCRIPT, INTRO_DONE_EVENT, INTRO_SEEN_KEY, INTRO
   await import("./descent-intro");
 
 const TEXT = {
+  region: introRegion(null),
   label: "01 시작 화면",
   title: "01 제로원",
   line: "궤도 위의 패션 편집숍",

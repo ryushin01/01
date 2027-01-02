@@ -33,7 +33,14 @@ for (const path of PUBLIC_PAGES) {
 
 test("axe: 로그인 뒤 화면(결제·주문·관리)", async ({ page }) => {
   await demoLogin(page, "admin");
-  for (const path of ["/admin", "/admin/orders", "/admin/products", "/checkout", "/orders"]) {
+  for (const path of [
+    "/admin",
+    "/admin/orders",
+    "/admin/products",
+    "/admin/region",
+    "/checkout",
+    "/orders",
+  ]) {
     await page.goto(path);
     await expectNoAxeViolations(page);
   }

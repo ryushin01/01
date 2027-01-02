@@ -20,25 +20,25 @@ packages/catalog: 상품 48개·가격·추천(웹과 실시간 서버가 같은
 
 `apps/web/src/app/`의 라우트 파일은 아래 페이지 슬라이스(`src/_pages/<슬라이스>`)를 다시 내보내기만 합니다. `(site)`는 주소에 나타나지 않는 묶음 폴더입니다.
 
-| 주소                                       | 페이지 슬라이스  | 화면                                               |
-| ------------------------------------------ | ---------------- | -------------------------------------------------- |
-| `/`                                        | `home`           | 인트로(첫 방문)·메인                               |
-| `/shop`                                    | `shop`           | 상품 사진 벽                                       |
-| `/shop/category/[category]`                | `category`       | 카테고리별 상품 목록                               |
-| `/shop/products/[slug]`                    | `product`        | 상품 상세                                          |
-| `/shop/search`                             | `search`         | 상품 검색                                          |
-| `/shop/wishlist`                           | `wishlist`       | 찜 목록                                            |
-| `/cart`                                    | `cart`           | 장바구니                                           |
-| `/checkout`                                | `checkout`       | 결제(로그인 필요)                                  |
-| `/orders`                                  | `orders`         | 주문 목록(로그인 필요)                             |
-| `/orders/[id]`                             | `order-detail`   | 주문 상세·취소·교환·반품 신청                      |
-| `/event`                                   | `event`          | 이벤트 불꽃 무대                                   |
-| `/event/[category]`                        | `event-deals`    | 행성(카테고리)별 할인 목록                         |
-| `/consult`                                 | `consult`        | 상담                                               |
-| `/recommend`                               | `recommend`      | 추천                                               |
-| `/login`·`/signup`                         | `login`·`signup` | 로그인(데모 입장 버튼)·가입                        |
-| `/admin`·`/admin/orders`·`/admin/products` | `admin`          | 관리(대시보드·주문·상품 재고, 관리자만)            |
-| `/api/auth/[...all]`                       | (`shared/auth`)  | Better Auth 핸들러(`route.server.ts`, 서버 모드만) |
+| 주소                                                       | 페이지 슬라이스  | 화면                                                |
+| ---------------------------------------------------------- | ---------------- | --------------------------------------------------- |
+| `/`                                                        | `home`           | 인트로(첫 방문)·메인                                |
+| `/shop`                                                    | `shop`           | 상품 사진 벽                                        |
+| `/shop/category/[category]`                                | `category`       | 카테고리별 상품 목록                                |
+| `/shop/products/[slug]`                                    | `product`        | 상품 상세                                           |
+| `/shop/search`                                             | `search`         | 상품 검색                                           |
+| `/shop/wishlist`                                           | `wishlist`       | 찜 목록                                             |
+| `/cart`                                                    | `cart`           | 장바구니                                            |
+| `/checkout`                                                | `checkout`       | 결제(로그인 필요)                                   |
+| `/orders`                                                  | `orders`         | 주문 목록(로그인 필요)                              |
+| `/orders/[id]`                                             | `order-detail`   | 주문 상세·취소·교환·반품 신청                       |
+| `/event`                                                   | `event`          | 이벤트 불꽃 무대                                    |
+| `/event/[category]`                                        | `event-deals`    | 행성(카테고리)별 할인 목록                          |
+| `/consult`                                                 | `consult`        | 상담                                                |
+| `/recommend`                                               | `recommend`      | 추천                                                |
+| `/login`·`/signup`                                         | `login`·`signup` | 로그인(데모 입장 버튼)·가입                         |
+| `/admin`·`/admin/orders`·`/admin/products`·`/admin/region` | `admin`          | 관리(대시보드·주문·상품 재고·인트로 지역, 관리자만) |
+| `/api/auth/[...all]`                                       | (`shared/auth`)  | Better Auth 핸들러(`route.server.ts`, 서버 모드만)  |
 
 ## 웹 앱 설계 원칙
 

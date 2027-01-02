@@ -81,6 +81,8 @@ export const demoDbSchema = z.object({
     ),
     {},
   ),
+  // 관리자가 고른 인트로 지역. 고른 적 없으면 없다.
+  region: z.optional(z.string().check(z.maxLength(40))),
 });
 export type DemoDb = z.infer<typeof demoDbSchema>;
 

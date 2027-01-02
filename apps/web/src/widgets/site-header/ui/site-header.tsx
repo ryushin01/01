@@ -50,6 +50,8 @@ export async function SiteHeader({ user }: { user: SessionUser | null }) {
           px="1"
           maxW="100%"
           overflowX="auto"
+          // 메뉴 안의 숨은 글자가 화면 밖에 놓여 페이지가 가로로 밀리지 않게 한다.
+          position="relative"
           order={{ base: 3, lg: 0 }}
         >
           {/* 메뉴는 목록(ul > li)으로 적어 스크린 리더가 "항목 6개"처럼 알려 준다. */}

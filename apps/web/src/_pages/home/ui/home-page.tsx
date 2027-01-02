@@ -20,11 +20,11 @@ import {
   productsIn,
 } from "@/entities/product";
 import { productEdits } from "@/entities/product/index.server";
-import { isDemo } from "@/shared/config";
+import { introRegion, isDemo } from "@/shared/config";
 import { siteUrl } from "@/shared/config/index.server";
+import { INTRO_REGION_KEY, readSetting } from "@/shared/db";
 import { JsonLdScript, pageMetadata, websiteJsonLd } from "@/shared/seo";
 import { SkipLink } from "@/shared/ui";
-import { INTRO_REGION } from "../config/region";
 import { DescentIntro, INTRO_BOOT_SCRIPT } from "./descent-intro";
 import { GridHover } from "./grid-hover";
 import { HeroChat } from "./hero-chat";
@@ -79,6 +79,7 @@ const SPECS = [1, 2, 3] as const;
  * 그 아래에 LokAI 구성을 옮긴 메인이 있다. 메인은 서버가 전부 그려 두어 인트로 없이도 내용이 그대로 있다.
  */
 export async function HomePage() {
+  const region = introRegion(isDemo ? null : await readSetting(INTRO_REGION_KEY));
   // 묶음별 번역 함수
   const locale = await getLocale();
   const t = await getTranslations("home");
@@ -128,11 +129,12 @@ export async function HomePage() {
       />
       <DescentIntro
         label={ti("label")}
+        region={region}
         title={ti("title")}
         line={ti("line")}
         hint={ti("hint")}
         skip={ti("skip")}
-        place={ti(`regions.${INTRO_REGION.id}`)}
+        place={ti(`regions.${region.id}`)}
         route={ti("route")}
         source={ti("source")}
         enter={ti("enter")}

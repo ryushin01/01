@@ -33,7 +33,7 @@ const rand = (i) => {
 };
 
 /**
- * @param region 내려갈 지역(지도 자료와 매장 자리). config/region.ts에서 온다.
+ * @param region 내려갈 지역(지도 자료와 매장 자리). shared/config/intro-region.ts에서 온다.
  */
 export async function createCity(renderer, region) {
   const SITE = region.site;

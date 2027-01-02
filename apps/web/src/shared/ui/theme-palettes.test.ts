@@ -9,6 +9,7 @@ describe("themeForPath", () => {
     expect(themeForPath("/")).toBe("intro");
     expect(themeForPath("/event")).toBe("event");
     expect(themeForPath("/event/rings")).toBe("event");
+    expect(themeForPath("/admin/orders")).toBe("admin");
     expect(themeForPath("/shop")).toBe("shop");
     expect(themeForPath("/cart")).toBe("shop");
   });

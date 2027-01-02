@@ -523,7 +523,18 @@ export const ko = {
   admin: {
     title: "관리",
     denied: "관리자만 볼 수 있는 화면입니다.",
-    nav: { dashboard: "대시보드", orders: "주문", products: "상품" },
+    nav: { dashboard: "대시보드", orders: "주문", products: "상품", region: "인트로 지역" },
+    live: "행성 01 관제실",
+    map: { zoomIn: "확대", zoomOut: "축소", resetView: "처음 시점" },
+    region: {
+      title: "내려갈 지역",
+      help: "첫 방문 인트로에서 구름을 지나 내려가는 곳입니다. 지점을 고르고 저장하면 다음 방문부터 바뀝니다.",
+      current: "지금 쓰는 지역: {name}",
+      none: "지도에서 지점을 골라 주세요.",
+      save: "이 지역으로 저장",
+      saved: "{name}(으)로 저장했습니다.",
+      failed: "저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.",
+    },
     kpi: {
       revenue: "{days}일 매출",
       orders: "{days}일 주문",
@@ -554,6 +565,12 @@ export const ko = {
     demoReadonly:
       "데모 데이터는 이 브라우저에만 저장됩니다. 위 안내의 '데모 데이터 초기화'로 처음 상태로 돌아갑니다.",
     products: {
+      mapTitle: "01 행성 지도",
+      mapHelp:
+        "지점 하나가 카테고리 하나입니다. 고르면 아래 표가 그 카테고리만 보입니다. 끌거나 방향키로 움직이고 +·-로 확대합니다.",
+      showing: "{name} {count}개",
+      showingAll: "전체 상품 {count}개",
+      showAll: "전체 보기",
       name: "상품",
       category: "카테고리",
       price: "정가",

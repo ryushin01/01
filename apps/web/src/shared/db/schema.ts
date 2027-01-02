@@ -154,3 +154,10 @@ export const productOverrides = pgTable("product_overrides", {
   price: integer("price").notNull(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
+
+/** 관리자가 고른 사이트 설정(이름 → 값). 지금은 인트로에서 내려갈 지역 하나다. */
+export const siteSettings = pgTable("site_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});

@@ -49,5 +49,11 @@ export const MIGRATIONS: ReadonlyArray<{ name: string; statements: readonly stri
     "statements": [
       "CREATE TABLE \"product_overrides\" (\n\t\"slug\" text PRIMARY KEY NOT NULL,\n\t\"name\" text NOT NULL,\n\t\"price\" integer NOT NULL,\n\t\"updated_at\" timestamp DEFAULT now() NOT NULL\n);"
     ]
+  },
+  {
+    "name": "0005_previous_thing",
+    "statements": [
+      "CREATE TABLE \"site_settings\" (\n\t\"key\" text PRIMARY KEY NOT NULL,\n\t\"value\" text NOT NULL,\n\t\"updated_at\" timestamp DEFAULT now() NOT NULL\n);"
+    ]
   }
 ];

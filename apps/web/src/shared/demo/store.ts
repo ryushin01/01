@@ -147,6 +147,11 @@ export const demoActions = {
     startDemoSync();
     demoState.db.edits[slug] = { name, price };
   },
+  // 관리자가 인트로에서 내려갈 지역을 고른다.
+  setRegion(region: string): void {
+    startDemoSync();
+    demoState.db.region = region;
+  },
   setOrderStatus(orderId: string, status: string): boolean {
     startDemoSync();
     const order = demoState.db.orders.find((row) => row.id === orderId);

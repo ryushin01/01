@@ -7,6 +7,7 @@
 - Chakra UI 3의 `createSystem`(`shared/ui/theme.ts`)에 시맨틱 색(`bg`, `bg.panel`, `fg`, `fg.muted`, `border`, `accent.*`, `focusRing`)을 두고, 컴포넌트는 원시 색(`space.900` 등)이 아니라 시맨틱 토큰을 씁니다.
 - 기본은 쇼핑몰 테마(Window to Mars: 따뜻한 검정·크림 글자·화성 주황)이고, 이벤트(Astral Frontier)와 `/`는 `theme-palettes.ts`의 팔레트가 `data-theme`로 색 변수를 덮어씁니다. 경로가 테마를 정하므로(`themeForPath`) 서버 렌더에서도 첫 화면부터 맞는 색입니다.
 - 어두운 화면이 기본이고 밝은 화면(`next-themes`)은 바뀐 강조색만 덮어씁니다.
+- 관리(`/admin…`)는 밝은 화면을 골라도 늘 어두운 `admin` 테마입니다(`ThemeScope`가 `dark`를 켬). 내용은 모서리 꺾쇠가 있는 불투명한 판(`Panel`, `HudFrame`)에 담고, 행성(`hero-planet`)과 행성 지도(`planet-map`)는 화면을 그린 뒤 따로 받습니다.
 - 글꼴은 `next/font/local`로 저장소 안 파일을 씁니다: Chakra Petch(영문)+구름 산스(한글)(쇼핑몰·인트로·메인), Albert Sans(영문)+Wanted Sans(한글)(관리, `AdminShell`에서만), Oxanium(이벤트 HUD).
 - 홈(`_pages/home`)은 LokAI 구성을 따르는 자체 CSS 모듈(`*.module.css`)을 쓰며 Stylelint가 검사합니다.
 

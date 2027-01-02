@@ -1,4 +1,4 @@
-import type { IntroRegion } from "../../config/region";
+import type { IntroRegion } from "@/shared/config";
 
 export interface Descent {
   /** p: 진행(0~1), since: 로딩이 걷힌 뒤 지난 초, seconds: 흐르는 시각(초) */

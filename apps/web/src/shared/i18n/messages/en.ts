@@ -546,7 +546,18 @@ export const en: Messages = {
   admin: {
     title: "Admin",
     denied: "Only administrators can see this page.",
-    nav: { dashboard: "Dashboard", orders: "Orders", products: "Products" },
+    nav: { dashboard: "Dashboard", orders: "Orders", products: "Products", region: "Intro region" },
+    live: "Planet 01 control room",
+    map: { zoomIn: "Zoom in", zoomOut: "Zoom out", resetView: "Reset view" },
+    region: {
+      title: "Landing region",
+      help: "Where the first-visit intro descends through the clouds. Pick a site and save to use it from the next visit.",
+      current: "Region in use: {name}",
+      none: "Pick a site on the map.",
+      save: "Save this region",
+      saved: "Saved {name}.",
+      failed: "Could not save. Please try again in a moment.",
+    },
     kpi: {
       revenue: "{days}-day revenue",
       orders: "{days}-day orders",
@@ -577,6 +588,12 @@ export const en: Messages = {
     demoReadonly:
       "Demo data is stored only in this browser. Use 'Reset demo data' in the notice above to start over.",
     products: {
+      mapTitle: "Planet 01 map",
+      mapHelp:
+        "Each site is a category. Pick one to show only that category in the table below. Drag or use the arrow keys to move, + and - to zoom.",
+      showing: "{name}: {count} items",
+      showingAll: "All {count} products",
+      showAll: "Show all",
       name: "Product",
       category: "Category",
       price: "Price",

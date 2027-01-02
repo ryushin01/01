@@ -438,6 +438,39 @@ test("관리: 상품 이름과 정가를 고치면 목록·상세·장바구니�
   await expect.poll(() => order.innerText()).toBe(before);
 });
 
+test("관리: 행성 지도에서 카테고리를 고르면 표가 그 카테고리만 보인다", async ({ page }) => {
+  await demoLogin(page, "admin");
+  await page.goto("/admin/products");
+  const rows = page.getByRole("table").getByRole("row");
+  await expect(rows).toHaveCount(49);
+  const map = page.getByRole("region", { name: "01 행성 지도" });
+  await map.getByRole("button", { name: "반지" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "반지 8개" })).toBeVisible();
+  await expect(rows).toHaveCount(9);
+  await page.getByRole("button", { name: "전체 보기" }).click();
+  await expect(rows).toHaveCount(49);
+});
+
+test("관리: 인트로에서 내려갈 지역을 지도에서 골라 저장한다", async ({ page }) => {
+  await demoLogin(page, "admin");
+  await page
+    .getByRole("navigation", { name: "관리" })
+    .getByRole("link", { name: "인트로 지역" })
+    .click();
+  await expect(page.getByRole("heading", { level: 1, name: "관리 · 인트로 지역" })).toBeVisible();
+  // 고른 지점을 다시 누르면 풀리고, 고르지 않으면 저장할 수 없다.
+  const site = page.getByRole("button", { name: "서울, 광화문" });
+  const save = page.getByRole("button", { name: "이 지역으로 저장" });
+  await expect(site).toHaveAttribute("aria-pressed", "true");
+  await site.click();
+  await expect(save).toBeDisabled();
+  await site.click();
+  await save.click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "서울, 광화문(으)로 저장했습니다." }),
+  ).toBeVisible();
+});
+
 test("관리: 대시보드 차트의 축 눈금 글자가 차트 밖으로 잘리지 않는다", async ({ page }) => {
   // README 스크린샷과 같은 1440×900에서 마지막 눈금(날짜·금액)이 오른쪽 여백을 넘던 문제를 막는다.
   await page.setViewportSize({ width: 1440, height: 900 });

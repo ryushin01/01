@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { demoAdminData } from "@/entities/order";
 import { useRequiredUser } from "@/shared/auth";
+import { introRegion } from "@/shared/config";
 import { useDemoDb } from "@/shared/demo";
 import { LoadingStatus } from "@/shared/ui";
 import { parsePeriod } from "../model/period";
@@ -40,6 +41,7 @@ export function DemoAdmin({ current }: { current: AdminSection }) {
         now={now}
         days={days}
         stock={demo.db.stock}
+        region={introRegion(demo.db.region)}
       />
     </AdminShell>
   );

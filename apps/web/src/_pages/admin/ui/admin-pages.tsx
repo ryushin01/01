@@ -1,5 +1,5 @@
 /**
- * 관리 화면 세 개(대시보드·주문·상품)의 진입점.
+ * 관리 화면 네 개(대시보드·주문·상품·인트로 지역)의 진입점.
  */
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -8,7 +8,8 @@ import { Suspense } from "react";
 import { adminData } from "@/entities/order/index.server";
 import { stockOverrides } from "@/entities/product/index.server";
 import { currentUser } from "@/shared/auth/index.server";
-import { isDemo } from "@/shared/config";
+import { introRegion, isDemo } from "@/shared/config";
+import { INTRO_REGION_KEY, readSetting } from "@/shared/db";
 import { parsePeriod } from "../model/period";
 import { AdminDenied, type AdminSection, AdminShell } from "./admin-shell";
 import { AdminSectionView } from "./admin-views";
@@ -51,12 +52,13 @@ async function AdminPage({ current, searchParams }: Props & { current: AdminSect
         now={now}
         days={days}
         stock={current === "products" ? await stockOverrides() : {}}
+        region={introRegion(current === "region" ? await readSetting(INTRO_REGION_KEY) : null)}
       />
     </AdminShell>
   );
 }
 
-// 세 화면은 current 값만 다르다.
+// 네 화면은 current 값만 다르다.
 export function AdminDashboardPage({ searchParams }: Props) {
   return <AdminPage current="dashboard" searchParams={searchParams} />;
 }
@@ -67,4 +69,8 @@ export function AdminOrdersPage({ searchParams }: Props) {
 
 export function AdminProductsPage({ searchParams }: Props) {
   return <AdminPage current="products" searchParams={searchParams} />;
+}
+
+export function AdminRegionPage({ searchParams }: Props) {
+  return <AdminPage current="region" searchParams={searchParams} />;
 }

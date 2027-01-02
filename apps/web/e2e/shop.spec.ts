@@ -274,6 +274,43 @@ test("구매 흐름: 담기 → 데모 손님 로그인 → 시험 결제 → �
   expect(errors).toEqual([]);
 });
 
+test("목록: 가격대 다이얼을 끌거나 눈금을 누르면 그 가격대의 상품만 남는다", async ({ page }) => {
+  await page.goto("/shop/category/rings");
+  const prices = page.getByRole("navigation", { name: "가격대" });
+  await expect(page.getByRole("status").filter({ hasText: "8개 상품" })).toBeVisible();
+  // 다이얼을 왼쪽으로 한 칸 끈다.
+  // 다이얼은 목록과 따로 그려지므로 나타난 뒤에 자리를 잰다.
+  await expect(prices).toBeVisible();
+  const box = await prices.boundingBox();
+  if (!box) throw new Error("다이얼이 없음");
+  const middle = { x: box.x + box.width / 2, y: box.y + 70 };
+  await page.mouse.move(middle.x, middle.y);
+  await page.mouse.down();
+  await page.mouse.move(middle.x - 140, middle.y, { steps: 6 });
+  await page.mouse.up();
+  await expect(page).toHaveURL(/price=under-100k/);
+  await expect(prices.getByRole("link", { name: "10만 원 미만" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await expect(page.getByRole("status").filter({ hasText: "2개 상품" })).toBeVisible();
+  await prices.getByRole("link", { name: "전체" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "8개 상품" })).toBeVisible();
+});
+
+test("상세: 다이얼을 키보드로 돌리면 상품이 그 각도로 돈다", async ({ page }) => {
+  await page.goto("/shop/products/orbit-01-black");
+  const dial = page.getByRole("slider", { name: "오르빗 01 블랙 돌려 보기" });
+  await dial.focus();
+  await dial.press("ArrowRight");
+  await dial.press("ArrowRight");
+  await expect(dial).toHaveAttribute("aria-valuetext", "45°");
+  await expect(page.locator("[data-frame]")).toHaveAttribute("data-frame", "2");
+  // 처음에서 거꾸로 돌리면 한 바퀴의 끝으로 이어진다.
+  for (let turn = 0; turn < 3; turn += 1) await dial.press("ArrowLeft");
+  await expect(dial).toHaveAttribute("aria-valuetext", "337.5°");
+});
+
 test("이벤트: 왼쪽 점으로 할인 목록까지 가고, 카드에서 할인 상품으로 이동", async ({ page }) => {
   await page.goto("/event");
   await expect(

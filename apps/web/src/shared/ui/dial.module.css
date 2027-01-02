@@ -1,0 +1,177 @@
+/**
+ * 반원 다이얼. 큰 원의 위쪽 일부만 보이고, 원판이 돌아 고른 값이 위의 붉은 바늘 아래로 온다(스토어 사진 벽의 다이얼과 같은 모양).
+ */
+
+.dial {
+  --radius: 420px;
+  --rise: 128px;
+  --paper: var(--chakra-colors-bg);
+  --line: var(--chakra-colors-border);
+
+  position: relative;
+  width: 100%;
+  height: calc(var(--rise) + 8px);
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.dial[data-held] {
+  cursor: grabbing;
+}
+
+.disc {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: calc(var(--radius) * 2);
+  height: calc(var(--radius) * 2);
+  margin-left: calc(var(--radius) * -1);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+/* 사진 위에 얹힐 때는 종이가 사진을 덮으므로 선이 없다 */
+.dial[data-plain] .disc {
+  border-color: transparent;
+}
+
+.wheel {
+  position: absolute;
+  inset: 0;
+  transition: rotate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dial[data-held] .wheel {
+  transition: none;
+}
+
+.tick,
+.mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+
+.tick {
+  width: 1px;
+  height: 5px;
+  background: var(--color-soft);
+  opacity: 0.45;
+  transform: rotate(var(--at)) translateY(calc(var(--radius) * -1 + 8px));
+  transform-origin: 0 0;
+}
+
+.tick[data-major] {
+  height: 9px;
+  opacity: 0.9;
+}
+
+/* 눈금의 글은 원을 따라 눕는다 */
+.mark {
+  width: 0;
+  height: 0;
+  color: var(--color-soft);
+  font-size: 13px;
+  transform: rotate(var(--at)) translateY(calc(var(--radius) * -1 + 20px));
+}
+
+.mark > * {
+  display: grid;
+  place-items: center;
+  width: max-content;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  transform: translateX(-50%);
+}
+
+.mark a:hover {
+  color: var(--chakra-colors-fg);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* 고른 값은 가운데에 크게 적으므로 눈금 글은 감춘다. 링크는 초점을 받을 수 있게 둔다. */
+.mark [aria-current="true"] {
+  opacity: 0;
+}
+
+.mark [aria-current="true"]:focus-visible {
+  opacity: 1;
+}
+
+.needle {
+  position: absolute;
+  top: 1px;
+  left: 50%;
+  border: 6px solid transparent;
+  border-top: 12px solid #c6512e;
+  transform: translateX(-50%);
+}
+
+.center {
+  position: absolute;
+  right: 0;
+  bottom: 8px;
+  left: 0;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.center strong {
+  font-size: clamp(24px, 2.6vw, 34px);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.center span {
+  color: var(--color-soft);
+  font-size: 13px;
+}
+
+.input {
+  position: absolute;
+  inset: auto 0 0;
+  width: 1px;
+  height: 1px;
+  margin: auto;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dial:has(.input:focus-visible) .disc {
+  border: 2px solid var(--chakra-colors-focus-ring);
+}
+
+@media (width < 700px) {
+  .dial {
+    --radius: 300px;
+    --rise: 118px;
+  }
+
+  /* 좁은 화면의 사진은 작아서, 상품을 가리지 않게 낮춘다 */
+  .dial[data-plain] {
+    --rise: 82px;
+  }
+
+  .dial[data-plain] .center strong {
+    font-size: 22px;
+  }
+}
+
+@media (forced-colors: active) {
+  .needle {
+    border-top-color: Highlight;
+  }
+
+  .tick {
+    background: CanvasText;
+  }
+}

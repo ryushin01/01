@@ -75,7 +75,7 @@ const phasesSchema = z.array(z.object({ title: z.string(), items: z.array(z.stri
 const SPECS = [1, 2, 3] as const;
 
 /**
- * 첫 방문에는 달에서 매장까지 내려오는 인트로가 위에 덮이고(끝까지 내려가면 스토어로, 건너뛰면 메인으로),
+ * 주소로 오면 달에서 매장까지 내려오는 인트로가 위에 덮이고(끝까지 내려가면 스토어로, 건너뛰면 메인으로),
  * 그 아래에 LokAI 구성을 옮긴 메인이 있다. 메인은 서버가 전부 그려 두어 인트로 없이도 내용이 그대로 있다.
  */
 export async function HomePage() {
@@ -113,7 +113,7 @@ export async function HomePage() {
 
   return (
     <>
-      {/* 인트로를 보여 줄지(첫 방문) 숨길지(재방문·동작 줄이기)를 첫 그림 전에 정하는 작은 스크립트 */}
+      {/* 인트로를 보여 줄지(주소로 옴·새로 고침) 숨길지(사이트 안에서 돌아옴·동작 줄이기)를 첫 그림 전에 정하는 작은 스크립트 */}
       <script>{INTRO_BOOT_SCRIPT}</script>
       {/* 자바스크립트가 꺼진 브라우저에서는 인트로를 아예 숨긴다(닫을 방법이 없으므로). */}
       <noscript>

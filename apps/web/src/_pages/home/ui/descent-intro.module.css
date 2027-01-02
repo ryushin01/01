@@ -1,5 +1,5 @@
 /**
- * 첫 방문 인트로(달 → 도시 → 매장)의 스타일. 글자가 보이고 사라지는 정도는 ui/descent-intro.tsx가 CSS 변수로 넘긴다.
+ * 인트로(달 → 도시 → 매장)의 스타일. 글자가 보이고 사라지는 정도는 ui/descent-intro.tsx가 CSS 변수로 넘긴다.
  */
 
 .overlay {

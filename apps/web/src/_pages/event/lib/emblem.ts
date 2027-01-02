@@ -55,7 +55,8 @@ function distances(inside: (index: number) => boolean, width: number, height: nu
 }
 
 // 텍스처 크기와, 윤곽에서 몇 px까지의 거리를 담는지
-export const FIELD = { width: 300, height: 380, reach: 44, pad: 22 } as const;
+// 확대해도 윤곽이 매끈하게 넉넉히 크게 만든다
+export const FIELD = { width: 600, height: 760, reach: 88, pad: 44 } as const;
 
 /** 아이콘의 거리 그림. 128이 윤곽이고 안쪽일수록 크다. */
 export function emblemField(): Uint8Array | null {

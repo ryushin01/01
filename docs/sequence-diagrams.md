@@ -2,9 +2,9 @@
 
 주요 흐름을 "누가 누구에게 무엇을 하는지" 순서로 그렸습니다. 구조와 설계 이유는 [ARCHITECTURE.md](ARCHITECTURE.md), 서버 인터페이스는 [API.md](API.md)에 있습니다. 코드를 바꿔 흐름이 달라지면 이 문서도 함께 고칩니다.
 
-## 1. 첫 방문: 인트로 → 스토어 또는 메인
+## 1. 첫 화면: 인트로 → 스토어 또는 메인
 
-같은 탭의 재방문·동작 줄이기에서는 인트로 없이 바로 메인 연출이 시작됩니다. 인트로와 메인 연출은 서로를 모르고, 창(window) 이벤트 `zero1:intro-done` 하나로만 이어집니다.
+사이트 안에서 돌아왔거나 동작 줄이기이면 인트로 없이 바로 메인 연출이 시작됩니다. 인트로와 메인 연출은 서로를 모르고, 창(window) 이벤트 `zero1:intro-done` 하나로만 이어집니다.
 
 ```mermaid
 sequenceDiagram
@@ -16,11 +16,11 @@ sequenceDiagram
     participant Motion as HomeMotion
     손님->>HTML: / 열기
     HTML->>Boot: 첫 그림 전에 실행
-    Boot->>HTML: html[data-intro] = play(첫 방문) · short(다른 날 다시 옴) · done(같은 탭·동작 줄이기)
-    HTML-->>손님: 본문은 이미 그려져 있음(play·short면 CSS가 가림)
+    Boot->>HTML: html[data-intro] = play(주소로 오거나 새로 고침) · done(사이트 안에서 돌아옴·동작 줄이기)
+    HTML-->>손님: 본문은 이미 그려져 있음(play면 CSS가 가림)
     opt React가 붙기 전에 Escape
         손님->>Boot: Escape
-        Boot->>HTML: data-intro = done, sessionStorage에 "봤음"(CSS가 인트로를 숨김)
+        Boot->>HTML: data-intro = done(CSS가 인트로를 숨김)
     end
     Intro->>Intro: 마운트: data-intro 확인
     alt play
@@ -35,10 +35,8 @@ sequenceDiagram
         alt 끝까지 내려감
             Intro->>손님: /shop으로 이동
         else 건너뛰기 · Escape
-            Intro->>HTML: 잠금 해제, "봤음" 기록, data-intro = done
+            Intro->>HTML: 잠금 해제, data-intro = done
         end
-    else short
-        Intro->>HTML: 원만 짧게 채운 뒤 data-intro = done
     else done
         Intro->>HTML: 아무것도 그리지 않음
     end

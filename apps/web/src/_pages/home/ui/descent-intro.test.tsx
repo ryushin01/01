@@ -1,6 +1,6 @@
 /**
- * 첫 방문 인트로 테스트: 대화상자로 뜨는지, 건너뛰기·Escape, 끝까지 내려가면 스토어로 가는지,
- * 다시 온 사람에게는 짧게 보이는지, 이미 봤거나 동작 줄이기면 뜨지 않는지.
+ * 인트로 테스트: 대화상자로 뜨는지, 건너뛰기·Escape, 끝까지 내려가면 스토어로 가는지,
+ * 올 때마다 뜨는지, 사이트 안에서 돌아왔거나 동작 줄이기면 뜨지 않는지.
  * happy-dom에는 그래픽 장치가 없어 그림으로 대신하는 쪽이 돈다.
  */
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
@@ -11,8 +11,9 @@ import { introRegion } from "@/shared/config";
 const push = mock((_href: string) => {});
 mock.module("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
-const { DescentIntro, INTRO_BOOT_SCRIPT, INTRO_DONE_EVENT, INTRO_SEEN_KEY, INTRO_STORAGE_KEY } =
-  await import("./descent-intro");
+const { DescentIntro, INTRO_BOOT_SCRIPT, INTRO_DONE_EVENT, INTRO_STORAGE_KEY } = await import(
+  "./descent-intro"
+);
 
 const TEXT = {
   region: introRegion(null),
@@ -51,7 +52,6 @@ const wait = (ms: number) => act(() => new Promise<void>((done) => setTimeout(do
 
 beforeEach(() => {
   sessionStorage.clear();
-  localStorage.clear();
   push.mockClear();
   document.documentElement.removeAttribute("data-intro");
   document.documentElement.style.overflow = "";
@@ -62,7 +62,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-test("첫 방문: 인트로가 대화상자로 뜨고 본문은 inert이다", () => {
+test("인트로가 대화상자로 뜨고 본문은 inert이다", () => {
   document.documentElement.setAttribute("data-intro", "play");
   const page = mountPage();
   render(<DescentIntro {...TEXT} />);
@@ -72,7 +72,7 @@ test("첫 방문: 인트로가 대화상자로 뜨고 본문은 inert이다", ()
   expect(document.documentElement.style.overflow).toBe("hidden");
 });
 
-test("건너뛰기를 누르면 바로 메인이 열리고 본 기록을 남긴다", async () => {
+test("건너뛰기를 누르면 바로 메인이 열린다", async () => {
   document.documentElement.setAttribute("data-intro", "play");
   const page = mountPage();
   const done = countDone();
@@ -80,8 +80,6 @@ test("건너뛰기를 누르면 바로 메인이 열리고 본 기록을 남긴�
   await userEvent.click(screen.getByRole("button", { name: "건너뛰기" }));
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(document.documentElement.getAttribute("data-intro")).toBe("done");
-  expect(sessionStorage.getItem(INTRO_STORAGE_KEY)).toBe("1");
-  expect(localStorage.getItem(INTRO_SEEN_KEY)).toBe("1");
   expect(page.hasAttribute("inert")).toBe(false);
   expect(document.documentElement.style.overflow).toBe("");
   expect(done.times).toBe(1);
@@ -108,20 +106,9 @@ test("끝까지 내려가면 메인을 거치지 않고 스토어로 들어간�
   await wait(6000);
   expect(push).toHaveBeenCalledTimes(1);
   expect(push).toHaveBeenCalledWith("/shop");
-  expect(sessionStorage.getItem(INTRO_STORAGE_KEY)).toBe("1");
 }, 12_000);
 
-test("다른 날 다시 온 사람에게는 원만 짧게 채워지고 메인으로 넘어간다", async () => {
-  document.documentElement.setAttribute("data-intro", "short");
-  mountPage();
-  render(<DescentIntro {...TEXT} />);
-  expect(screen.getByRole("dialog")).toBeDefined();
-  await wait(2600);
-  expect(screen.queryByRole("dialog")).toBeNull();
-  expect(push).not.toHaveBeenCalled();
-}, 8000);
-
-test("이미 봤거나 동작 줄이기이면 아무것도 그리지 않고 메인 시작만 알린다", () => {
+test("사이트 안에서 돌아왔거나 동작 줄이기이면 아무것도 그리지 않고 메인 시작만 알린다", () => {
   document.documentElement.setAttribute("data-intro", "done");
   mountPage();
   const done = countDone();
@@ -130,16 +117,30 @@ test("이미 봤거나 동작 줄이기이면 아무것도 그리지 않고 메�
   expect(done.times).toBe(1);
 });
 
-test("판별 스크립트: 처음이면 play, 다른 날 다시 오면 short, 같은 탭이면 done", () => {
-  const boot = () => {
+test("판별 스크립트: 주소로 오거나 새로 고치면 늘 play, 사이트 안에서 돌아오면 done", () => {
+  const original = performance.getEntriesByType;
+  const boot = (type: string, referrer = "") => {
+    Object.defineProperty(performance, "getEntriesByType", {
+      configurable: true,
+      value: () => [{ type }],
+    });
+    Object.defineProperty(document, "referrer", { configurable: true, value: referrer });
     new Function(INTRO_BOOT_SCRIPT)();
     return document.documentElement.getAttribute("data-intro");
   };
-  expect(boot()).toBe("play");
-  localStorage.setItem(INTRO_SEEN_KEY, "1");
-  expect(boot()).toBe("short");
-  sessionStorage.setItem(INTRO_STORAGE_KEY, "1");
-  expect(boot()).toBe("done");
+  try {
+    expect(boot("navigate")).toBe("play");
+    // 이미 본 사람이 다시 와도 전체가 나온다.
+    expect(boot("navigate", "https://example.com/")).toBe("play");
+    expect(boot("reload", `${location.origin}/shop`)).toBe("play");
+    expect(boot("navigate", `${location.origin}/shop`)).toBe("done");
+    expect(boot("back_forward")).toBe("done");
+    sessionStorage.setItem(INTRO_STORAGE_KEY, "off");
+    expect(boot("navigate")).toBe("done");
+  } finally {
+    Object.defineProperty(performance, "getEntriesByType", { configurable: true, value: original });
+    Object.defineProperty(document, "referrer", { configurable: true, value: "" });
+  }
 });
 
 test("React가 붙기 전에 누른 Escape도 인트로를 건너뛴다", () => {

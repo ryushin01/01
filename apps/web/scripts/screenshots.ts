@@ -24,7 +24,7 @@ const context = await browser.newContext({
 /** 화면 하나를 연다. 메인이 아닌 화면은 인트로를 이미 본 것으로 둔다. */
 async function open(route: string, { intro = false } = {}): Promise<Page> {
   const page = await context.newPage();
-  if (!intro) await page.addInitScript(() => sessionStorage.setItem("zero1-intro", "1"));
+  if (!intro) await page.addInitScript(() => sessionStorage.setItem("zero1-intro", "off"));
   await page.goto(`${BASE}${route}`);
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   return page;

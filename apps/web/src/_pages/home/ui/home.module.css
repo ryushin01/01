@@ -145,9 +145,8 @@
   overflow: hidden;
 }
 
-/* 첫 방문 인트로가 끝나기 전에는 본문을 가려 둔다(<html data-intro>가 play나 short일 때). */
-:global(html[data-intro="play"]) .page,
-:global(html[data-intro="short"]) .page {
+/* 인트로가 끝나기 전에는 본문을 가려 둔다(<html data-intro>가 play일 때). */
+:global(html[data-intro="play"]) .page {
   visibility: hidden;
 }
 

@@ -15,14 +15,19 @@ float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*f*(f*(f*6.-15.)+10
 float fbm(vec2 p){ float v = 0., a = .5; mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
   for (int i = 0; i < 6; i++) { v += a * noise(p); p = m * p; a *= .5; } return v; }`;
 
-// 불꽃 한 송이: 아래는 둥글고 위로 가늘게 휘는 모양. 안쪽이면 양수, p는 가운데가 0이고 위아래 ±1
+// 불꽃 한 송이: 둥근 밑에서 세 갈래 혀가 솟아 가운데가 가장 높고 끝이 휜다. 안쪽이면 양수, p는 가운데가 0이고 위아래 ±1
 const FLAME = `
+float tongue(vec2 p, float foot, float tall, float wide, float lean, float sway){
+  float up = (p.y - foot) / tall;
+  // 끝을 벗어난 곳에 가는 줄이 남지 않게 바깥으로 친다
+  if (up <= 0. || up >= 1.) return -1.;
+  p.x -= lean * up * up + sin(up * 4.2 + sway) * .13 * up;
+  return wide * 1.9 * sqrt(up) * pow(1. - up, .95) * (1. + .5 * (1. - up)) - abs(p.x);
+}
 float flame(vec2 p, float sway){
-  float up = (p.y + 1.) * .5;
-  p.x += sin(p.y * 2.6 + sway) * .26 * up * up + .1 * up;
-  float wide = .58 * sqrt(max(0., up)) * pow(max(0., 1. - up), .62) * 1.55;
-  // 위아래 끝을 벗어난 곳에 가는 줄이 남지 않게 바깥으로 친다
-  return up <= 0. || up >= 1. ? -1. : wide - abs(p.x);
+  float d = tongue(p, -1., 2., .56, .12, sway);
+  d = max(d, tongue(p - vec2(-.16, 0.), -.93, 1.22, .36, -.42, sway + 1.7));
+  return max(d, tongue(p - vec2(.17, 0.), -.95, .98, .34, .44, sway + 3.1));
 }`;
 
 const PAPER = `#version 300 es
@@ -66,42 +71,57 @@ vec3 paint(vec2 p, vec3 c[4], float seed, float wash){
   r = mix(r, mix(c[0], vec3(1., 1., .96), .35), light.x * .8);
   return mix(c[0], r, min(1., wash)) * (.99 + .018 * noise(p * size.y * .45));
 }
+// 원본 꽃잎의 색: 짙은 붉은 가장자리에서 밝은 속으로
 vec3 heatColor(float h){
-  vec3 c = mix(vec3(.55, .03, .02), vec3(.89, .11, .05), smoothstep(.1, .42, h));
-  c = mix(c, vec3(1., .46, .1), smoothstep(.5, .74, h));
-  return mix(c, vec3(1., .88, .5), smoothstep(.78, .98, h));
+  vec3 c = mix(vec3(.62, .07, .08), vec3(.86, .1, .11), smoothstep(.05, .4, h));
+  c = mix(c, vec3(.92, .2, .2), smoothstep(.5, .75, h));
+  return mix(c, vec3(.96, .45, .42), smoothstep(.78, 1., h));
 }
-// 아이콘 안을 채우는 불꽃들: 여러 송이가 겹쳐 타오르고, 한 송이씩 나타난다
-vec4 fireIn(vec2 m){
-  vec3 c = vec3(0.); float cover = 0.;
-  for (int i = 0; i < 26; i++) {
-    float n = float(i);
-    vec2 r = vec2(hash(vec2(n, 3.1)), hash(vec2(n, 8.7)));
-    float born = smoothstep(n / 30., n / 30. + .16, fill);
-    // 흩어질 때는 송이마다 다른 때에 떨어져 나간다
-    born *= 1. - smoothstep(r.x * .75, r.x * .75 + .25, loose);
-    if (born <= 0.) continue;
-    // 아래에서 위로 천천히 타오르며 되풀이한다
-    float rise = fract(r.y + time * (.018 + r.x * .02));
-    vec2 at = (1. + loose * .5) * vec2((r.x - .5) * .62 + sin(time * .3 + n) * .02, rise * 1.15 - .6);
-    float tall = (.13 + .13 * hash(vec2(n, 5.5))) * born * smoothstep(0., .12, rise) * smoothstep(1., .86, rise);
-    tall *= mix(1., .42, smoothstep(0., .22, loose));
-    if (tall <= .002) continue;
-    vec2 q = (m - at) / vec2(tall * .95, tall);
-    float turn = (r.x - .5) * .9; q = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * q;
-    float d = flame(q, time * 1.6 + n * 2.1);
-    float soft = mix(.3, .05, born);
-    float on = smoothstep(-soft * .4, soft, d);
-    float core = clamp(d * 1.5 - q.y * .32 + .22 + .16 * hash(vec2(n, 1.9)), 0., 1.);
-    vec3 tint = heatColor(core + (fbm(q * 2. + n) - .5) * .35);
-    // 겹친 불꽃마다 가장자리가 어둡게 남아 한 송이씩 읽힌다
-    tint *= mix(.72, 1., smoothstep(.0, .16, d));
-    c = mix(c, tint, on); cover = max(cover, on);
+// 불길 한 겹: 배가 부르고 끝이 가늘게 휘는 불의 혀들이 밑에서 서로 이어진다. 안쪽이면 양수(윤곽에서 떨어진 거리)
+float tongues(vec2 p, float layer){
+  const float GAP = .15;
+  float sum = 0.;
+  float cell = floor(p.x / GAP);
+  for (int k = -2; k <= 2; k++) {
+    float id = cell + float(k);
+    vec2 r = vec2(hash(vec2(id, layer * 3.7 + 1.)), hash(vec2(id + 9.3, layer * 5.1 + 2.)));
+    float tall = mix(.17, .43, r.y) * (.9 + .1 * sin(time * (2. + r.x * 2.) + r.y * 40.));
+    float t = p.y / tall;
+    // 밑동은 그대로 두고 끝으로 갈수록 크게 휜다
+    float bend = (sin(t * 3.6 - time * 2.1 + r.x * 6.3) * .062 + (r.x - .5) * .1) * smoothstep(0., .9, t);
+    float off = abs(p.x - (id + .5 + (r.x - .5) * .5) * GAP - bend);
+    float wide = t >= 1. ? tall - p.y - .002 : mix(.05, .085, r.y) * pow(1. - t, .85) * (1. + .55 * sin(clamp(t, 0., 1.) * 3.1416)) + max(0., .12 - t) * .35;
+    sum += exp((wide - off) * 120.);
   }
-  // 다 차면 불꽃 사이의 빈틈도 붉게 채워진다
-  float base = smoothstep(.55, 1., fill + (fbm(m * 6.) - .5) * .4) * (1. - smoothstep(0., .22, loose));
-  vec3 deep = heatColor(.2 + fbm(m * vec2(5., 3.4) - vec2(0., time * .18)) * .5);
-  return vec4(mix(deep, c, cover), max(cover, base));
+  return log(sum) / 120.;
+}
+// 아이콘 안에서 타는 불: 뒤에서 앞으로 여러 겹의 불길이 밑에서부터 타올라 안을 채운다.
+// 색은 원본 꽃잎의 붉은색 그대로(짙은 그늘, 붉은 몸, 물 빠진 밝은 속)이고 모양만 불꽃이다.
+vec4 fireIn(vec2 m){
+  vec3 c = vec3(.74, .07, .09); float cover = 0.;
+  float grain = fbm(m * vec2(16., 7.) - vec2(0., time * .5));
+  float rise = fill * (1. - loose);
+  for (int i = 0; i < 6; i++) {
+    float n = float(i);
+    // 맨 뒤 겹이 가장 높이, 앞으로 올수록 낮다
+    float foot = mix(-.98, .42 - n * .19, rise);
+    float up = m.y - foot;
+    if (up > .48) continue;
+    float d = min(.09, tongues(vec2(m.x + n * .057, up), n));
+    float on = smoothstep(0., .006, d);
+    // 앞 불길 바로 뒤는 그늘이 져 불끝이 도드라진다
+    c = mix(c, vec3(.56, .045, .065), smoothstep(-.045, 0., d) * .7 * cover);
+    // 속은 위로 갈수록 가늘어지는 밝은 심
+    float low = smoothstep(.3, .0, up) * smoothstep(-.16, .02, up);
+    vec3 body = mix(vec3(.85, .085, .1), vec3(.91, .14, .15), grain);
+    body = mix(body, vec3(.95, .31, .3), smoothstep(.016, .036, d) * (.45 + .55 * low));
+    body = mix(body, vec3(.98, .55, .51), smoothstep(.04, .07, d + (grain - .5) * .02) * low * .9);
+    body = mix(body, vec3(.7, .06, .08), smoothstep(-.02, .18, -up) * .8);
+    c = mix(c, body, on);
+    cover = max(cover, on);
+  }
+  c *= .93 + .14 * grain;
+  return vec4(c, cover);
 }
 vec3 hero(vec3 base, vec2 p, vec2 at){
   float aspect = size.x / size.y;
@@ -116,17 +136,19 @@ vec3 hero(vec3 base, vec2 p, vec2 at){
       d = (texture(icon, s).r - .502) * 2.;
       n = vec2(texture(icon, s + vec2(e.x, 0.)).r - texture(icon, s - vec2(e.x, 0.)).r, texture(icon, s - vec2(0., e.y)).r - texture(icon, s + vec2(0., e.y)).r) * 8.;
     } else d = -1.;
-    float inside = smoothstep(-.012 - soft, .014 + soft, d) * mark;
+    // 윤곽은 원본처럼 또렷하게 한 줄로 끊긴다(바깥으로 번지는 빛 없음)
+    float fine = max(fwidth(d), .004);
+    float inside = smoothstep(-fine - soft, fine + soft, d) * mark;
     vec4 fire = fireIn(m);
-    // 유리: 가장자리가 하얗게 빛나고 속은 바탕이 비친다
-    float rim = exp(-max(d, 0.) * 9.);
-    vec3 glass = mix(base, vec3(1.), .16 + rim * .84);
-    vec3 body = mix(glass, fire.rgb, fire.a * mix(1., .72, rim));
-    body += pow(max(0., dot(n, normalize(vec2(-.6, .8)))), 2.) * rim * .5;
-    body = mix(body, vec3(1., .93, .88), rim * .34);
-    // 둘레로 번지는 흰 빛과 불빛
-    base = mix(base, vec3(1.), exp(-max(-d, 0.) * 11.) * (1. - step(0., d)) * .55 * mark);
-    base += vec3(1., .4, .12) * exp(-max(-d, 0.) * 5.) * .1 * fill * (1. - loose) * mark;
+    // 유리: 윤곽에서 안쪽으로만 흰 광택이 스미고 속은 바탕이 비친다
+    float rim = smoothstep(.2, .02, d);
+    vec3 glass = mix(base, vec3(1.), .12 + rim * .88);
+    // 불이 차면 광택은 얇은 한 줄로 남는다
+    float edge = smoothstep(.2, .01, d);
+    vec3 flame_ = mix(fire.rgb, vec3(1., .8, .79), edge * edge * .62);
+    flame_ = mix(flame_, vec3(1.), smoothstep(.05, .015, d) * .9);
+    vec3 body = mix(glass, flame_, fire.a);
+    body += pow(max(0., dot(n, normalize(vec2(-.6, .8)))), 2.) * rim * .25 * (1. - fire.a);
     base = mix(base, body, inside);
   }
   if (ink > .001) {
@@ -247,9 +269,8 @@ void main(){
   float on = smoothstep(0., .14, d) * life;
   if (on < .01) discard;
   float core = clamp(d * 1.6 - p.y * .36 + .12 + tone * .2, 0., 1.);
-  vec3 c = mix(vec3(.78, .05, .04), vec3(.92, .13, .07), smoothstep(.05, .5, core));
-  c = mix(c, vec3(1., .48, .13), smoothstep(.62, .85, core));
-  c = mix(c, vec3(1., .9, .55), smoothstep(.88, 1., core));
+  vec3 c = mix(vec3(.7, .07, .08), vec3(.87, .11, .12), smoothstep(.05, .5, core));
+  c = mix(c, vec3(.94, .3, .29), smoothstep(.62, .95, core));
   color = vec4(c * on, on);
 }`;
 
